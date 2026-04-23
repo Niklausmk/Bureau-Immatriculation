@@ -2,7 +2,7 @@ import crypto from "node:crypto"
 
 import { cookies } from "next/headers"
 
-import { ADMIN_COOKIE_NAME, verifyAdminToken } from "@/lib/auth"
+import { ADMIN_COOKIE_NAME, verifyAdminToken } from "@/lib/auth-edge"
 
 type Queryable = {
   query: (text: string, values?: any[]) => Promise<unknown>

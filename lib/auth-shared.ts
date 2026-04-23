@@ -1,5 +1,7 @@
 const ADMIN_SECRET = process.env.ADMIN_SECRET || "changeme-secret"
 
+export const ADMIN_COOKIE_NAME = "admin_token"
+
 export type AdminPayload = {
   username: string
   iat: number
@@ -62,18 +64,3 @@ export async function verifyAdminToken(token: string | undefined | null): Promis
     return null
   }
 }
-
-export async function hashPassword(password: string, salt?: string) {
-  const nodeCrypto = await import("crypto")
-  const actualSalt = salt || nodeCrypto.randomBytes(16).toString("hex")
-  const hash = nodeCrypto.pbkdf2Sync(password, actualSalt, 100_000, 32, "sha256").toString("hex")
-  return { hash, salt: actualSalt }
-}
-
-export async function verifyPassword(password: string, hash: string, salt: string) {
-  const nodeCrypto = await import("crypto")
-  const computed = nodeCrypto.pbkdf2Sync(password, salt, 100_000, 32, "sha256").toString("hex")
-  return nodeCrypto.timingSafeEqual(Buffer.from(computed, "hex"), Buffer.from(hash, "hex"))
-}
-
-export const ADMIN_COOKIE_NAME = "admin_token"

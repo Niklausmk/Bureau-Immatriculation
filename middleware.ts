@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
-import { ADMIN_COOKIE_NAME, verifyAdminToken } from "./lib/auth"
+import { ADMIN_COOKIE_NAME, verifyAdminToken } from "./lib/auth-edge"
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl

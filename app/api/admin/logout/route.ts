@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { ADMIN_COOKIE_NAME } from "@/lib/auth"
+import { ADMIN_COOKIE_NAME } from "@/lib/auth-shared"
 
 export const runtime = "nodejs"
 

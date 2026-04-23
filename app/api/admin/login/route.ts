@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { ADMIN_COOKIE_NAME, signAdminSession, verifyPassword } from "@/lib/auth"
+import { ADMIN_COOKIE_NAME, signAdminSession, verifyPassword } from "@/lib/auth-node"
 import { getPool, ensureSchema } from "@/lib/db"
 
 export const runtime = "nodejs"
