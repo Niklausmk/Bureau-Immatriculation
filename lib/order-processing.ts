@@ -1115,7 +1115,14 @@ async function sendPendingOrderInternalNotification(order: PendingInternalNotifi
               ${renderPendingNotificationRow("Telephone", order.phone || "Non renseigne")}
               ${renderPendingNotificationRow("Ville", [order.postal_code, order.city].filter(Boolean).join(" ") || "Non renseignee")}
               ${renderPendingNotificationRow("Documents recus", String(order.documentCount))}
-              ${renderPendingNotificationRow("Date", order.submittedAt.toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" }))}
+              ${renderPendingNotificationRow(
+                "Date",
+                order.submittedAt.toLocaleString("fr-FR", {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                  timeZone: "Europe/Paris",
+                })
+              )}
             </table>
             ${
               order.notes

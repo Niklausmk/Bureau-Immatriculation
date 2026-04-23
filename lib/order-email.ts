@@ -32,6 +32,7 @@ type EmailContent = {
 
 const DEFAULT_SITE_URL = "https://bureau-immatriculation.fr"
 const DEFAULT_SUPPORT_PHONE = "+33 07 56 89 89 50"
+const FRANCE_TIME_ZONE = "Europe/Paris"
 
 export function buildCustomerOrderEmail(order: OrderEmailDetails, branding: EmailBranding): EmailContent {
   const serviceLabel = order.serviceType.trim() || "Service"
@@ -448,7 +449,7 @@ function formatFrenchDateTime(value: Date) {
   return new Intl.DateTimeFormat("fr-FR", {
     dateStyle: "medium",
     timeStyle: "short",
-    timeZone: "Europe/Paris",
+    timeZone: FRANCE_TIME_ZONE,
   }).format(value)
 }
 

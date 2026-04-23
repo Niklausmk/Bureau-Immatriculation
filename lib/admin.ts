@@ -25,6 +25,8 @@ export const PAYMENT_STATUS_LABELS: Record<string, string> = {
   expired: "Expir\u00e9e",
 }
 
+export const FRANCE_TIME_ZONE = "Europe/Paris"
+
 export function isOrderStatus(value: string): value is OrderStatus {
   return ORDER_STATUSES.includes(value as OrderStatus)
 }
@@ -94,6 +96,7 @@ export function formatAdminDate(value: string | Date | null | undefined) {
   return new Intl.DateTimeFormat("fr-FR", {
     dateStyle: "medium",
     timeStyle: "short",
+    timeZone: FRANCE_TIME_ZONE,
   }).format(typeof value === "string" ? new Date(value) : value)
 }
 
@@ -110,5 +113,6 @@ export function formatRelativeDayLabel(day: string) {
   return new Intl.DateTimeFormat("fr-FR", {
     day: "2-digit",
     month: "short",
+    timeZone: FRANCE_TIME_ZONE,
   }).format(new Date(day))
 }

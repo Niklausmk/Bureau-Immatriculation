@@ -88,6 +88,9 @@ export default async function AdminHomePage({
     page: normalizePage(firstValue(searchParams.page)),
   }
 
+  const franceCreatedAtDateSql = `timezone('Europe/Paris', o.created_at)::date`
+  const franceTodaySql = `timezone('Europe/Paris', NOW())::date`
+
   const whereParts: string[] = []
   const values: Array<string | number> = []
 
@@ -128,11 +131,11 @@ export default async function AdminHomePage({
   }
 
   if (filters.date_from) {
-    whereParts.push(`o.created_at::date >= ${pushValue(filters.date_from)}::date`)
+    whereParts.push(`${franceCreatedAtDateSql} >= ${pushValue(filters.date_from)}::date`)
   }
 
   if (filters.date_to) {
-    whereParts.push(`o.created_at::date <= ${pushValue(filters.date_to)}::date`)
+    whereParts.push(`${franceCreatedAtDateSql} <= ${pushValue(filters.date_to)}::date`)
   }
 
   const whereSql = whereParts.length ? `WHERE ${whereParts.join(" AND ")}` : ""
@@ -171,11 +174,11 @@ export default async function AdminHomePage({
         series.day::date::text AS day,
         COUNT(o.id)::text AS orders
       FROM generate_series(
-        CURRENT_DATE - INTERVAL '13 days',
-        CURRENT_DATE,
+        ${franceTodaySql} - INTERVAL '13 days',
+        ${franceTodaySql},
         INTERVAL '1 day'
       ) AS series(day)
-      LEFT JOIN orders o ON o.created_at::date = series.day::date
+      LEFT JOIN orders o ON ${franceCreatedAtDateSql} = series.day::date
       GROUP BY series.day
       ORDER BY series.day ASC
     `),
