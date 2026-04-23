@@ -1,88 +1,57 @@
-import { Shield, Phone, Mail, MapPin, Lock } from "lucide-react"
 import Link from "next/link"
+import { Lock, Mail, Phone, Shield } from "lucide-react"
+
 import { Button } from "@/components/ui/button"
 
-export function Footer() {
+function formatPhoneHref(phone: string) {
+  return `tel:${phone.replace(/[^\d+]/g, "")}`
+}
+
+export function Footer({ contactPhone }: { contactPhone?: string }) {
   return (
-    <footer className="bg-primary text-primary-foreground py-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid md:grid-cols-6 gap-12">
+    <footer className="bg-slate-950 py-20 text-slate-100">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="space-y-6">
-            <div className="flex items-center space-x-3">
-              <div className="bg-accent text-accent-foreground p-3 rounded-xl">
-                <Shield className="h-8 w-8" />
+            <div className="flex items-center gap-3">
+              <div className="rounded-2xl bg-amber-300 p-3 text-slate-950">
+                <Shield className="h-7 w-7" />
               </div>
               <div>
-                <div className="font-bold text-2xl">CPI WW</div>
-                
+                <div className="text-2xl font-black tracking-tight">Bureau Immatriculation</div>
+                <div className="text-sm text-slate-400">Service d'immatriculation en ligne</div>
               </div>
             </div>
-            <p className="text-primary-foreground/80 leading-relaxed">
-              Service
-              {" "}
-              <Button
-                asChild
-                variant="link"
-                className="p-0 h-auto align-baseline text-primary-foreground underline hover:text-primary-foreground"
-              >
-                <Link href="/admin/login">professionnel</Link>
-              </Button>
-              {" "}
-              de carte grise et d'immatriculation temporaire pour véhicules importés en France. Carte grise en ligne rapide et sécurisée.
+
+            <p className="max-w-xl text-sm leading-7 text-slate-300">
+              Bureau Immatriculation accompagne les demandes de carte grise, les certificats provisoires et les dossiers de vehicules importes avec un parcours national, clair et sans faux guichet local.
             </p>
+
+            <Button asChild variant="link" className="h-auto p-0 text-amber-300 hover:text-amber-200">
+              <Link href="/admin/login">Acces professionnel</Link>
+            </Button>
           </div>
 
           <div>
-            <h3 className="font-bold text-lg mb-6">Services Carte Grise</h3>
-            <ul className="space-y-3 text-primary-foreground/80">
+            <h3 className="text-lg font-bold text-white">Demarches</h3>
+            <ul className="mt-6 space-y-3 text-sm text-slate-300">
               <li>
-                <Link href="/carte-grise" className="hover:text-primary-foreground transition-colors">
-                  Carte Grise en ligne
+                <Link href="/carte-grise" className="transition-colors hover:text-white">
+                  Carte grise en ligne
                 </Link>
               </li>
               <li>
-                <Link href="/carte-grise-reims" className="hover:text-primary-foreground transition-colors">
-                  Carte Grise Reims
+                <Link href="/services" className="transition-colors hover:text-white">
+                  Changement de titulaire
                 </Link>
               </li>
               <li>
-                <Link href="/boutique" className="hover:text-primary-foreground transition-colors">
-                  Changement carte grise
+                <Link href="/services" className="transition-colors hover:text-white">
+                  Duplicata de carte grise
                 </Link>
               </li>
               <li>
-                <Link href="/boutique" className="hover:text-primary-foreground transition-colors">
-                  Duplicata carte grise
-                </Link>
-              </li>
-              <li>
-                <Link href="/immatriculation-temporaire" className="hover:text-primary-foreground transition-colors">
-                  Carte grise temporaire
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-bold text-lg mb-6">Services CPI</h3>
-            <ul className="space-y-3 text-primary-foreground/80">
-              <li>
-                <Link href="/boutique" className="hover:text-primary-foreground transition-colors">
-                  CPI WW
-                </Link>
-              </li>
-              <li>
-                <Link href="/boutique" className="hover:text-primary-foreground transition-colors">
-                  Plaques temporaires
-                </Link>
-              </li>
-              <li>
-                <Link href="/boutique" className="hover:text-primary-foreground transition-colors">
-                  Immatriculation définitive
-                </Link>
-              </li>
-              <li>
-                <Link href="/certificat-provisoire" className="hover:text-primary-foreground transition-colors">
+                <Link href="/certificat-provisoire" className="transition-colors hover:text-white">
                   Certificat provisoire
                 </Link>
               </li>
@@ -90,73 +59,63 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="font-bold text-lg mb-6">Zones d'intervention</h3>
-            <ul className="space-y-3 text-primary-foreground/80">
+            <h3 className="text-lg font-bold text-white">Aide</h3>
+            <ul className="mt-6 space-y-3 text-sm text-slate-300">
               <li>
-                <Link href="/reims" className="hover:text-primary-foreground transition-colors">
-                  Reims
+                <Link href="/guide" className="transition-colors hover:text-white">
+                  Guide et FAQ
                 </Link>
               </li>
               <li>
-                <Link href="/chalons-en-champagne" className="hover:text-primary-foreground transition-colors">
-                  Châlons-en-Champagne
-                </Link>
-              </li>
-              <li>
-                <Link href="/epernay" className="hover:text-primary-foreground transition-colors">
-                  Épernay
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-bold text-lg mb-6">Support</h3>
-            <ul className="space-y-3 text-primary-foreground/80">
-              <li>
-                <Link href="/guide" className="hover:text-primary-foreground transition-colors">
-                  Guide & FAQ
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="hover:text-primary-foreground transition-colors">
+                <Link href="/contact" className="transition-colors hover:text-white">
                   Contact
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-primary-foreground transition-colors">
-                  Mentions légales
+                <Link href="/mentions-legales" className="transition-colors hover:text-white">
+                  Mentions legales
+                </Link>
+              </li>
+              <li>
+                <Link href="/rgpd" className="transition-colors hover:text-white">
+                  Protection des donnees
                 </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h3 className="font-bold text-lg mb-6">Contact</h3>
-            <div className="space-y-3 text-primary-foreground/80">
-              <div className="flex items-center gap-3">
-                <Phone className="h-5 w-5" />
-                <span>+33 07 56 89 89 50</span>
+            <h3 className="text-lg font-bold text-white">Identite</h3>
+            <div className="mt-6 space-y-4 text-sm text-slate-300">
+              <div className="flex items-start gap-3">
+                <Phone className="mt-0.5 h-4 w-4 text-amber-300" />
+                {contactPhone ? (
+                  <a className="transition-colors hover:text-white" href={formatPhoneHref(contactPhone)}>
+                    {contactPhone}
+                  </a>
+                ) : (
+                  <span>+33 7 56 89 89 50</span>
+                )}
               </div>
-              <div className="flex items-center gap-3">
-                <Mail className="h-5 w-5" />
+              <div className="flex items-start gap-3">
+                <Mail className="mt-0.5 h-4 w-4 text-amber-300" />
                 <span>contact@bureau-immatriculation.fr</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <MapPin className="h-5 w-5" />
-                <span>Paris, France</span>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="border-t border-primary-foreground/20 mt-16 pt-8 text-center text-primary-foreground/70 group relative">
-          <p>&copy; 2025 CPI WW. Tous droits réservés.</p>
+        <div className="group relative mt-16 border-t border-white/10 pt-8 text-sm text-slate-400">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p>&copy; 2026 Bureau Immatriculation. Tous droits reserves.</p>
+            <p>Service en ligne national pour les demarches d'immatriculation.</p>
+          </div>
+
           <Link
             href="/admin/login"
-            aria-label="Accès administrateur"
-            title="Accès administrateur"
-            className="inline-flex items-center justify-center ml-3 align-middle opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity duration-300"
+            aria-label="Acces administrateur"
+            title="Acces administrateur"
+            className="absolute right-0 top-8 inline-flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100 focus:opacity-100"
           >
             <Lock className="h-4 w-4" />
           </Link>

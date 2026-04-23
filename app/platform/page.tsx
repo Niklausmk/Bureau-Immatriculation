@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     title: "Plateforme Digitale - CPI WW Reims | Solution Numérique Immatriculation",
     description:
       "Découvrez notre plateforme digitale innovante pour l'immatriculation temporaire et la carte grise. Interface moderne et sécurisée.",
-    url: "https://www.bureau-immatriculation.fr/platform",
+    url: "https://bureau-immatriculation.fr/platform",
     images: [
       {
         url: "/CPI WW-carte grise.png",
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     description: "Découvrez notre plateforme digitale innovante pour l'immatriculation temporaire et la carte grise.",
   },
   alternates: {
-    canonical: "https://www.bureau-immatriculation.fr/platform",
+    canonical: "https://bureau-immatriculation.fr/platform",
   },
 }
 
@@ -54,7 +54,7 @@ const jsonLd = {
   "@type": "SoftwareApplication",
   "name": "Plateforme Digitale CPI WW",
   "description": "Plateforme numérique pour les services d'immatriculation temporaire et carte grise",
-  "url": "https://www.bureau-immatriculation.fr/platform",
+  "url": "https://bureau-immatriculation.fr/platform",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web Browser",
   "offers": {
@@ -102,7 +102,7 @@ export default function PlatformPage() {
                     <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
                     <div className="w-3 h-3 bg-green-500 rounded-full"></div>
                     <div className="flex-1 bg-gray-100 rounded-full px-4 py-1 ml-4">
-                      <span className="text-sm text-gray-600">www.bureau-immatriculation.fr</span>
+                      <span className="text-sm text-gray-600">bureau-immatriculation.fr</span>
                     </div>
                   </div>
                   <div className="space-y-4">

@@ -1,10 +1,11 @@
 import { Pool } from "pg"
 
-const DEFAULT_DB_URL =
-  process.env.DATABASE_URL ??
-  "postgresql://neondb_owner:npg_uqtrdh52NYDM@ep-calm-paper-agbn3k57-pooler.c-2.eu-central-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+const databaseUrl = process.env.DATABASE_URL?.trim()
+if (!databaseUrl) {
+  throw new Error("Missing required environment variable: DATABASE_URL")
+}
 
-const pool = new Pool({ connectionString: DEFAULT_DB_URL, ssl: { rejectUnauthorized: false } })
+const pool = new Pool({ connectionString: databaseUrl, ssl: { rejectUnauthorized: false } })
 
 async function ensureSchema() {
   await pool.query(`
@@ -22,6 +23,18 @@ async function ensureSchema() {
     );
 
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS service_type TEXT;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_status TEXT NOT NULL DEFAULT 'pending';
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS amount_total INTEGER;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS currency TEXT;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS stripe_checkout_session_id TEXT;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS stripe_payment_intent_id TEXT;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS paid_at TIMESTAMPTZ;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS pending_payment_internal_notified_at TIMESTAMPTZ;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS order_status TEXT NOT NULL DEFAULT 'in_progress';
+    ALTER TABLE orders ALTER COLUMN order_status SET DEFAULT 'in_progress';
+    UPDATE orders
+    SET order_status = 'in_progress'
+    WHERE order_status IS NULL OR order_status <> 'completed';
 
     CREATE TABLE IF NOT EXISTS order_documents (
       id UUID PRIMARY KEY,

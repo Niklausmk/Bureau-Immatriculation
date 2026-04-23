@@ -23,7 +23,7 @@ export const metadata: Metadata = {
       "Service professionnel d'immatriculation temporaire à Witry-lès-Reims et agglomération rémoise.",
   },
   alternates: {
-    canonical: "https://www.bureau-immatriculation.fr/cpi-ww-witry-les-reims",
+    canonical: "https://bureau-immatriculation.fr/cpi-ww-witry-les-reims",
   },
 }
 

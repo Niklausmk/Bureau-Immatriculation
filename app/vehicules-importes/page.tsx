@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Phone, Mail, MapPin, MessageCircle } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "Véhicules importés | Bureau Immatriculation",
+  title: "Véhicules importés",
   description:
     "Immatriculation de véhicules importés (UE et hors UE). Dossier complet, accompagnement et CPI WW si nécessaire.",
   alternates: { canonical: "/vehicules-importes" },
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     title: "Véhicules importés | Bureau Immatriculation",
     description:
       "Prise en charge des véhicules importés : conformité, quitus fiscal, et immatriculation définitive.",
-    url: "https://www.bureau-immatriculation.fr/vehicules-importes",
+    url: "https://bureau-immatriculation.fr/vehicules-importes",
     type: "article",
   },
 }

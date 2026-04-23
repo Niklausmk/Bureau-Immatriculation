@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     title: "Démo Interactive - CPI WW Reims | Découvrez Nos Services",
     description:
       "Testez notre plateforme d'immatriculation temporaire et carte grise en mode démo. Interface interactive pour découvrir nos services.",
-    url: "https://www.bureau-immatriculation.fr/demo",
+    url: "https://bureau-immatriculation.fr/demo",
     images: [
       {
         url: "/CPI WW-carte grise.png",
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     description: "Testez notre plateforme d'immatriculation temporaire et carte grise en mode démo.",
   },
   alternates: {
-    canonical: "https://www.bureau-immatriculation.fr/demo",
+    canonical: "https://bureau-immatriculation.fr/demo",
   },
 }
 
@@ -54,7 +54,7 @@ const jsonLd = {
   "@type": "WebApplication",
   "name": "Démo Interactive CPI WW",
   "description": "Démonstration interactive des services d'immatriculation temporaire et carte grise",
-  "url": "https://www.bureau-immatriculation.fr/demo",
+  "url": "https://bureau-immatriculation.fr/demo",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web Browser",
   "offers": {
@@ -93,7 +93,7 @@ export default function DemoPage() {
               </p>
             </div>
 
-            {/* Demo Preview */}
+            {/* Aperçu de la démo */}
             <div className="relative max-w-5xl mx-auto">
               <div className="bg-gradient-to-r from-green-600 to-blue-600 p-8 rounded-2xl shadow-2xl">
                 <div className="bg-white rounded-xl p-6 shadow-inner">
@@ -103,7 +103,7 @@ export default function DemoPage() {
                       <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
                       <div className="w-3 h-3 bg-green-500 rounded-full"></div>
                       <div className="flex-1 bg-gray-100 rounded-full px-4 py-1 ml-4">
-                        <span className="text-sm text-gray-600">demo.www.bureau-immatriculation.fr</span>
+                        <span className="text-sm text-gray-600">bureau-immatriculation.fr/demo</span>
                       </div>
                     </div>
                     <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
@@ -196,7 +196,7 @@ export default function DemoPage() {
                   <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                     <Send className="h-8 w-8 text-green-600" />
                   </div>
-                  <CardTitle>Upload Documents</CardTitle>
+                  <CardTitle>Envoi de documents</CardTitle>
                   <CardDescription>Testez le système de fichiers</CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -415,7 +415,7 @@ export default function DemoPage() {
                 </div>
                 <Button variant="outline" className="w-full">
                   <Timer className="mr-2 h-4 w-4" />
-                  Test Express
+                  Tester l'express
                 </Button>
               </Card>
 
@@ -445,7 +445,7 @@ export default function DemoPage() {
                 </div>
                 <Button variant="outline" className="w-full">
                   <Building className="mr-2 h-4 w-4" />
-                  Mode Pro
+                  Mode professionnel
                 </Button>
               </Card>
             </div>

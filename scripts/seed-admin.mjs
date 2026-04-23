@@ -1,11 +1,12 @@
 import { Pool } from "pg"
 import crypto from "crypto"
 
-const DEFAULT_DB_URL =
-  process.env.DATABASE_URL ??
-  "postgresql://neondb_owner:npg_uqtrdh52NYDM@ep-calm-paper-agbn3k57-pooler.c-2.eu-central-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+const databaseUrl = process.env.DATABASE_URL?.trim()
+if (!databaseUrl) {
+  throw new Error("Missing required environment variable: DATABASE_URL")
+}
 
-const pool = new Pool({ connectionString: DEFAULT_DB_URL, ssl: { rejectUnauthorized: false } })
+const pool = new Pool({ connectionString: databaseUrl, ssl: { rejectUnauthorized: false } })
 
 function hashPassword(password, salt) {
   const actualSalt = salt || crypto.randomBytes(16).toString("hex")

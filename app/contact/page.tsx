@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Contact Bureau Carte Grise Reims - Service Client Carte Grise & Mentions Légales",
   description: "Contactez notre bureau carte grise Reims pour vos démarches carte grise en ligne. Service agréé SIV. Réponse sous 2h ouvrées.",
-    url: "https://www.bureau-immatriculation.fr/contact",
+    url: "https://bureau-immatriculation.fr/contact",
     images: [
       {
         url: "/european-car-registration-office-professional.jpg",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     description: "Contactez notre bureau carte grise Reims. Réponse sous 2h ouvrées.",
   },
   alternates: {
-    canonical: "https://www.bureau-immatriculation.fr/contact",
+    canonical: "https://bureau-immatriculation.fr/contact",
   },
 }
 

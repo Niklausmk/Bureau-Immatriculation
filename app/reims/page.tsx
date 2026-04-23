@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     description: "Service professionnel d'immatriculation temporaire à Reims et dans la Marne.",
   },
   alternates: {
-    canonical: "https://www.bureau-immatriculation.fr/reims",
+    canonical: "https://bureau-immatriculation.fr/reims",
   },
 }
 

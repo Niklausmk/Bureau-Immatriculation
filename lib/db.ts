@@ -1,17 +1,22 @@
 import { Pool } from "pg"
+import { getRequiredEnv } from "@/lib/env"
 
-const DEFAULT_DB_URL =
-  process.env.DATABASE_URL ??
-  "postgresql://neondb_owner:npg_uqtrdh52NYDM@ep-calm-paper-agbn3k57-pooler.c-2.eu-central-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+let pool: Pool | null = null
 
-export const pool = new Pool({
-  connectionString: DEFAULT_DB_URL,
-  ssl: { rejectUnauthorized: false },
-})
+export function getPool() {
+  if (!pool) {
+    pool = new Pool({
+      connectionString: getRequiredEnv("DATABASE_URL"),
+      ssl: { rejectUnauthorized: false },
+    })
+  }
+
+  return pool
+}
 
 export async function ensureSchema() {
   // Create tables if they don't exist.
-  await pool.query(`
+  await getPool().query(`
     CREATE TABLE IF NOT EXISTS orders (
       id UUID PRIMARY KEY,
       service_type TEXT,
@@ -26,6 +31,20 @@ export async function ensureSchema() {
     );
 
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS service_type TEXT;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_status TEXT NOT NULL DEFAULT 'pending';
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS amount_total INTEGER;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS currency TEXT;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS stripe_checkout_session_id TEXT;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS stripe_payment_intent_id TEXT;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS paid_at TIMESTAMPTZ;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS pending_payment_internal_notified_at TIMESTAMPTZ;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS order_status TEXT NOT NULL DEFAULT 'in_progress';
+    ALTER TABLE orders ALTER COLUMN order_status SET DEFAULT 'in_progress';
+    UPDATE orders
+    SET order_status = 'in_progress'
+    WHERE order_status IS NULL OR order_status <> 'completed';
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS priority TEXT NOT NULL DEFAULT 'normal';
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
 
     CREATE TABLE IF NOT EXISTS order_documents (
       id UUID PRIMARY KEY,
@@ -63,6 +82,16 @@ export async function ensureSchema() {
       email TEXT UNIQUE NOT NULL,
       password_hash TEXT NOT NULL,
       password_salt TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS order_activity (
+      id UUID PRIMARY KEY,
+      order_id UUID NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+      actor_email TEXT,
+      type TEXT NOT NULL,
+      message TEXT NOT NULL,
+      metadata JSONB,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
   `)

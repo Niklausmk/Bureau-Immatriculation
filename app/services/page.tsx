@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     title: "Nos Services Carte Grise - CPI WW Reims | Carte Grise en Ligne & Immatriculation Temporaire",
     description:
       "Services complets de carte grise en ligne, changement carte grise, duplicata carte grise et immatriculation temporaire. Service agréé SIV dans la Marne.",
-    url: "https://www.bureau-immatriculation.fr/services",
+    url: "https://bureau-immatriculation.fr/services",
     images: [
       {
         url: "/CPI WW-carte grise.png",
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     description: "Découvrez tous nos services d'immatriculation temporaire et carte grise. Service agréé SIV dans la Marne.",
   },
   alternates: {
-    canonical: "https://www.bureau-immatriculation.fr/services",
+    canonical: "https://bureau-immatriculation.fr/services",
   },
 }
 
@@ -61,7 +61,7 @@ const jsonLd = {
   "@type": "Service",
   "name": "Services CPI WW Reims",
   "description": "Services complets d'immatriculation temporaire, carte grise et démarches administratives automobiles",
-  "url": "https://www.bureau-immatriculation.fr/services",
+  "url": "https://bureau-immatriculation.fr/services",
   "provider": {
     "@type": "Organization",
     "name": "CPI WW Reims",

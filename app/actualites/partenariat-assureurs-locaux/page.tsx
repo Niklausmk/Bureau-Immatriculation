@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     type: "article",
   },
   alternates: {
-    canonical: "https://www.bureau-immatriculation.fr/actualites/partenariat-assureurs-locaux",
+    canonical: "https://bureau-immatriculation.fr/actualites/partenariat-assureurs-locaux",
   },
 }
 

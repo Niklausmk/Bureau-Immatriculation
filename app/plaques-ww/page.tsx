@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Phone, Mail, MapPin, MessageCircle } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "Plaques WW | Bureau Immatriculation",
+  title: "Plaques WW",
   description:
     "Plaques WW provisoires pour CPI WW : délivrance rapide et conforme aux exigences réglementaires.",
   alternates: { canonical: "/plaques-ww" },
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     title: "Plaques WW | Bureau Immatriculation",
     description:
       "Obtenez vos plaques WW provisoires pour circuler légalement en attendant la carte grise.",
-    url: "https://www.bureau-immatriculation.fr/plaques-ww",
+    url: "https://bureau-immatriculation.fr/plaques-ww",
     type: "article",
   },
 }

@@ -11,13 +11,13 @@ import { OrderFormProvider } from "@/components/order-form-provider";
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.bureau-immatriculation.fr"),
+  metadataBase: new URL("https://bureau-immatriculation.fr"),
   title: {
-    default: "Carte Grise Reims - CPI WW | Immatriculation Temporaire Marne | Service Agréé SIV",
-    template: "%s | Carte Grise Reims - CPI WW | Service Agréé SIV",
+    default: "Carte grise en ligne | Bureau Immatriculation",
+    template: "%s | Bureau Immatriculation",
   },
   description:
-    "Service professionnel carte grise et immatriculation temporaire CPI WW à Reims et dans la Marne. Démarches rapides pour Witry-lès-Reims, Cormontreuil, Bezannes, Châlons-en-Champagne, Épernay.",
+    "Service national de carte grise en ligne : changement de titulaire, duplicata, changement d'adresse, véhicule importé et CPI WW partout en France.",
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
@@ -28,31 +28,21 @@ export const metadata: Metadata = {
     apple: '/CPI WW-carte grise.png',
   },
   keywords: [
-    "carte grise Reims",
-    "bureau carte grise Reims",
-    "service carte grise Reims",
-    "carte grise rapide Reims",
-    "carte grise Marne",
-    "CPI WW Reims",
-    "immatriculation temporaire Reims",
-    "véhicules importés Marne",
-    "SIV Reims",
-    "immatriculation Witry-lès-Reims",
-    "carte grise Cormontreuil",
-    "CPI WW Châlons-en-Champagne",
-    "immatriculation Épernay",
-    "carte grise Châlons-en-Champagne",
-    "carte grise Épernay",
-    "service agréé Reims",
-    "plaques WW Marne",
-    "import auto Reims",
-    "certificat provisoire Reims",
-    "démarches administratives Reims",
-    "bureau immatriculation Reims"
+    "carte grise",
+    "carte grise en ligne",
+    "service carte grise",
+    "changement titulaire carte grise",
+    "duplicata carte grise",
+    "changement d'adresse carte grise",
+    "véhicule importé",
+    "immatriculation temporaire",
+    "cpi ww",
+    "service national carte grise",
+    "bureau immatriculation",
   ],
-  authors: [{ name: "CPI WW Reims" }],
-  creator: "CPI WW Reims",
-  publisher: "CPI WW Reims",
+  authors: [{ name: "Bureau Immatriculation" }],
+  creator: "Bureau Immatriculation",
+  publisher: "Bureau Immatriculation",
   formatDetection: {
     email: false,
     address: false,
@@ -61,24 +51,24 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "fr_FR",
-    url: "https://www.bureau-immatriculation.fr",
-    siteName: "Carte Grise Reims - CPI WW",
-    title: "Carte Grise Reims - CPI WW | Immatriculation Temporaire Marne | Service Agréé SIV",
+    url: "https://bureau-immatriculation.fr",
+    siteName: "Bureau Immatriculation",
+    title: "Carte grise en ligne | Bureau Immatriculation",
     description:
-      "Service professionnel carte grise et immatriculation temporaire CPI WW à Reims et dans la Marne. Intervention rapide dans toute l'agglomération rémoise.",
+      "Service national de carte grise en ligne, véhicule importé et immatriculation temporaire partout en France.",
     images: [
       {
         url: "/CPI WW-carte grise.png",
         width: 1200,
         height: 630,
-        alt: "Carte Grise Reims - CPI WW | Service d'immatriculation temporaire dans la Marne",
+        alt: "Bureau Immatriculation - Service national de carte grise en ligne",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Carte Grise Reims - CPI WW | Immatriculation Temporaire Marne",
-    description: "Service professionnel carte grise et immatriculation temporaire CPI WW à Reims et dans la Marne. Intervention rapide dans toute l'agglomération.",
+    title: "Carte grise en ligne | Bureau Immatriculation",
+    description: "Service national de carte grise en ligne, véhicule importé et CPI WW partout en France.",
     images: ["/CPI WW-carte grise.png"],
   },
   robots: {
@@ -97,10 +87,10 @@ export const metadata: Metadata = {
   },
   manifest: "/manifest.json",
   alternates: {
-    canonical: "https://www.bureau-immatriculation.fr",
+    canonical: "https://bureau-immatriculation.fr",
     languages: {
-      'fr-FR': 'https://www.bureau-immatriculation.fr',
-        'fr': 'https://www.bureau-immatriculation.fr',
+      'fr-FR': 'https://bureau-immatriculation.fr',
+        'fr': 'https://bureau-immatriculation.fr',
     },
   },
   generator: 'v0.app'
@@ -123,29 +113,31 @@ export default function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "Organization",
-              name: "CPI WW",
-              description: "Service professionnel d'immatriculation temporaire pour véhicules importés en France",
-              url: "https://www.bureau-immatriculation.fr",
-      logo: "https://www.bureau-immatriculation.fr/logo.png",
+              name: "Bureau Immatriculation",
+              description: "Service national de carte grise en ligne, véhicules importés et immatriculation temporaire.",
+              url: "https://bureau-immatriculation.fr",
+              logo: "https://bureau-immatriculation.fr/logo.png",
               contactPoint: {
                 "@type": "ContactPoint",
                 telephone: "+33 07 56 89 89 50",
-                contactType: "customer service",
-                availableLanguage: "French",
+                contactType: "service client",
+                availableLanguage: "fr",
               },
               address: {
                 "@type": "PostalAddress",
+                streetAddress: "83 ter rue Ernest Renan",
+                postalCode: "51100",
                 addressCountry: "FR",
-                addressLocality: "Paris",
+                addressLocality: "Reims",
               },
-              sameAs: ["https://www.facebook.com/cpiww", "https://www.linkedin.com/company/cpiww"],
+              email: "contact@bureau-immatriculation.fr",
             }),
           }}
         />
       </head>
       <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable}`}>
         <OrderFormProvider>
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={<div>Chargement...</div>}>
             <Navigation />
             {children}
           </Suspense>

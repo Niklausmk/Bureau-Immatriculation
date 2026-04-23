@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     description: "Guide complet de l'immatriculation temporaire CPI WW à Reims.",
   },
   alternates: {
-    canonical: "https://www.bureau-immatriculation.fr/immatriculation-temporaire",
+    canonical: "https://bureau-immatriculation.fr/immatriculation-temporaire",
   },
 }
 

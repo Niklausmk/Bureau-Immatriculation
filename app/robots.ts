@@ -22,7 +22,7 @@ export default function robots(): MetadataRoute.Robots {
         crawlDelay: 1,
       }
     ],
-    sitemap: "https://www.bureau-immatriculation.fr/sitemap.xml",
-    host: "https://www.bureau-immatriculation.fr",
+    sitemap: "https://bureau-immatriculation.fr/sitemap.xml",
+    host: "https://bureau-immatriculation.fr",
   }
 }

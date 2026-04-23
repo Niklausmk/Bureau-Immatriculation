@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server"
 import { ADMIN_COOKIE_NAME, signAdminSession, verifyPassword } from "@/lib/auth"
-import { pool, ensureSchema } from "@/lib/db"
+import { getPool, ensureSchema } from "@/lib/db"
 
 export const runtime = "nodejs"
 
 export async function POST(req: Request) {
   try {
     await ensureSchema()
+    const pool = getPool()
     const form = await req.formData()
     const email = String(form.get("email") || "").trim().toLowerCase()
     const password = String(form.get("password") || "").trim()

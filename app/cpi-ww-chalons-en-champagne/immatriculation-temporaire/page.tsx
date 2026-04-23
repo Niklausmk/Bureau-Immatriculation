@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   },
   alternates: {
     canonical:
-      "https://www.bureau-immatriculation.fr/cpi-ww-chalons-en-champagne/immatriculation-temporaire",
+      "https://bureau-immatriculation.fr/cpi-ww-chalons-en-champagne/immatriculation-temporaire",
   },
 }
 

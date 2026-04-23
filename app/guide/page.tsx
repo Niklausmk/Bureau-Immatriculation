@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Guide Carte Grise & CPI WW - Immatriculation Temporaire Reims",
     description: "Guide complet carte grise et CPI WW avec toutes les informations, documents requis et FAQ pour Reims.",
-    url: "https://www.bureau-immatriculation.fr/guide",
+    url: "https://bureau-immatriculation.fr/guide",
     images: [
       {
         url: "/european-car-registration-office-professional.jpg",
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     description: "Guide complet carte grise et CPI WW avec toutes les informations et FAQ pour Reims.",
   },
   alternates: {
-    canonical: "https://www.bureau-immatriculation.fr/guide",
+    canonical: "https://bureau-immatriculation.fr/guide",
   },
 }
 

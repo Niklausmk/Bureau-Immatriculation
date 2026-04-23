@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     type: "article",
   },
   alternates: {
-    canonical: "https://www.bureau-immatriculation.fr/actualites/nouvelle-reglementation-2024",
+    canonical: "https://bureau-immatriculation.fr/actualites/nouvelle-reglementation-2024",
   },
 }
 

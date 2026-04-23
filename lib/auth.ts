@@ -1,6 +1,6 @@
 const ADMIN_SECRET = process.env.ADMIN_SECRET || "changeme-secret"
 
-type AdminPayload = {
+export type AdminPayload = {
   username: string
   iat: number
 }

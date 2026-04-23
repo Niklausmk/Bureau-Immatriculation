@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     description: "Immatriculation temporaire à Metz en 24-48h pour véhicules importés.",
   },
   alternates: {
-    canonical: "https://www.bureau-immatriculation.fr/cpi-ww-metz",
+    canonical: "https://bureau-immatriculation.fr/cpi-ww-metz",
   },
 }
 
@@ -51,7 +51,7 @@ const jsonLd = {
   name: "CPI WW Metz",
   description:
     "Immatriculation temporaire (CPI WW) à Metz pour véhicules importés, traitement 24-48h, service agréé SIV.",
-  url: "https://www.bureau-immatriculation.fr/cpi-ww-metz",
+  url: "https://bureau-immatriculation.fr/cpi-ww-metz",
   telephone: "+33 7 56 89 89 50",
   address: {
     "@type": "PostalAddress",

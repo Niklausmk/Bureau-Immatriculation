@@ -1,0 +1,1417 @@
+{
+  "amiens": {
+    "slug": "amiens",
+    "city": "Amiens",
+    "department_name": "Somme",
+    "department_code": "80",
+    "region": "Hauts-de-France",
+    "nearby_towns": [
+      "Camon",
+      "Longueau",
+      "Rivery",
+      "Boves",
+      "Corbie",
+      "Salouel",
+      "Pont-de-Metz",
+      "Villers-Bretonneux",
+      "Moreuil",
+      "Flixecourt",
+      "Ailly-sur-Somme",
+      "Saleux"
+    ],
+    "target_queries": [
+      "carte grise Amiens",
+      "duplicata carte grise Amiens",
+      "changement titulaire Amiens"
+    ],
+    "has_physical_office": true,
+    "office_address": "70 Rue des Jacobins",
+    "office_postal_code": "80000",
+    "office_city": "Amiens",
+    "office_phone": "+33 7 56 89 89 50"
+  },
+  "annecy": {
+    "slug": "annecy",
+    "city": "Annecy",
+    "department_name": "Haute-Savoie",
+    "department_code": "74",
+    "region": "Auvergne-Rhone-Alpes",
+    "nearby_towns": [
+      "Poisy",
+      "Epagny Metz-Tessy",
+      "Sevrier",
+      "Argonay",
+      "Saint-Jorioz",
+      "Sillingy",
+      "Villaz",
+      "Rumilly",
+      "La Roche-sur-Foron",
+      "Thônes",
+      "Thorens-Glières",
+      "Faverges"
+    ],
+    "target_queries": [
+      "carte grise Annecy",
+      "carte grise Haute-Savoie",
+      "changement titulaire Annecy"
+    ],
+    "has_physical_office": true,
+    "office_address": "37 Av. de Cran",
+    "office_postal_code": "74000",
+    "office_city": "Annecy",
+    "office_phone": "+33 7 80 95 81 31"
+  },
+  "avignon": {
+    "slug": "avignon",
+    "city": "Avignon",
+    "department_name": "Vaucluse",
+    "department_code": "84",
+    "region": "Provence-Alpes-Cote d'Azur",
+    "nearby_towns": [
+      "Le Pontet",
+      "Villeneuve-les-Avignon",
+      "Les Angles",
+      "Sorgues",
+      "Vedene",
+      "Chateaurenard",
+      "Morières-les-Avignon",
+      "Carpentras",
+      "Orange",
+      "Cavaillon",
+      "L'Isle-sur-la-Sorgue",
+      "Beaucaire"
+    ],
+    "target_queries": [
+      "carte grise Avignon",
+      "duplicata carte grise Avignon",
+      "carte grise Vaucluse"
+    ],
+    "has_physical_office": true,
+    "office_address": "6 Rue Paul Merindol",
+    "office_postal_code": "84000",
+    "office_city": "Avignon",
+    "office_phone": "+33 7 80 95 81 31"
+  },
+  "bayonne": {
+    "slug": "bayonne",
+    "city": "Bayonne",
+    "department_name": "Pyrenees-Atlantiques",
+    "department_code": "64",
+    "region": "Nouvelle-Aquitaine",
+    "nearby_towns": [
+      "Anglet",
+      "Biarritz",
+      "Boucau",
+      "Tarnos",
+      "Bidart",
+      "Saint-Pierre-d'Irube",
+      "Bassussarry",
+      "Saint-Jean-de-Luz",
+      "Urrugne",
+      "Capbreton",
+      "Saint-Vincent-de-Tyrosse",
+      "Hasparren"
+    ],
+    "target_queries": [
+      "carte grise Bayonne",
+      "carte grise Pays basque",
+      "changement titulaire Bayonne"
+    ],
+    "has_physical_office": true,
+    "office_address": "2 Pl. des Basques",
+    "office_postal_code": "64100",
+    "office_city": "Bayonne",
+    "office_phone": "+33 7 80 95 81 31"
+  },
+  "besancon": {
+    "slug": "besancon",
+    "city": "Besancon",
+    "department_name": "Doubs",
+    "department_code": "25",
+    "region": "Bourgogne-Franche-Comte",
+    "nearby_towns": [
+      "Beure",
+      "Ecole-Valentin",
+      "Chalezeule",
+      "Pirey",
+      "Saone",
+      "Morre",
+      "Miserey-Salines",
+      "Saint-Vit",
+      "Ornans",
+      "Thise",
+      "Les Auxons",
+      "Rioz"
+    ],
+    "target_queries": [
+      "carte grise Besancon",
+      "carte grise Doubs",
+      "duplicata carte grise Besancon"
+    ],
+    "has_physical_office": true,
+    "office_address": "7 Rue du Palais de Justice",
+    "office_postal_code": "25000",
+    "office_city": "Besancon",
+    "office_phone": "+33 7 80 95 81 31"
+  },
+  "bordeaux": {
+    "slug": "bordeaux",
+    "city": "Bordeaux",
+    "department_name": "Gironde",
+    "department_code": "33",
+    "region": "Nouvelle-Aquitaine",
+    "nearby_towns": [
+      "Merignac",
+      "Pessac",
+      "Talence",
+      "Begles",
+      "Cenon",
+      "Le Bouscat",
+      "Bruges",
+      "Villenave-d'Ornon",
+      "Saint-Médard-en-Jalles",
+      "Gradignan",
+      "Eysines",
+      "Lormont"
+    ],
+    "target_queries": [
+      "carte grise Bordeaux",
+      "carte grise Gironde",
+      "changement titulaire Bordeaux"
+    ],
+    "has_physical_office": true,
+    "office_address": "104 bis Cr de la Martinique",
+    "office_postal_code": "33000",
+    "office_city": "Bordeaux",
+    "office_phone": "+33 7 80 95 81 31"
+  },
+  "bourges": {
+    "slug": "bourges",
+    "city": "Bourges",
+    "department_name": "Cher",
+    "department_code": "18",
+    "region": "Centre-Val de Loire",
+    "nearby_towns": [
+      "Saint-Doulchard",
+      "Mehun-sur-Yevre",
+      "Trouy",
+      "Saint-Germain-du-Puy",
+      "Fussy",
+      "Marmagne",
+      "La Chapelle-Saint-Ursin",
+      "Saint-Florent-sur-Cher",
+      "Avord",
+      "Saint-Martin-d'Auxigny",
+      "Plaimpied-Givaudins",
+      "Vignoux-sur-Barangeon"
+    ],
+    "target_queries": [
+      "carte grise Bourges",
+      "carte grise Cher",
+      "duplicata carte grise Bourges"
+    ]
+  },
+  "cergy": {
+    "slug": "cergy",
+    "city": "Cergy",
+    "department_name": "Val-d'Oise",
+    "department_code": "95",
+    "region": "Ile-de-France",
+    "nearby_towns": [
+      "Pontoise",
+      "Osny",
+      "Eragny",
+      "Vaural",
+      "Jouy-le-Moutier",
+      "Saint-Ouen-l'Aumone",
+      "Courdimanche",
+      "Herblay-sur-Seine",
+      "Conflans-Sainte-Honorine",
+      "Taverny",
+      "Franconville",
+      "Achères"
+    ],
+    "target_queries": [
+      "carte grise Cergy",
+      "carte grise Val-d'Oise",
+      "changement titulaire Cergy"
+    ],
+    "has_physical_office": true,
+    "office_address": "Rue Francis Combe",
+    "office_postal_code": "95000",
+    "office_city": "Cergy",
+    "office_phone": "+33 7 80 95 81 31"
+  },
+  "clermont-ferrand": {
+    "slug": "clermont-ferrand",
+    "city": "Clermont-Ferrand",
+    "department_name": "Puy-de-Dome",
+    "department_code": "63",
+    "region": "Auvergne-Rhone-Alpes",
+    "nearby_towns": [
+      "Beaumont",
+      "Chamalieres",
+      "Aubiere",
+      "Cournon-d'Auvergne",
+      "Gerzat",
+      "Romagnat",
+      "Cebazat",
+      "Riom",
+      "Pont-du-Château",
+      "Lempdes",
+      "Ceyrat",
+      "Lezoux"
+    ],
+    "target_queries": [
+      "carte grise Clermont-Ferrand",
+      "carte grise Puy-de-Dome",
+      "duplicata carte grise Clermont-Ferrand"
+    ],
+    "has_physical_office": true,
+    "office_address": "46 Bd Jean Baptiste Dumas",
+    "office_postal_code": "63000",
+    "office_city": "Clermont-Ferrand",
+    "office_phone": "+33 7 80 95 81 31"
+  },
+  "dijon": {
+    "slug": "dijon",
+    "city": "Dijon",
+    "department_name": "Cote-d'Or",
+    "department_code": "21",
+    "region": "Bourgogne-Franche-Comte",
+    "nearby_towns": [
+      "Chenove",
+      "Talant",
+      "Quetigny",
+      "Longvic",
+      "Fontaine-les-Dijon",
+      "Saint-Apollinaire",
+      "Chevigny-Saint-Sauveur",
+      "Marsannay-la-Côte",
+      "Nuits-Saint-Georges",
+      "Genlis",
+      "Is-sur-Tille",
+      "Neuilly-Crimolois"
+    ],
+    "target_queries": [
+      "carte grise Dijon",
+      "carte grise Cote-d'Or",
+      "changement titulaire Dijon"
+    ]
+  },
+  "la-rochelle": {
+    "slug": "la-rochelle",
+    "city": "La Rochelle",
+    "department_name": "Charente-Maritime",
+    "department_code": "17",
+    "region": "Nouvelle-Aquitaine",
+    "nearby_towns": [
+      "Aytre",
+      "Lagord",
+      "Perigny",
+      "Chatelaillon-Plage",
+      "Nieul-sur-Mer",
+      "Dompierre-sur-Mer",
+      "Saint-Xandre",
+      "Puilboreau",
+      "Sainte-Soulle",
+      "Marans",
+      "Aigrefeuille-d'Aunis",
+      "Angoulins"
+    ],
+    "target_queries": [
+      "carte grise La Rochelle",
+      "carte grise Charente-Maritime",
+      "duplicata carte grise La Rochelle"
+    ]
+  },
+  "le-havre": {
+    "slug": "le-havre",
+    "city": "Le Havre",
+    "department_name": "Seine-Maritime",
+    "department_code": "76",
+    "region": "Normandie",
+    "nearby_towns": [
+      "Sainte-Adresse",
+      "Harfleur",
+      "Montivilliers",
+      "Gonfreville-l'Orcher",
+      "Fontaine-la-Mallet",
+      "Octeville-sur-Mer",
+      "Gainneville",
+      "Honfleur",
+      "Pont-l'Évêque",
+      "Beuzeville",
+      "Trouville-sur-Mer",
+      "Saint-Romain-de-Colbosc"
+    ],
+    "target_queries": [
+      "carte grise Le Havre",
+      "carte grise Seine-Maritime",
+      "changement titulaire Le Havre"
+    ],
+    "has_physical_office": true,
+    "office_address": "43 Rue Jean Baptiste Eyries",
+    "office_postal_code": "76600",
+    "office_city": "Le Havre",
+    "office_phone": "+33 7 80 95 81 31"
+  },
+  "le-mans": {
+    "slug": "le-mans",
+    "city": "Le Mans",
+    "department_name": "Sarthe",
+    "department_code": "72",
+    "region": "Pays de la Loire",
+    "nearby_towns": [
+      "Allonnes",
+      "Coulaines",
+      "Sarge-les-Le-Mans",
+      "Arnage",
+      "Mulsanne",
+      "Ruaudin",
+      "Yvre-l'Eveque",
+      "Changé",
+      "Parigné-l'Évêque",
+      "Écommoy",
+      "La Suze-sur-Sarthe",
+      "Savigné-l'Évêque"
+    ],
+    "target_queries": [
+      "carte grise Le Mans",
+      "carte grise Sarthe",
+      "duplicata carte grise Le Mans"
+    ],
+    "has_physical_office": true,
+    "office_address": "23 Rue Auvray",
+    "office_postal_code": "72100",
+    "office_city": "Le Mans",
+    "office_phone": "+33 7 80 95 81 31"
+  },
+  "lille": {
+    "slug": "lille",
+    "city": "Lille",
+    "department_name": "Nord",
+    "department_code": "59",
+    "region": "Hauts-de-France",
+    "nearby_towns": [
+      "Lambersart",
+      "La Madeleine",
+      "Mons-en-Baroeul",
+      "Marcq-en-Baroeul",
+      "Loos",
+      "Ronchin",
+      "Saint-Andre-lez-Lille",
+      "Tourcoing",
+      "Roubaix",
+      "Villeneuve-d'Ascq",
+      "Wattrelos",
+      "Lomme"
+    ],
+    "target_queries": [
+      "carte grise Lille",
+      "carte grise Nord",
+      "changement titulaire Lille"
+    ],
+    "has_physical_office": true,
+    "office_address": "Rue Nicolas Leblanc",
+    "office_postal_code": "59000",
+    "office_city": "Lille",
+    "office_phone": "+33 7 56 89 89 50"
+  },
+  "limoges": {
+    "slug": "limoges",
+    "city": "Limoges",
+    "department_name": "Haute-Vienne",
+    "department_code": "87",
+    "region": "Nouvelle-Aquitaine",
+    "nearby_towns": [
+      "Panazol",
+      "Couzeix",
+      "Isle",
+      "Feytiat",
+      "Le Palais-sur-Vienne",
+      "Condat-sur-Vienne",
+      "Verneuil-sur-Vienne",
+      "Aixe-sur-Vienne",
+      "Ambazac",
+      "Rilhac-Rancon",
+      "Saint-Léonard-de-Noblat",
+      "Boisseuil"
+    ],
+    "target_queries": [
+      "carte grise Limoges",
+      "carte grise Haute-Vienne",
+      "duplicata carte grise Limoges"
+    ]
+  },
+  "lyon": {
+    "slug": "lyon",
+    "city": "Lyon",
+    "department_name": "Rhone",
+    "department_code": "69",
+    "region": "Auvergne-Rhone-Alpes",
+    "nearby_towns": [
+      "Villeurbanne",
+      "Bron",
+      "Caluire-et-Cuire",
+      "Oullins-Pierre-Benite",
+      "Tassin-la-Demi-Lune",
+      "Saint-Fons",
+      "Sainte-Foy-les-Lyon",
+      "Vénissieux",
+      "Vaulx-en-Velin",
+      "Saint-Priest",
+      "Meyzieu",
+      "Rillieux-la-Pape"
+    ],
+    "target_queries": [
+      "carte grise Lyon",
+      "carte grise Rhone",
+      "duplicata carte grise Lyon"
+    ],
+    "has_physical_office": true,
+    "office_address": "14 Rue Thomassin",
+    "office_postal_code": "69002",
+    "office_city": "Lyon",
+    "office_phone": "+33 7 80 95 81 31"
+  },
+  "marne-la-vallee": {
+    "slug": "marne-la-vallee",
+    "city": "Marne-la-Vallee",
+    "department_name": "Seine-et-Marne",
+    "department_code": "77",
+    "region": "Ile-de-France",
+    "nearby_towns": [
+      "Torcy",
+      "Noisiel",
+      "Lognes",
+      "Emerainville",
+      "Noisy-le-Grand",
+      "Gournay-sur-Marne",
+      "Croissy-Beaubourg",
+      "Champs-sur-Marne",
+      "Bussy-Saint-Georges",
+      "Lagny-sur-Marne",
+      "Chelles",
+      "Pontault-Combault"
+    ],
+    "target_queries": [
+      "carte grise Marne-la-Vallee",
+      "carte grise Seine-et-Marne",
+      "changement titulaire Marne-la-Vallee"
+    ],
+    "has_physical_office": true,
+    "office_address": "10 R. de Malnoue",
+    "office_postal_code": "77420",
+    "office_city": "Champs-sur-Marne",
+    "office_phone": "+33 7 80 95 81 31"
+  },
+  "meaux": {
+    "slug": "meaux",
+    "city": "Meaux",
+    "department_name": "Seine-et-Marne",
+    "department_code": "77",
+    "region": "Ile-de-France",
+    "nearby_towns": [
+      "Nanteuil-les-Meaux",
+      "Trilport",
+      "Villenoy",
+      "Mareuil-les-Meaux",
+      "Poincy",
+      "Penchard",
+      "Quincy-Voisins",
+      "Chelles",
+      "Tremblay-en-France",
+      "Montfermeil",
+      "Villeparisis",
+      "Bussy-Saint-Georges"
+    ],
+    "target_queries": [
+      "carte grise Meaux",
+      "carte grise Seine-et-Marne",
+      "duplicata carte grise Meaux"
+    ],
+    "has_physical_office": true,
+    "office_address": "16 Rue Jean Jaures",
+    "office_postal_code": "77100",
+    "office_city": "Meaux",
+    "office_phone": "+33 7 80 95 81 31"
+  },
+  "metz": {
+    "slug": "metz",
+    "city": "Metz",
+    "department_name": "Moselle",
+    "department_code": "57",
+    "region": "Grand Est",
+    "nearby_towns": [
+      "Montigny-les-Metz",
+      "Woippy",
+      "Le Ban-Saint-Martin",
+      "Longeville-les-Metz",
+      "Marly",
+      "Saint-Julien-les-Metz",
+      "Moulins-les-Metz",
+      "Fameck",
+      "Florange",
+      "Maizières-lès-Metz",
+      "Amnéville",
+      "Rombas"
+    ],
+    "target_queries": [
+      "carte grise Metz",
+      "carte grise Moselle",
+      "changement titulaire Metz"
+    ]
+  },
+  "nancy": {
+    "slug": "nancy",
+    "city": "Nancy",
+    "department_name": "Meurthe-et-Moselle",
+    "department_code": "54",
+    "region": "Grand Est",
+    "nearby_towns": [
+      "Laxou",
+      "Vandoeuvre-les-Nancy",
+      "Saint-Max",
+      "Tomblaine",
+      "Jarville-la-Malgrange",
+      "Essey-les-Nancy",
+      "Maxeville",
+      "Toul",
+      "Villers-lès-Nancy",
+      "Dombasle-sur-Meurthe",
+      "Malzéville",
+      "Saint-Nicolas-de-Port"
+    ],
+    "target_queries": [
+      "carte grise Nancy",
+      "carte grise Meurthe-et-Moselle",
+      "duplicata carte grise Nancy"
+    ],
+    "has_physical_office": true,
+    "office_address": "105 Rue Jeanne d'Arc",
+    "office_postal_code": "54000",
+    "office_city": "Nancy",
+    "office_phone": "+33 7 58 53 96 69"
+  },
+  "nantes": {
+    "slug": "nantes",
+    "city": "Nantes",
+    "department_name": "Loire-Atlantique",
+    "department_code": "44",
+    "region": "Pays de la Loire",
+    "nearby_towns": [
+      "Reze",
+      "Saint-Herblain",
+      "Orvault",
+      "Vertou",
+      "Carquefou",
+      "Sainte-Luce-sur-Loire",
+      "Basse-Goulaine",
+      "Saint-Sébastien-sur-Loire",
+      "Couëron",
+      "Bouguenais",
+      "La Chapelle-sur-Erdre",
+      "Thouaré-sur-Loire"
+    ],
+    "target_queries": [
+      "carte grise Nantes",
+      "carte grise Loire-Atlantique",
+      "changement titulaire Nantes"
+    ],
+    "has_physical_office": true,
+    "office_address": "13 Rue Foure",
+    "office_postal_code": "44000",
+    "office_city": "Nantes",
+    "office_phone": "+33 7 80 95 81 31"
+  },
+  "orleans": {
+    "slug": "orleans",
+    "city": "Orleans",
+    "department_name": "Loiret",
+    "department_code": "45",
+    "region": "Centre-Val de Loire",
+    "nearby_towns": [
+      "Fleury-les-Aubrais",
+      "Olivet",
+      "Saint-Jean-de-la-Ruelle",
+      "Saint-Jean-de-Braye",
+      "Saran",
+      "Semoy",
+      "La Chapelle-Saint-Mesmin",
+      "Châteauneuf-sur-Loire",
+      "Ingré",
+      "Saint-Jean-le-Blanc",
+      "Chécy",
+      "Saint-Denis-en-Val"
+    ],
+    "target_queries": [
+      "carte grise Orleans",
+      "carte grise Loiret",
+      "duplicata carte grise Orleans"
+    ]
+  },
+  "plaisir": {
+    "slug": "plaisir",
+    "city": "Plaisir",
+    "department_name": "Yvelines",
+    "department_code": "78",
+    "region": "Ile-de-France",
+    "nearby_towns": [
+      "Les Clayes-sous-Bois",
+      "Elancourt",
+      "Trappes",
+      "Villepreux",
+      "Bois-d'Arcy",
+      "Maurepas",
+      "Montigny-le-Bretonneux",
+      "Fontenay-le-Fleury",
+      "Noisy-le-Roi",
+      "Vélizy-Villacoublay",
+      "Versailles",
+      "Rambouillet"
+    ],
+    "target_queries": [
+      "carte grise Plaisir",
+      "carte grise Yvelines",
+      "changement titulaire Plaisir"
+    ]
+  },
+  "reims": {
+    "slug": "reims",
+    "city": "Reims",
+    "department_name": "Marne",
+    "department_code": "51",
+    "region": "Grand Est",
+    "nearby_towns": [
+      "Tinqueux",
+      "Cormontreuil",
+      "Betheny",
+      "Bezannes",
+      "Saint-Brice-Courcelles",
+      "Taissy",
+      "Champigny",
+      "Ay",
+      "Witry-lès-Reims",
+      "Guignicourt",
+      "Warmeriville",
+      "Bazancourt"
+    ],
+    "target_queries": [
+      "carte grise Reims",
+      "carte grise Marne",
+      "duplicata carte grise Reims"
+    ],
+    "has_physical_office": true,
+    "office_address": "83 Ter Rue Ernest Renan",
+    "office_postal_code": "51100",
+    "office_city": "Reims",
+    "office_phone": "+33 7 56 89 89 50"
+  },
+  "rennes": {
+    "slug": "rennes",
+    "city": "Rennes",
+    "department_name": "Ille-et-Vilaine",
+    "department_code": "35",
+    "region": "Bretagne",
+    "nearby_towns": [
+      "Cesson-Sevigne",
+      "Saint-Gregoire",
+      "Chantepie",
+      "Bruz",
+      "Pace",
+      "Betton",
+      "Le Rheu",
+      "Saint-Jacques-de-la-Lande",
+      "Châteaugiron",
+      "Guichen",
+      "Thorigné-Fouillard",
+      "Janzé"
+    ],
+    "target_queries": [
+      "carte grise Rennes",
+      "carte grise Ille-et-Vilaine",
+      "changement titulaire Rennes"
+    ],
+    "has_physical_office": true,
+    "office_address": "17 Rue Alphonse Guerin",
+    "office_postal_code": "35000",
+    "office_city": "Rennes",
+    "office_phone": "+33 7 56 89 89 50"
+  },
+  "rouen": {
+    "slug": "rouen",
+    "city": "Rouen",
+    "department_name": "Seine-Maritime",
+    "department_code": "76",
+    "region": "Normandie",
+    "nearby_towns": [
+      "Sotteville-les-Rouen",
+      "Le Petit-Quevilly",
+      "Le Grand-Quevilly",
+      "Mont-Saint-Aignan",
+      "Bois-Guillaume",
+      "Bihorel",
+      "Canteleu",
+      "Saint-Étienne-du-Rouvray",
+      "Elbeuf",
+      "Val-de-Reuil",
+      "Oissel-sur-Seine",
+      "Barentin"
+    ],
+    "target_queries": [
+      "carte grise Rouen",
+      "carte grise Seine-Maritime",
+      "duplicata carte grise Rouen"
+    ],
+    "has_physical_office": true,
+    "office_address": "58 Rue d'Amiens",
+    "office_postal_code": "76000",
+    "office_city": "Rouen",
+    "office_phone": "+33 7 80 95 81 31"
+  },
+  "strasbourg": {
+    "slug": "strasbourg",
+    "city": "Strasbourg",
+    "department_name": "Bas-Rhin",
+    "department_code": "67",
+    "region": "Grand Est",
+    "nearby_towns": [
+      "Schiltigheim",
+      "Bischheim",
+      "Hoenheim",
+      "Lingolsheim",
+      "Illkirch-Graffenstaden",
+      "Ostwald",
+      "Eckbolsheim",
+      "Bischwiller",
+      "Erstein",
+      "Brumath",
+      "Molsheim",
+      "Souffelweyersheim"
+    ],
+    "target_queries": [
+      "carte grise Strasbourg",
+      "carte grise Bas-Rhin",
+      "changement titulaire Strasbourg"
+    ],
+    "has_physical_office": true,
+    "office_address": "25 Rue de Zurich",
+    "office_postal_code": "67000",
+    "office_city": "Strasbourg",
+    "office_phone": "+33 7 56 89 89 50"
+  },
+  "toulouse": {
+    "slug": "toulouse",
+    "city": "Toulouse",
+    "department_name": "Haute-Garonne",
+    "department_code": "31",
+    "region": "Occitanie",
+    "nearby_towns": [
+      "Blagnac",
+      "Colomiers",
+      "Tournefeuille",
+      "Balma",
+      "Ramonville-Saint-Agne",
+      "L'Union",
+      "Cugnaux",
+      "Muret",
+      "Plaisance-du-Touch",
+      "Castanet-Tolosan",
+      "Saint-Orens-de-Gameville",
+      "Fonsorbes"
+    ],
+    "target_queries": [
+      "carte grise Toulouse",
+      "carte grise Haute-Garonne",
+      "duplicata carte grise Toulouse"
+    ],
+    "has_physical_office": true,
+    "office_address": "6 Bd Delacourtie",
+    "office_postal_code": "31400",
+    "office_city": "Toulouse",
+    "office_phone": "+33 7 80 95 81 31"
+  },
+  "tours": {
+    "slug": "tours",
+    "city": "Tours",
+    "department_name": "Indre-et-Loire",
+    "department_code": "37",
+    "region": "Centre-Val de Loire",
+    "nearby_towns": [
+      "Joue-les-Tours",
+      "Saint-Cyr-sur-Loire",
+      "Saint-Avertin",
+      "La Riche",
+      "Chambray-les-Tours",
+      "Fondettes",
+      "La Ville-aux-Dames",
+      "Saint-Pierre-des-Corps",
+      "Amboise",
+      "Montlouis-sur-Loire",
+      "Ballan-Miré",
+      "Monts"
+    ],
+    "target_queries": [
+      "carte grise Tours",
+      "carte grise Indre-et-Loire",
+      "changement titulaire Tours"
+    ],
+    "has_physical_office": true,
+    "office_address": "43 Pl. Gaston Paillhou",
+    "office_postal_code": "37000",
+    "office_city": "Tours",
+    "office_phone": "+33 7 80 95 81 31"
+  },
+  "versailles": {
+    "slug": "versailles",
+    "city": "Versailles",
+    "department_name": "Yvelines",
+    "department_code": "78",
+    "region": "Ile-de-France",
+    "nearby_towns": [
+      "Le Chesnay-Rocquencourt",
+      "Viroflay",
+      "Buc",
+      "Saint-Cyr-l'Ecole",
+      "Guyancourt",
+      "Vaucresson",
+      "Bailly",
+      "Fontenay-le-Fleury",
+      "Noisy-le-Roi",
+      "Vélizy-Villacoublay",
+      "Plaisir",
+      "Sèvres"
+    ],
+    "target_queries": [
+      "carte grise Versailles",
+      "carte grise Yvelines",
+      "duplicata carte grise Versailles"
+    ],
+    "has_physical_office": true,
+    "office_address": "20 Rue Baillet Reviron",
+    "office_postal_code": "78000",
+    "office_city": "Versailles",
+    "office_phone": "+33 7 80 95 81 31"
+  },
+  "paris": {
+    "slug": "paris",
+    "city": "Paris",
+    "department_name": "Paris",
+    "department_code": "75",
+    "region": "Ile-de-France",
+    "nearby_towns": [
+      "Boulogne-Billancourt",
+      "Saint-Denis",
+      "Montreuil",
+      "Levallois-Perret",
+      "Neuilly-sur-Seine",
+      "Vincennes",
+      "Ivry-sur-Seine",
+      "Clichy",
+      "Pantin",
+      "Montrouge",
+      "Issy-les-Moulineaux",
+      "Charenton-le-Pont"
+    ],
+    "target_queries": [
+      "carte grise Paris",
+      "carte grise Ile-de-France",
+      "changement titulaire Paris"
+    ]
+  },
+  "marseille": {
+    "slug": "marseille",
+    "city": "Marseille",
+    "department_name": "Bouches-du-Rhone",
+    "department_code": "13",
+    "region": "Provence-Alpes-Cote d'Azur",
+    "nearby_towns": [
+      "Aix-en-Provence",
+      "Aubagne",
+      "Allauch",
+      "Plan-de-Cuques",
+      "Septemes-les-Vallons",
+      "Marignane",
+      "Vitrolles",
+      "La Ciotat",
+      "Gardanne",
+      "Martigues",
+      "Salon-de-Provence",
+      "Cassis"
+    ],
+    "target_queries": [
+      "carte grise Marseille",
+      "carte grise Bouches-du-Rhone",
+      "duplicata carte grise Marseille"
+    ]
+  },
+  "nice": {
+    "slug": "nice",
+    "city": "Nice",
+    "department_name": "Alpes-Maritimes",
+    "department_code": "06",
+    "region": "Provence-Alpes-Cote d'Azur",
+    "nearby_towns": [
+      "Cagnes-sur-Mer",
+      "Saint-Laurent-du-Var",
+      "Villefranche-sur-Mer",
+      "Beaulieu-sur-Mer",
+      "Carros",
+      "Vence",
+      "Antibes",
+      "Cannes",
+      "Grasse",
+      "Menton",
+      "Drap",
+      "La Trinite"
+    ],
+    "target_queries": [
+      "carte grise Nice",
+      "carte grise Alpes-Maritimes",
+      "changement titulaire Nice"
+    ]
+  },
+  "montpellier": {
+    "slug": "montpellier",
+    "city": "Montpellier",
+    "department_name": "Herault",
+    "department_code": "34",
+    "region": "Occitanie",
+    "nearby_towns": [
+      "Lattes",
+      "Castelnau-le-Lez",
+      "Juvignac",
+      "Saint-Jean-de-Vedas",
+      "Mauguio",
+      "Perols",
+      "Clapiers",
+      "Jacou",
+      "Grabels",
+      "Lunel",
+      "Sete",
+      "Frontignan"
+    ],
+    "target_queries": [
+      "carte grise Montpellier",
+      "carte grise Herault",
+      "duplicata carte grise Montpellier"
+    ]
+  },
+  "grenoble": {
+    "slug": "grenoble",
+    "city": "Grenoble",
+    "department_name": "Isere",
+    "department_code": "38",
+    "region": "Auvergne-Rhone-Alpes",
+    "nearby_towns": [
+      "Echirolles",
+      "Saint-Martin-d'Heres",
+      "Fontaine",
+      "Meylan",
+      "Seyssinet-Pariset",
+      "La Tronche",
+      "Saint-Egreve",
+      "Gieres",
+      "Voiron",
+      "Voreppe",
+      "Le Pont-de-Claix",
+      "Sassenage"
+    ],
+    "target_queries": [
+      "carte grise Grenoble",
+      "carte grise Isere",
+      "changement titulaire Grenoble"
+    ]
+  },
+  "toulon": {
+    "slug": "toulon",
+    "city": "Toulon",
+    "department_name": "Var",
+    "department_code": "83",
+    "region": "Provence-Alpes-Cote d'Azur",
+    "nearby_towns": [
+      "La Seyne-sur-Mer",
+      "La Valette-du-Var",
+      "Ollioules",
+      "Six-Fours-les-Plages",
+      "Sanary-sur-Mer",
+      "Le Revest-les-Eaux",
+      "La Garde",
+      "Le Pradet",
+      "Hyeres",
+      "La Crau",
+      "Cuers",
+      "Bandol"
+    ],
+    "target_queries": [
+      "carte grise Toulon",
+      "carte grise Var",
+      "duplicata carte grise Toulon"
+    ]
+  },
+  "angers": {
+    "slug": "angers",
+    "city": "Angers",
+    "department_name": "Maine-et-Loire",
+    "department_code": "49",
+    "region": "Pays de la Loire",
+    "nearby_towns": [
+      "Avrille",
+      "Trelaze",
+      "Les Ponts-de-Ce",
+      "Saint-Barthelemy-d'Anjou",
+      "Beaucouze",
+      "Bouchemaine",
+      "Murs-Erigne",
+      "Ecouflant",
+      "Montreuil-Juigne",
+      "Longue-Jumelles",
+      "Brissac Loire Aubance",
+      "Seiches-sur-le-Loir"
+    ],
+    "target_queries": [
+      "carte grise Angers",
+      "carte grise Maine-et-Loire",
+      "changement titulaire Angers"
+    ]
+  },
+  "nimes": {
+    "slug": "nimes",
+    "city": "Nimes",
+    "department_name": "Gard",
+    "department_code": "30",
+    "region": "Occitanie",
+    "nearby_towns": [
+      "Marguerittes",
+      "Caissargues",
+      "Bouillargues",
+      "Milhaud",
+      "Garons",
+      "Manduel",
+      "Rodilhan",
+      "Uchaud",
+      "Vauvert",
+      "Beaucaire",
+      "Ales",
+      "Sommieres"
+    ],
+    "target_queries": [
+      "carte grise Nimes",
+      "carte grise Gard",
+      "duplicata carte grise Nimes"
+    ]
+  },
+  "saint-etienne": {
+    "slug": "saint-etienne",
+    "city": "Saint-Etienne",
+    "department_name": "Loire",
+    "department_code": "42",
+    "region": "Auvergne-Rhone-Alpes",
+    "nearby_towns": [
+      "Saint-Chamond",
+      "Firminy",
+      "Roche-la-Moliere",
+      "La Ricamarie",
+      "Le Chambon-Feugerolles",
+      "Villars",
+      "La Talaudiere",
+      "Andrezieux-Boutheon",
+      "Rive-de-Gier",
+      "Sorbiers",
+      "Unieux",
+      "Saint-Jean-Bonnefonds"
+    ],
+    "target_queries": [
+      "carte grise Saint-Etienne",
+      "carte grise Loire",
+      "changement titulaire Saint-Etienne"
+    ]
+  },
+  "brest": {
+    "slug": "brest",
+    "city": "Brest",
+    "department_name": "Finistere",
+    "department_code": "29",
+    "region": "Bretagne",
+    "nearby_towns": [
+      "Guilers",
+      "Gouesnou",
+      "Guipavas",
+      "Le Relecq-Kerhuon",
+      "Plougastel-Daoulas",
+      "Plouzane",
+      "Bohars",
+      "Plouzane",
+      "Landerneau",
+      "Saint-Renan",
+      "Plabennec",
+      "Landivisiau"
+    ],
+    "target_queries": [
+      "carte grise Brest",
+      "carte grise Finistere",
+      "duplicata carte grise Brest"
+    ]
+  },
+  "perpignan": {
+    "slug": "perpignan",
+    "city": "Perpignan",
+    "department_name": "Pyrenees-Orientales",
+    "department_code": "66",
+    "region": "Occitanie",
+    "nearby_towns": [
+      "Cabestany",
+      "Canet-en-Roussillon",
+      "Saint-Esteve",
+      "Rivesaltes",
+      "Bompas",
+      "Pia",
+      "Pollestres",
+      "Toulouges",
+      "Saleilles",
+      "Elne",
+      "Argeles-sur-Mer",
+      "Thuir"
+    ],
+    "target_queries": [
+      "carte grise Perpignan",
+      "carte grise Pyrenees-Orientales",
+      "changement titulaire Perpignan"
+    ]
+  },
+  "caen": {
+    "slug": "caen",
+    "city": "Caen",
+    "department_name": "Calvados",
+    "department_code": "14",
+    "region": "Normandie",
+    "nearby_towns": [
+      "Herouville-Saint-Clair",
+      "Mondeville",
+      "Ifs",
+      "Fleury-sur-Orne",
+      "Cormelles-le-Royal",
+      "Bretteville-sur-Odon",
+      "Epron",
+      "Ouistreham",
+      "Bayeux",
+      "Douvres-la-Delivrande",
+      "Verson",
+      "Colombelles"
+    ],
+    "target_queries": [
+      "carte grise Caen",
+      "carte grise Calvados",
+      "duplicata carte grise Caen"
+    ]
+  },
+  "mulhouse": {
+    "slug": "mulhouse",
+    "city": "Mulhouse",
+    "department_name": "Haut-Rhin",
+    "department_code": "68",
+    "region": "Grand Est",
+    "nearby_towns": [
+      "Riedisheim",
+      "Illzach",
+      "Kingersheim",
+      "Wittenheim",
+      "Pfastatt",
+      "Brunstatt-Didenheim",
+      "Rixheim",
+      "Lutterbach",
+      "Sausheim",
+      "Cernay",
+      "Saint-Louis",
+      "Altkirch"
+    ],
+    "target_queries": [
+      "carte grise Mulhouse",
+      "carte grise Haut-Rhin",
+      "changement titulaire Mulhouse"
+    ]
+  },
+  "aix-en-provence": {
+    "slug": "aix-en-provence",
+    "city": "Aix-en-Provence",
+    "department_name": "Bouches-du-Rhone",
+    "department_code": "13",
+    "region": "Provence-Alpes-Cote d'Azur",
+    "nearby_towns": [
+      "Venelles",
+      "Eguilles",
+      "Le Tholonet",
+      "Meyreuil",
+      "Bouc-Bel-Air",
+      "Gardanne",
+      "Vitrolles",
+      "Pertuis",
+      "Les Pennes-Mirabeau",
+      "Fuveau",
+      "Trets",
+      "Marseille"
+    ],
+    "target_queries": [
+      "carte grise Aix-en-Provence",
+      "carte grise Bouches-du-Rhone",
+      "duplicata carte grise Aix-en-Provence"
+    ]
+  },
+  "villeurbanne": {
+    "slug": "villeurbanne",
+    "city": "Villeurbanne",
+    "department_name": "Rhone",
+    "department_code": "69",
+    "region": "Auvergne-Rhone-Alpes",
+    "nearby_towns": [
+      "Lyon",
+      "Vaulx-en-Velin",
+      "Bron",
+      "Caluire-et-Cuire",
+      "Rillieux-la-Pape",
+      "Decines-Charpieu",
+      "Meyzieu",
+      "Venissieux",
+      "Saint-Priest",
+      "Oullins-Pierre-Benite",
+      "Ecully",
+      "Tassin-la-Demi-Lune"
+    ],
+    "target_queries": [
+      "carte grise Villeurbanne",
+      "carte grise Rhone",
+      "changement titulaire Villeurbanne"
+    ]
+  },
+  "saint-denis": {
+    "slug": "saint-denis",
+    "city": "Saint-Denis",
+    "department_name": "Seine-Saint-Denis",
+    "department_code": "93",
+    "region": "Ile-de-France",
+    "nearby_towns": [
+      "Aubervilliers",
+      "Saint-Ouen-sur-Seine",
+      "Stains",
+      "Pierrefitte-sur-Seine",
+      "La Courneuve",
+      "Epinay-sur-Seine",
+      "Villetaneuse",
+      "Paris",
+      "Pantin",
+      "Bobigny",
+      "Le Bourget",
+      "Drancy"
+    ],
+    "target_queries": [
+      "carte grise Saint-Denis",
+      "carte grise Seine-Saint-Denis",
+      "duplicata carte grise Saint-Denis"
+    ]
+  },
+  "argenteuil": {
+    "slug": "argenteuil",
+    "city": "Argenteuil",
+    "department_name": "Val-d'Oise",
+    "department_code": "95",
+    "region": "Ile-de-France",
+    "nearby_towns": [
+      "Bezons",
+      "Colombes",
+      "Sannois",
+      "Franconville",
+      "Cormeilles-en-Parisis",
+      "Ermont",
+      "Epinay-sur-Seine",
+      "Gennevilliers",
+      "Asnieres-sur-Seine",
+      "Houilles",
+      "Sartrouville",
+      "Saint-Gratien"
+    ],
+    "target_queries": [
+      "carte grise Argenteuil",
+      "carte grise Val-d'Oise",
+      "changement titulaire Argenteuil"
+    ]
+  },
+  "montreuil": {
+    "slug": "montreuil",
+    "city": "Montreuil",
+    "department_name": "Seine-Saint-Denis",
+    "department_code": "93",
+    "region": "Ile-de-France",
+    "nearby_towns": [
+      "Bagnolet",
+      "Vincennes",
+      "Fontenay-sous-Bois",
+      "Romainville",
+      "Noisy-le-Sec",
+      "Rosny-sous-Bois",
+      "Les Lilas",
+      "Paris",
+      "Saint-Mande",
+      "Pantin",
+      "Bondy",
+      "Bobigny"
+    ],
+    "target_queries": [
+      "carte grise Montreuil",
+      "carte grise Seine-Saint-Denis",
+      "duplicata carte grise Montreuil"
+    ]
+  },
+  "pau": {
+    "slug": "pau",
+    "city": "Pau",
+    "department_name": "Pyrenees-Atlantiques",
+    "department_code": "64",
+    "region": "Nouvelle-Aquitaine",
+    "nearby_towns": [
+      "Billere",
+      "Lons",
+      "Jurancon",
+      "Bizanos",
+      "Lescar",
+      "Idron",
+      "Gelos",
+      "Gan",
+      "Serres-Castet",
+      "Morlaas",
+      "Oloron-Sainte-Marie",
+      "Orthez"
+    ],
+    "target_queries": [
+      "carte grise Pau",
+      "carte grise Pyrenees-Atlantiques",
+      "changement titulaire Pau"
+    ]
+  },
+  "poitiers": {
+    "slug": "poitiers",
+    "city": "Poitiers",
+    "department_name": "Vienne",
+    "department_code": "86",
+    "region": "Nouvelle-Aquitaine",
+    "nearby_towns": [
+      "Buxerolles",
+      "Saint-Benoit",
+      "Migne-Auxances",
+      "Chasseneuil-du-Poitou",
+      "Mignaloux-Beauvoir",
+      "Vouneuil-sous-Biard",
+      "Jaunay-Marigny",
+      "Liguge",
+      "Neuville-de-Poitou",
+      "Vivonne",
+      "Chauvigny",
+      "Chatellerault"
+    ],
+    "target_queries": [
+      "carte grise Poitiers",
+      "carte grise Vienne",
+      "duplicata carte grise Poitiers"
+    ]
+  }
+}

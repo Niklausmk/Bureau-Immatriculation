@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Phone, Mail, MapPin, MessageCircle } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "Mentions légales | Bureau Immatriculation",
+  title: "Mentions légales",
   description:
     "Mentions légales du Bureau Immatriculation : éditeur, hébergeur, contact, propriété intellectuelle et responsabilités.",
   alternates: { canonical: "/mentions-legales" },
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     title: "Mentions légales | Bureau Immatriculation",
     description:
       "Informations légales du site Bureau Immatriculation : éditeur, hébergeur, contact et responsabilités.",
-    url: "https://www.bureau-immatriculation.fr/mentions-legales",
+    url: "https://bureau-immatriculation.fr/mentions-legales",
     type: "article",
   },
 }

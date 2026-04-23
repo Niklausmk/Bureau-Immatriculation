@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   alternates: {
-    canonical: "https://www.bureau-immatriculation.fr/certificat-provisoire",
+    canonical: "https://bureau-immatriculation.fr/certificat-provisoire",
   },
 }
 

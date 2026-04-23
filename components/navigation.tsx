@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 
 const navItems = [
   { href: "/", label: "Accueil" },
-  { href: "/boutique", label: "Nos Services" },
+  { href: "/services", label: "Nos Services" },
   { href: "/guide", label: "Guide & FAQ" },
   { href: "/contact", label: "Contact" },
 ]
@@ -60,7 +60,7 @@ export function Navigation() {
                 <span className="font-medium">+33 07 56 89 89 50</span>
               </div>
               <Button asChild className="bg-primary hover:bg-primary/90 shadow-sm">
-                <Link href="/boutique">Commander maintenant</Link>
+                <Link href="/services">Commander maintenant</Link>
               </Button>
             </div>
 
@@ -100,7 +100,7 @@ export function Navigation() {
               </div>
               <div className="px-3 py-2">
                 <Button asChild className="w-full bg-primary hover:bg-primary/90">
-                  <Link href="/boutique">Commander maintenant</Link>
+                  <Link href="/services">Commander maintenant</Link>
                 </Button>
               </div>
             </div>

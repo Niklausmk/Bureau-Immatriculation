@@ -8,6 +8,7 @@ import { motion } from "framer-motion"
 import { useInView } from "framer-motion"
 import { useRef, useState } from "react"
 import { OrderNowButton } from "@/components/order-form-provider"
+import { CarteGriseSimulator } from "@/components/carte-grise-simulator"
 
 const fadeInUp = {
   initial: { opacity: 0, y: 60 },
@@ -107,58 +108,39 @@ export default function ClientPage() {
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-white">
           <motion.div
-            className="space-y-8 max-w-4xl mx-auto"
+            className="space-y-8 max-w-[1600px] mx-auto"
             initial={{ opacity: 0, y: 60 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, ease: "easeOut" }}
           >
             <motion.h1
-              className="text-5xl lg:text-7xl font-bold text-balance leading-tight"
+              className="mx-auto max-w-5xl text-5xl lg:text-7xl font-bold text-balance leading-tight"
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.4 }}
             >
-              CPI WW Reims & Metz – Carte Grise{" "}
-              <span className="bg-gradient-to-r from-white to-white/80 bg-clip-text text-transparent">Marne & Moselle</span>
+              Carte grise en ligne{" "}
+              <span className="bg-gradient-to-r from-white to-white/80 bg-clip-text text-transparent">partout en France</span>
               <br />
-              <span className="text-3xl lg:text-5xl font-normal text-white/90">Service rapide agréé dans la Marne, la Moselle et la région Grand Est</span>
+              <span className="text-3xl lg:text-5xl font-normal text-white/90">Service national agréé SIV pour vos démarches d'immatriculation</span>
             </motion.h1>
 
             <motion.p
-              className="text-xl lg:text-2xl text-white/80 text-pretty max-w-3xl mx-auto leading-relaxed"
+              className="mx-auto max-w-3xl text-xl lg:text-2xl text-white/80 text-pretty leading-relaxed"
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.6 }}
             >
-              Service professionnel d'immatriculation temporaire CPI WW et de carte grise à Reims, Metz et dans leurs agglomérations pour véhicules importés. Changement de carte grise, duplicata, carte grise perdue ou volée. Intervention rapide à Witry-lès-Reims, Cormontreuil, Bezannes, Châlons-en-Champagne, Épernay, ainsi qu'à Metz, Montigny-lès-Metz, Woippy, Marly, Moulins-lès-Metz, Saint-Julien-lès-Metz et dans l'ensemble de l'agglomération messine. Démarches simplifiées, délais respectés, conformité garantie.
+              Bureau Immatriculation vous accompagne pour votre carte grise, changement de titulaire, duplicata, changement d'adresse, véhicule importé et CPI WW. Le service est disponible partout en France, tandis que nos pages par ville renforcent votre recherche locale.
             </motion.p>
 
             <motion.div
-              className="flex flex-col sm:flex-row gap-6 justify-center pt-8"
+              className="pt-6"
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.8 }}
             >
-              <Button
-                asChild
-                size="lg"
-                className="bg-primary text-primary-foreground hover:bg-accent hover:text-accent-foreground shadow-lg hover:shadow-xl transition-all duration-300 text-lg px-10 py-6 rounded-xl relative overflow-hidden group"
-              >
-                <Link href="/boutique">
-                  <span className="relative z-10">Commander maintenant</span>
-                  <ArrowRight className="ml-3 h-6 w-6 relative z-10 group-hover:translate-x-1 transition-transform" />
-                  <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-blue-700 opacity-0 group-hover:opacity-100 transition-opacity" />
-                </Link>
-              </Button>
-              <Button
-                asChild
-                variant="outline"
-                size="lg"
-                className="border-white/30 text-white hover:bg-white hover:text-primary backdrop-blur-sm bg-white/10 text-lg px-10 py-6"
-              >
-                <Link href="/guide">Voir le guide</Link>
-              </Button>
-              
+              <CarteGriseSimulator />
             </motion.div>
 
             <motion.div
@@ -182,7 +164,7 @@ export default function ClientPage() {
               ))}
             </motion.div>
 
-            {/* Removed hero inline links for Reims/Metz and CPI WW Metz per request */}
+            {/* Hero kept intentionally focused on national positioning */}
 
             {/* Trust badges removed from hero section */}
           </motion.div>
@@ -222,7 +204,7 @@ export default function ClientPage() {
 
       {/* Pricing transparency section removed; CPI WW Standard moved to Services */}
 
-      {/* SEO Content Section for Reims & Metz removed per request */}
+      {/* Legacy local SEO block intentionally removed from homepage */}
 
       {/* Services Section */}
       <AnimatedSection className="py-32 bg-gradient-to-br from-slate-50 to-gray-100">
@@ -252,18 +234,19 @@ export default function ClientPage() {
                 </div>
                 
                 <h3 className="text-xl font-bold mb-3 group-hover:text-blue-600 transition-colors duration-300">
-                  CPI WW Standard
+                  Carte Grise
                 </h3>
                 
                 <p className="text-gray-600 mb-4">
-                  Certificat provisoire d'immatriculation (WW) pour véhicules importés. Traitement 24–48h.
+                  Changement de titulaire, duplicata, changement d'adresse et autres démarches carte grise pour tous types de véhicules.
                 </p>
                 
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-2xl font-bold text-primary">99.95€</span>
+                  <span className="text-2xl font-bold text-primary">{"39,95\u00a0\u20ac"}</span>
+                  <span className="text-muted-foreground">TTC</span>
                 </div>
                 
-                <OrderNowButton className="w-full" serviceType="CPI WW">
+                <OrderNowButton className="w-full" serviceType="Carte grise">
                   Commander
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </OrderNowButton>
@@ -286,18 +269,19 @@ export default function ClientPage() {
                 </div>
                 
                 <h3 className="text-xl font-bold mb-3 group-hover:text-green-600 transition-colors duration-300">
-                  Carte Grise
+                  CPI WW Standard
                 </h3>
                 
                 <p className="text-gray-600 mb-4">
-                  Service de traitement de carte grise pour tous types de véhicules.
+                  Certificat provisoire d'immatriculation (WW) pour véhicules importés. Traitement 24–48h.
                 </p>
                 
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-2xl font-bold text-primary">29€</span>
+                  <span className="text-2xl font-bold text-primary">{"99,95\u00a0\u20ac"}</span>
+                  <span className="text-muted-foreground">TTC</span>
                 </div>
                 
-                <OrderNowButton className="w-full" serviceType="Carte grise">
+                <OrderNowButton className="w-full" serviceType="CPI WW Standard">
                   Commander
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </OrderNowButton>
@@ -329,7 +313,7 @@ export default function ClientPage() {
                 </p>
                 
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-2xl font-bold text-primary">19€</span>
+                  <span className="text-2xl font-bold text-primary">{"19,95\u00a0\u20ac"}</span>
                 </div>
                 
                 <OrderNowButton className="w-full" serviceType="Changement d’adresse">
@@ -364,7 +348,7 @@ export default function ClientPage() {
                 </p>
                 
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-2xl font-bold text-primary">19€</span>
+                  <span className="text-2xl font-bold text-primary">{"19,95\u00a0\u20ac"}</span>
                 </div>
                 
                 <OrderNowButton className="w-full" serviceType="Déclaration d’achat">
@@ -399,7 +383,8 @@ export default function ClientPage() {
                 </p>
                 
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-2xl font-bold text-primary">19€</span>
+                  <span className="text-2xl font-bold text-primary">{"19,95\u00a0\u20ac"}</span>
+                  <span className="text-muted-foreground">TTC</span>
                 </div>
                 
                 <OrderNowButton className="w-full" serviceType="Cession">
@@ -434,10 +419,148 @@ export default function ClientPage() {
                 </p>
 
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-2xl font-bold text-primary">39€</span>
+                  <span className="text-2xl font-bold text-primary">{"39,95\u00a0\u20ac"}</span>
+                  <span className="text-muted-foreground">TTC</span>
                 </div>
 
                 <OrderNowButton className="w-full" serviceType="Quitus Fiscal">
+                  Commander
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </OrderNowButton>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.6 }}
+              viewport={{ once: true }}
+              className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
+            >
+              <div className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-rose-100 text-rose-800">
+                    Service Individuel
+                  </span>
+                  <Gavel className="h-6 w-6 text-rose-600 group-hover:scale-110 transition-transform duration-300" />
+                </div>
+
+                <h3 className="text-xl font-bold mb-3 group-hover:text-rose-600 transition-colors duration-300">
+                  Lever d'immobilisation
+                </h3>
+
+                <p className="text-gray-600 mb-4">
+                  Démarche pour faire lever l'immobilisation administrative de votre véhicule.
+                </p>
+
+                <div className="flex items-center justify-between mb-4">
+                  <span className="text-2xl font-bold text-primary">{"69,95\u00a0\u20ac"}</span>
+                </div>
+
+                <OrderNowButton className="w-full" serviceType="Lever d'immobilisation">
+                  Commander
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </OrderNowButton>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.7 }}
+              viewport={{ once: true }}
+              className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
+            >
+              <div className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-cyan-100 text-cyan-800">
+                    Service Individuel
+                  </span>
+                  <FileText className="h-6 w-6 text-cyan-600 group-hover:scale-110 transition-transform duration-300" />
+                </div>
+
+                <h3 className="text-xl font-bold mb-3 group-hover:text-cyan-600 transition-colors duration-300">
+                  Duplicata de carte grise
+                </h3>
+
+                <p className="text-gray-600 mb-4">
+                  Remplacement de votre carte grise en cas de perte, vol ou détérioration.
+                </p>
+
+                <div className="flex items-center justify-between mb-4">
+                  <span className="text-2xl font-bold text-primary">{"63,95\u00a0\u20ac"}</span>
+                </div>
+
+                <OrderNowButton className="w-full" serviceType="Duplicata de carte grise">
+                  Commander
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </OrderNowButton>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.8 }}
+              viewport={{ once: true }}
+              className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
+            >
+              <div className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-pink-100 text-pink-800">
+                    Service Individuel
+                  </span>
+                  <Scale className="h-6 w-6 text-pink-600 group-hover:scale-110 transition-transform duration-300" />
+                </div>
+
+                <h3 className="text-xl font-bold mb-3 group-hover:text-pink-600 transition-colors duration-300">
+                  Succession - héritage
+                </h3>
+
+                <p className="text-gray-600 mb-4">
+                  Mise à jour de la carte grise après succession ou héritage du véhicule.
+                </p>
+
+                <div className="flex items-center justify-between mb-4">
+                  <span className="text-2xl font-bold text-primary">{"49,95\u00a0\u20ac"}</span>
+                </div>
+
+                <OrderNowButton className="w-full" serviceType="Succession - héritage">
+                  Commander
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </OrderNowButton>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.9 }}
+              viewport={{ once: true }}
+              className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
+            >
+              <div className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-indigo-100 text-indigo-800">
+                    Service Individuel
+                  </span>
+                  <Users className="h-6 w-6 text-indigo-600 group-hover:scale-110 transition-transform duration-300" />
+                </div>
+
+                <h3 className="text-xl font-bold mb-3 group-hover:text-indigo-600 transition-colors duration-300">
+                  2 places à 5 places
+                </h3>
+
+                <p className="text-gray-600 mb-4">
+                  Transformation du nombre de places assises et mise a jour de la carte grise apres modification du vehicule.
+                </p>
+
+                <div className="flex items-center justify-between mb-4">
+                  <span className="text-2xl font-bold text-primary">{"59,95\u00a0\u20ac"}</span>
+                  <span className="text-muted-foreground">TTC</span>
+                </div>
+
+                <OrderNowButton className="w-full" serviceType="2 places à 5 places">
                   Commander
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </OrderNowButton>
@@ -463,9 +586,9 @@ export default function ClientPage() {
               transition={{ duration: 0.8 }}
               viewport={{ once: true }}
             >
-              <h2 className="text-4xl lg:text-5xl font-bold mb-6 text-balance">Démarche en 3 étapes à Reims & Metz</h2>
+              <h2 className="text-4xl lg:text-5xl font-bold mb-6 text-balance">Votre carte grise en 3 étapes</h2>
               <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-                Un processus simplifié pour votre immatriculation temporaire dans la Marne, la Moselle et plus largement dans le Grand Est
+                Un parcours simple et sécurisé pour lancer votre dossier de carte grise partout en France
               </p>
             </motion.div>
           </div>
@@ -475,19 +598,19 @@ export default function ClientPage() {
               {
                 step: "01",
                 title: "Envoi des documents",
-                desc: "Transmettez votre carte grise étrangère et les justificatifs requis via notre interface sécurisée",
+                desc: "Transmettez vos justificatifs via notre interface sécurisée pour démarrer votre demande de carte grise",
                 icon: Send,
               },
               {
                 step: "02",
-                title: "Traitement express",
-                desc: "Notre équipe certifiée vérifie et valide votre dossier dans un délai de 24 à 48 heures",
+                title: "Vérification du dossier",
+                desc: "Notre équipe contrôle les pièces, sécurise le dépôt et vous accompagne si un document manque",
                 icon: FileCheck,
               },
               {
                 step: "03",
-                title: "Réception CPI WW",
-                desc: "Recevez votre certificat par email immédiatement, puis par courrier recommandé",
+                title: "Réception et suivi",
+                desc: "Recevez votre dossier validé rapidement, avec suivi clair pour votre carte grise ou votre CPI WW",
                 icon: Download,
               },
             ].map((item, index) => (
@@ -526,9 +649,9 @@ export default function ClientPage() {
       <AnimatedSection className="py-32 bg-gradient-to-br from-muted/30 to-accent/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-20">
-            <h2 className="text-4xl lg:text-5xl font-bold mb-6">Pourquoi choisir notre service à Reims & Metz ?</h2>
+            <h2 className="text-4xl lg:text-5xl font-bold mb-6">Pourquoi choisir notre service carte grise ?</h2>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              Une expertise reconnue pour vos démarches d'immatriculation temporaire dans la Marne, la Moselle, l'agglomération rémoise et le secteur messin.
+              Une solution pensée pour traiter vos démarches d'immatriculation rapidement, clairement et partout en France.
             </p>
           </div>
 
@@ -549,7 +672,7 @@ export default function ClientPage() {
               {
                 icon: Timer,
                 title: "Traitement ultra-rapide",
-                description: "Délai de traitement de 24 à 48h pour votre certificat CPI WW",
+                description: "Traitement rapide de vos dossiers carte grise, duplicata et immatriculation temporaire",
                 color: "from-yellow-500 to-orange-600",
               },
               {
@@ -561,7 +684,7 @@ export default function ClientPage() {
               {
                 icon: Building2,
                 title: "Expertise reconnue",
-                description: "Plus de 10 ans d'expérience dans l'immatriculation de véhicules importés",
+                description: "Plus de 10 ans d'expérience sur les véhicules français, importés, neufs et d'occasion",
                 color: "from-purple-500 to-indigo-600",
               },
               {
@@ -606,21 +729,21 @@ export default function ClientPage() {
                 name: "Marie Dubois",
                 role: "Particulier",
                 content:
-                  "Service impeccable ! J'ai reçu mon CPI WW en 24h. L'équipe est très professionnelle et répond rapidement aux questions.",
+                  "Mon changement de titulaire a été traité rapidement. L'équipe répond vite et le dossier a été pris en charge sans complication.",
                 rating: 5,
               },
               {
                 name: "Jean-Pierre Martin",
-                role: "Concessionnaire",
+                role: "Professionnel auto",
                 content:
-                  "Nous travaillons avec eux depuis 3 ans. Toujours dans les délais, jamais de problème. Je recommande vivement !",
+                  "Très bon suivi pour nos dossiers de véhicules importés. Les pièces sont vérifiées en amont et le traitement reste fluide.",
                 rating: 5,
               },
               {
                 name: "Sophie Laurent",
                 role: "Importateur",
                 content:
-                  "Interface simple, prix transparent, service client au top. Exactement ce qu'il faut pour nos démarches d'import.",
+                  "Interface simple, tarifs clairs et excellent accompagnement. C'est un vrai gain de temps pour les démarches carte grise.",
                 rating: 5,
               },
             ].map((testimonial, index) => (
@@ -651,71 +774,67 @@ export default function ClientPage() {
 
    
 
-      {/* Local News & Events Section */}
+      {/* Resources Section */}
       <AnimatedSection className="py-32 bg-gradient-to-br from-blue-50 to-indigo-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-20">
-            <h2 className="text-4xl lg:text-5xl font-bold mb-6">Actualités CPI WW Reims & Metz (Marne & Moselle)</h2>
-            <p className="text-xl text-muted-foreground">Nouvelles locales et informations utiles pour la Marne et la Moselle</p>
+            <h2 className="text-4xl lg:text-5xl font-bold mb-6">Démarches et ressources carte grise</h2>
+            <p className="text-xl text-muted-foreground">
+              Retrouvez les pages les plus utiles pour vos formalités partout en France
+            </p>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {[
               {
-                title: "Nouvelle réglementation 2024",
-                date: "15 Janvier 2024",
-                category: "Réglementation",
-                excerpt: "Découvrez les nouvelles dispositions pour l'immatriculation des véhicules importés dans la Marne.",
-                location: "Reims, Marne",
-                icon: <FileCheck className="h-6 w-6" />, 
-                href: "/actualites/nouvelle-reglementation-2024"
+                title: "Carte grise",
+                category: "Démarche",
+                excerpt: "Lancez votre dossier pour un changement de titulaire, un duplicata ou un changement d'adresse.",
+                destination: "Page service",
+                icon: <FileText className="h-6 w-6" />,
+                href: "/carte-grise"
               },
               {
-                title: "Salon de l'Auto Reims 2024",
-                date: "8-10 Mars 2024",
-                category: "Événement",
-                excerpt: "Retrouvez-nous au Salon de l'Automobile de Reims pour vos questions sur l'immatriculation.",
-                location: "Parc des Expositions, Reims",
-                icon: <Car className="h-6 w-6" />, 
-                href: "/actualites/salon-automobile-reims-2024"
+                title: "Véhicules importés",
+                category: "Import",
+                excerpt: "Préparez l'immatriculation d'un véhicule importé avec accompagnement sur les pièces et le traitement.",
+                destination: "Page service",
+                icon: <Globe className="h-6 w-6" />,
+                href: "/vehicules-importes"
               },
               {
-                title: "Partenariat Concessionnaires Marne",
-                date: "22 Février 2024",
-                category: "Partenariat",
-                excerpt: "Extension de notre réseau de partenaires concessionnaires dans le département de la Marne.",
-                location: "Châlons-en-Champagne",
-                icon: <Building2 className="h-6 w-6" />, 
-                href: "/actualites/extension-reseau-partenaires"
+                title: "Immatriculation temporaire",
+                category: "CPI WW",
+                excerpt: "Consultez notre solution d'immatriculation temporaire pour véhicules importés et besoins urgents.",
+                destination: "Page service",
+                icon: <Car className="h-6 w-6" />,
+                href: "/immatriculation-temporaire"
               },
               {
-                title: "Service Express Épernay",
-                date: "5 Avril 2024",
+                title: "Plaques WW",
                 category: "Service",
-                excerpt: "Ouverture d'un nouveau point de service express à Épernay pour vos démarches CPI WW.",
-                location: "Épernay, Marne",
-                icon: <Zap className="h-6 w-6" />, 
-                href: "/actualites/nouveau-service-epernay"
+                excerpt: "Accedez aux formalites liees aux plaques WW et aux solutions temporaires associees.",
+                destination: "Page service",
+                icon: <Truck className="h-6 w-6" />,
+                href: "/plaques-ww"
               },
               {
-                title: "Formation Professionnels Auto",
-                date: "18 Mai 2024",
-                category: "Formation",
-                excerpt: "Session de formation gratuite pour les professionnels de l'automobile sur les nouvelles procédures.",
-                location: "Reims",
-                icon: <Users className="h-6 w-6" />, 
-                href: "/actualites/formation-professionnels-automobile"
+                title: "Guide et FAQ",
+                category: "Aide",
+                excerpt: "Consultez nos réponses pratiques sur les documents à fournir, les délais et les cas particuliers.",
+                destination: "Page support",
+                icon: <FileCheck className="h-6 w-6" />,
+                href: "/guide"
               },
               {
-                title: "Digitalisation des Démarches",
-                date: "12 Juin 2024",
-                category: "Innovation",
-                excerpt: "Lancement de notre nouvelle plateforme digitale pour simplifier vos démarches d'immatriculation.",
-                location: "Service en ligne",
-                icon: <Globe className="h-6 w-6" />, 
-                href: "/actualites/plateforme-digitale"
+                title: "Tous nos services",
+                category: "Catalogue",
+                excerpt: "Découvrez l'ensemble des démarches disponibles pour particuliers et professionnels de l'automobile.",
+                destination: "Page service",
+                icon: <BadgeCheck className="h-6 w-6" />,
+                href: "/services"
               }
-            ].map((news, index) => (
+            ].map((resource, index) => (
               <motion.div
                 key={index}
                 initial={{ opacity: 0, y: 30 }}
@@ -727,31 +846,31 @@ export default function ClientPage() {
                 <div className="p-6">
                   <div className="flex items-center justify-between mb-4">
                     <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
-                      {news.category}
+                      {resource.category}
                     </span>
                     <div className="text-blue-600 group-hover:scale-110 transition-transform duration-300">
-                      {news.icon}
+                      {resource.icon}
                     </div>
                   </div>
-                  
+
                   <h3 className="text-xl font-bold mb-3 group-hover:text-blue-600 transition-colors duration-300">
-                    <Link href={news.href} className="hover:underline">
-                      {news.title}
+                    <Link href={resource.href} className="hover:underline">
+                      {resource.title}
                     </Link>
                   </h3>
-                  
+
                   <p className="text-gray-600 mb-4 line-clamp-3">
-                    {news.excerpt}
+                    {resource.excerpt}
                   </p>
-                  
+
                   <div className="flex items-center justify-between text-sm text-gray-500">
                     <div className="flex items-center gap-1">
                       <Calendar className="h-4 w-4" />
-                      <span>{news.date}</span>
+                      <span>Disponible en ligne</span>
                     </div>
                     <div className="flex items-center gap-1">
                       <MapPin className="h-4 w-4" />
-                      <span>{news.location}</span>
+                      <span>{resource.destination}</span>
                     </div>
                   </div>
                 </div>
@@ -761,8 +880,8 @@ export default function ClientPage() {
 
           <div className="text-center mt-12">
             <Button asChild className="bg-blue-600 hover:bg-blue-700">
-              <Link href="/actualites">
-                Voir toutes les actualités
+              <Link href="/services">
+                Voir tous les services
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>
@@ -776,7 +895,7 @@ export default function ClientPage() {
           <div className="text-center mb-20">
             <h2 className="text-4xl lg:text-5xl font-bold mb-6">Avantages de notre Service Carte Grise</h2>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              Bureau carte grise agréé dans la Marne - Service professionnel pour tous vos besoins carte grise
+              Un service carte grise en ligne pensé pour les demandes nationales, avec accompagnement humain et parcours clair
             </p>
           </div>
 
@@ -859,9 +978,9 @@ export default function ClientPage() {
       <AnimatedSection className="py-32 bg-muted/30">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-20">
-            <h2 className="text-4xl lg:text-5xl font-bold mb-6">Questions fréquentes sur le CPI WW à Reims & Metz</h2>
+            <h2 className="text-4xl lg:text-5xl font-bold mb-6">Questions fréquentes sur la carte grise</h2>
             <p className="text-xl text-muted-foreground">
-              Tout savoir sur l'immatriculation temporaire dans la Marne (Reims) et la Moselle (Metz)
+              Les réponses essentielles pour vos démarches carte grise partout en France
             </p>
           </div>
 
@@ -875,74 +994,66 @@ export default function ClientPage() {
                 "mainEntity": [
                   {
                     "@type": "Question",
+                    "name": "Comment faire une carte grise en ligne ?",
+                    "acceptedAnswer": {
+                      "@type": "Answer",
+                      "text": "Vous choisissez la démarche adaptée, transmettez vos justificatifs en ligne, puis notre équipe vérifie le dossier avant traitement. Nous vous accompagnons jusqu'à la validation de votre demande."
+                    }
+                  },
+                  {
+                    "@type": "Question",
+                    "name": "Quels documents faut-il pour un changement de titulaire ?",
+                    "acceptedAnswer": {
+                      "@type": "Answer",
+                      "text": "En règle générale, il faut l'ancienne carte grise, le certificat de cession, une pièce d'identité, un justificatif de domicile et, selon le cas, le contrôle technique."
+                    }
+                  },
+                  {
+                    "@type": "Question",
+                    "name": "Combien de temps prend le traitement d'un dossier ?",
+                    "acceptedAnswer": {
+                      "@type": "Answer",
+                      "text": "Le délai dépend du type de demande et de la conformité des pièces. Les dossiers complets sont traités rapidement, avec suivi clair à chaque étape."
+                    }
+                  },
+                  {
+                    "@type": "Question",
+                    "name": "Que faire si ma carte grise est perdue ou volée ?",
+                    "acceptedAnswer": {
+                      "@type": "Answer",
+                      "text": "Vous devez faire la déclaration adaptée puis demander un duplicata. Nous pouvons vous accompagner pour constituer le dossier et vérifier les pièces nécessaires."
+                    }
+                  },
+                  {
+                    "@type": "Question",
+                    "name": "Comment effectuer un changement d'adresse sur une carte grise ?",
+                    "acceptedAnswer": {
+                      "@type": "Answer",
+                      "text": "Le changement d'adresse se fait avec un justificatif de domicile récent et les informations du titulaire. Nous traitons cette démarche en ligne partout en France."
+                    }
+                  },
+                  {
+                    "@type": "Question",
+                    "name": "Peut-on immatriculer un véhicule importé ?",
+                    "acceptedAnswer": {
+                      "@type": "Answer",
+                      "text": "Oui, nous traitons les dossiers de véhicules importés avec accompagnement sur les justificatifs, la conformité et les étapes d'immatriculation."
+                    }
+                  },
+                  {
+                    "@type": "Question",
                     "name": "Qu'est-ce qu'un CPI WW ?",
                     "acceptedAnswer": {
                       "@type": "Answer",
-                      "text": "Le CPI WW (Certificat Provisoire d'Immatriculation WW) est un document officiel qui permet de circuler temporairement en France avec un véhicule importé, en attendant l'immatriculation définitive. Disponible à Reims et à Metz via notre service agréé."
+                      "text": "Le CPI WW est un certificat provisoire d'immatriculation qui permet de circuler temporairement avec un véhicule importé en attendant l'immatriculation définitive."
                     }
                   },
                   {
                     "@type": "Question",
-                    "name": "Combien de temps faut-il pour obtenir le certificat à Reims ou Metz ?",
+                    "name": "Le service est-il disponible partout en France ?",
                     "acceptedAnswer": {
                       "@type": "Answer",
-                      "text": "Le délai standard est de 24 à 48 heures ouvrées après réception de votre dossier complet. À Reims et Metz, nous proposons également un service express en 24h selon la disponibilité."
-                    }
-                  },
-                  {
-                    "@type": "Question",
-                    "name": "Quels documents sont nécessaires pour un CPI WW à Reims & Metz ?",
-                    "acceptedAnswer": {
-                      "@type": "Answer",
-                      "text": "Vous devez fournir la carte grise étrangère, un justificatif d'identité, un justificatif de domicile, et selon le cas, un certificat de conformité européen. À Reims et Metz, nous vérifions votre dossier avant dépôt pour accélérer le traitement."
-                    }
-                  },
-                  {
-                    "@type": "Question",
-                    "name": "Le CPI WW est-il valable dans toute l'Europe ?",
-                    "acceptedAnswer": {
-                      "@type": "Answer",
-                      "text": "Le CPI WW est principalement destiné à la circulation en France. Pour circuler dans d'autres pays européens, vérifiez les réglementations locales."
-                    }
-                  },
-                  {
-                    "@type": "Question",
-                    "name": "Que se passe-t-il après l'expiration du CPI WW ?",
-                    "acceptedAnswer": {
-                      "@type": "Answer",
-                      "text": "Vous devez effectuer l'immatriculation définitive française avant l'expiration. Nous pouvons vous accompagner dans cette démarche, y compris à Reims et à Metz."
-                    }
-                  },
-                  {
-                    "@type": "Question",
-                    "name": "Comment faire un changement de carte grise ?",
-                    "acceptedAnswer": {
-                      "@type": "Answer",
-                      "text": "Pour un changement de carte grise (changement de propriétaire), vous devez fournir l'ancienne carte grise, un certificat de cession, une pièce d'identité et un justificatif de domicile. Notre service agréé traite votre dossier en 24-48h à Reims et à Metz."
-                    }
-                  },
-                  {
-                    "@type": "Question",
-                    "name": "Combien coûte un duplicata de carte grise ?",
-                    "acceptedAnswer": {
-                      "@type": "Answer",
-                      "text": "Le prix d'un duplicata de carte grise comprend les taxes officielles plus nos frais de service. Contactez-nous pour un devis personnalisé selon votre véhicule et votre situation à Reims ou à Metz."
-                    }
-                  },
-                  {
-                    "@type": "Question",
-                    "name": "Que faire en cas de carte grise perdue ou volée ?",
-                    "acceptedAnswer": {
-                      "@type": "Answer",
-                      "text": "En cas de carte grise perdue ou volée, vous devez faire une déclaration en préfecture ou gendarmerie, puis demander un duplicata. Nous nous occupons de toutes les démarches pour vous, avec prise en charge à Reims et à Metz."
-                    }
-                  },
-                  {
-                    "@type": "Question",
-                    "name": "Comment changer l'adresse sur ma carte grise ?",
-                    "acceptedAnswer": {
-                      "@type": "Answer",
-                      "text": "Pour un changement d'adresse carte grise, vous devez le faire dans le mois suivant votre déménagement. Nous traitons rapidement votre demande avec les nouveaux justificatifs de domicile pour Reims et Metz."
+                      "text": "Oui, le site traite les demandes de carte grise à l'échelle nationale. Les pages par ville servent à répondre aux recherches locales sans limiter le service à une seule zone."
                     }
                   }
               ]
@@ -953,40 +1064,36 @@ export default function ClientPage() {
           <div className="space-y-4">
             {[
               {
+                question: "Comment faire une carte grise en ligne ?",
+                answer: "Vous choisissez la démarche adaptée, transmettez vos justificatifs en ligne, puis notre équipe vérifie le dossier avant traitement. Nous vous accompagnons jusqu'à la validation de votre demande."
+              },
+              {
+                question: "Quels documents faut-il pour un changement de titulaire ?",
+                answer: "En règle générale, il faut l'ancienne carte grise, le certificat de cession, une pièce d'identité, un justificatif de domicile et, selon le cas, le contrôle technique."
+              },
+              {
+                question: "Combien de temps prend le traitement d'un dossier ?",
+                answer: "Le délai dépend du type de demande et de la conformité des pièces. Les dossiers complets sont traités rapidement, avec suivi clair à chaque étape."
+              },
+              {
+                question: "Que faire si ma carte grise est perdue ou volée ?",
+                answer: "Vous devez faire la déclaration adaptée puis demander un duplicata. Nous pouvons vous accompagner pour constituer le dossier et vérifier les pièces nécessaires."
+              },
+              {
+                question: "Comment effectuer un changement d'adresse sur une carte grise ?",
+                answer: "Le changement d'adresse se fait avec un justificatif de domicile récent et les informations du titulaire. Nous traitons cette démarche en ligne partout en France."
+              },
+              {
+                question: "Peut-on immatriculer un véhicule importé ?",
+                answer: "Oui, nous traitons les dossiers de véhicules importés avec accompagnement sur les justificatifs, la conformité et les étapes d'immatriculation."
+              },
+              {
                 question: "Qu'est-ce qu'un CPI WW ?",
-                answer: "Le CPI WW (Certificat Provisoire d'Immatriculation WW) est un document officiel qui permet de circuler temporairement en France avec un véhicule importé, en attendant l'immatriculation définitive. Disponible à Reims et à Metz via notre service agréé."
+                answer: "Le CPI WW est un certificat provisoire d'immatriculation qui permet de circuler temporairement avec un véhicule importé en attendant l'immatriculation définitive."
               },
               {
-                question: "Combien de temps faut-il pour obtenir le certificat à Reims ou Metz ?",
-                answer: "Le délai standard est de 24 à 48 heures ouvrées après réception de votre dossier complet. À Reims et Metz, nous proposons également un service express en 24h selon la disponibilité."
-              },
-              {
-                question: "Quels documents sont nécessaires pour un CPI WW à Reims & Metz ?",
-                answer: "Vous devez fournir la carte grise étrangère, un justificatif d'identité, un justificatif de domicile, et selon le cas, un certificat de conformité européen. À Reims et Metz, nous vérifions votre dossier avant dépôt pour accélérer le traitement."
-              },
-              {
-                question: "Le CPI WW est-il valable dans toute l'Europe ?",
-                answer: "Le CPI WW est principalement destiné à la circulation en France. Pour circuler dans d'autres pays européens, vérifiez les réglementations locales."
-              },
-              {
-                question: "Que se passe-t-il après l'expiration du CPI WW ?",
-                answer: "Vous devez effectuer l'immatriculation définitive française avant l'expiration. Nous pouvons vous accompagner dans cette démarche, y compris à Reims et à Metz."
-              },
-              {
-                question: "Comment faire un changement de carte grise ?",
-                answer: "Pour un changement de carte grise (changement de propriétaire), vous devez fournir l'ancienne carte grise, un certificat de cession, une pièce d'identité et un justificatif de domicile. Notre service agréé traite votre dossier en 24-48h à Reims et à Metz."
-              },
-              {
-                question: "Combien coûte un duplicata de carte grise ?",
-                answer: "Le prix d'un duplicata de carte grise comprend les taxes officielles plus nos frais de service. Contactez-nous pour un devis personnalisé selon votre véhicule et votre situation à Reims ou à Metz."
-              },
-              {
-                question: "Que faire en cas de carte grise perdue ou volée ?",
-                answer: "En cas de carte grise perdue ou volée, vous devez faire une déclaration en préfecture ou gendarmerie, puis demander un duplicata. Nous nous occupons de toutes les démarches pour vous, avec prise en charge à Reims et à Metz."
-              },
-              {
-                question: "Comment changer l'adresse sur ma carte grise ?",
-                answer: "Pour un changement d'adresse carte grise, vous devez le faire dans le mois suivant votre déménagement. Nous traitons rapidement votre demande avec les nouveaux justificatifs de domicile pour Reims et Metz."
+                question: "Le service est-il disponible partout en France ?",
+                answer: "Oui, le site traite les demandes de carte grise à l'échelle nationale. Les pages par ville servent à répondre aux recherches locales sans limiter le service à une seule zone."
               }
             ].map((faq, index) => (
               <motion.div
@@ -1014,9 +1121,9 @@ export default function ClientPage() {
             transition={{ duration: 0.8 }}
             viewport={{ once: true }}
           >
-            <h2 className="text-4xl lg:text-5xl font-bold mb-6 text-balance">Prêt à obtenir votre CPI WW ?</h2>
+            <h2 className="text-4xl lg:text-5xl font-bold mb-6 text-balance">Prêt à lancer votre démarche carte grise ?</h2>
             <p className="text-xl mb-12 text-primary-foreground/80 leading-relaxed max-w-2xl mx-auto">
-              Commencez votre démarche dès maintenant et recevez votre certificat sous 48h
+              Démarrez votre dossier en ligne et faites-vous accompagner rapidement, partout en France
             </p>
             <div className="flex flex-col sm:flex-row gap-6 justify-center">
               <Button
@@ -1025,8 +1132,8 @@ export default function ClientPage() {
                 variant="secondary"
                 className="bg-background text-primary hover:bg-background/90 text-lg px-10 py-6 group"
               >
-                <Link href="/boutique">
-                  Commander maintenant
+                <Link href="/carte-grise">
+                  Faire ma carte grise
                   <ArrowRight className="ml-3 h-6 w-6 group-hover:translate-x-1 transition-transform" />
                 </Link>
               </Button>
@@ -1043,13 +1150,13 @@ export default function ClientPage() {
         </div>
       </AnimatedSection>
 
-      {/* City-Specific Services Section */}
+      {/* City Pages Section */}
       <AnimatedSection className="py-32 bg-gradient-to-br from-blue-50 to-indigo-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-20">
-            <h2 className="text-4xl lg:text-5xl font-bold mb-6">CPI WW dans la Marne & en Moselle</h2>
+            <h2 className="text-4xl lg:text-5xl font-bold mb-6">Nos pages carte grise par ville</h2>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              Service d'immatriculation temporaire disponible dans toutes les principales villes de la région
+              Le service est national. Retrouvez aussi nos pages locales pour les villes où vous souhaitez renforcer votre présence.
             </p>
           </div>
 
@@ -1057,42 +1164,51 @@ export default function ClientPage() {
             {[
               {
                 city: "Reims",
-                description: "Service principal CPI WW dans la capitale de la Champagne. Traitement express 24-48h pour tous vos véhicules importés.",
-                highlights: ["Centre-ville accessible", "Service express", "Équipe dédiée"]
-              },
-              {
-                city: "Châlons-en-Champagne",
-                description: "Intervention CPI WW dans la préfecture de la Marne. Service complet d'immatriculation temporaire.",
-                highlights: ["Préfecture Marne", "Service complet", "Déplacements possibles"]
-              },
-              {
-                city: "Épernay",
-                description: "CPI WW disponible dans la capitale du Champagne. Expertise pour véhicules de prestige et importés.",
-                highlights: ["Véhicules prestige", "Expertise reconnue", "Service personnalisé"]
+                description: "Page locale dédiée à la carte grise à Reims, avec vos services les plus demandés.",
+                highlights: ["Carte grise", "Changement de titulaire", "Page locale"],
+                href: "/carte-grise-reims"
               },
               {
                 city: "Metz",
-                description: "Service CPI WW et carte grise dans la capitale de la Moselle. Traitement express 24-48h pour vos véhicules importés et vos démarches d'immatriculation.",
-                highlights: [
-                  "Intervention à Metz centre-ville, Montigny-lès-Metz, Woippy, Marly, Moulins-lès-Metz, Saint-Julien-lès-Metz et communes voisines",
-                  "Service rapide et sécurisé",
-                  "Agglomération messine"
-                ]
+                description: "Page locale pour vos démarches carte grise à Metz et dans son bassin de recherche.",
+                highlights: ["Carte grise", "Duplicata", "Page locale"],
+                href: "/carte-grise-metz"
               },
               {
-                city: "Witry-lès-Reims",
-                description: "Service CPI WW dans l'agglomération rémoise. Proximité et rapidité garanties.",
-                highlights: ["Agglomération", "Service rapide", "Proximité client"]
+                city: "Nancy",
+                description: "Page locale ciblée pour les recherches de carte grise à Nancy.",
+                highlights: ["Service en ligne", "Démarches rapides", "Page locale"],
+                href: "/carte-grise-nancy"
               },
               {
-                city: "Cormontreuil",
-                description: "Intervention CPI WW dans cette commune dynamique de l'agglomération rémoise.",
-                highlights: ["Zone dynamique", "Accès facile", "Service local"]
+                city: "Strasbourg",
+                description: "Page locale construite pour les demandes de carte grise à Strasbourg.",
+                highlights: ["Carte grise", "Véhicule importé", "Page locale"],
+                href: "/carte-grise-strasbourg"
               },
               {
-                city: "Bezannes",
-                description: "Service CPI WW disponible dans cette commune résidentielle proche de Reims.",
-                highlights: ["Zone résidentielle", "Service de proximité", "Intervention rapide"]
+                city: "Lille",
+                description: "Page locale pour capter les recherches carte grise sur Lille et sa zone.",
+                highlights: ["Carte grise", "Changement d'adresse", "Page locale"],
+                href: "/carte-grise-lille"
+              },
+              {
+                city: "Lyon",
+                description: "Page locale dédiée à la carte grise à Lyon, avec les principales démarches.",
+                highlights: ["Carte grise", "Duplicata", "Page locale"],
+                href: "/carte-grise-lyon"
+              },
+              {
+                city: "Nantes",
+                description: "Page locale pour les recherches carte grise à Nantes et ses environs.",
+                highlights: ["Service en ligne", "Véhicule occasion", "Page locale"],
+                href: "/carte-grise-nantes"
+              },
+              {
+                city: "Bordeaux",
+                description: "Page locale optimisée pour les demandes de carte grise à Bordeaux.",
+                highlights: ["Carte grise", "Véhicule importé", "Page locale"],
+                href: "/carte-grise-bordeaux"
               }
             ].map((location, index) => (
               <motion.div
@@ -1120,19 +1236,25 @@ export default function ClientPage() {
                     </div>
                   ))}
                 </div>
+                <Button asChild variant="outline" className="mt-6 w-full">
+                  <Link href={location.href}>
+                    Voir la page {location.city}
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
               </motion.div>
             ))}
           </div>
 
           <div className="text-center mt-16">
             <div className="bg-white rounded-2xl p-8 shadow-lg border border-blue-100 max-w-4xl mx-auto">
-              <h3 className="text-2xl font-bold text-blue-900 mb-4">Couverture complète Marne & Moselle</h3>
+              <h3 className="text-2xl font-bold text-blue-900 mb-4">Service national, accompagnement local si besoin</h3>
               <p className="text-gray-600 leading-relaxed mb-6">
-                Notre service CPI WW couvre l'ensemble du département de la Marne avec une attention particulière pour l'agglomération rémoise, ainsi que la Moselle autour de Metz. Nous intervenons également dans les communes limitrophes de Reims et de Metz pour vos démarches d'immatriculation temporaire.
+                Vous ne voyez pas encore votre ville dans cette sélection ? Le service reste disponible partout en France pour la carte grise, les véhicules importés et le CPI WW.
               </p>
-              <Link href="/contact">
+              <Link href="/carte-grise">
                 <Button size="lg" className="bg-blue-600 hover:bg-blue-700">
-                  Contactez-nous pour votre ville
+                  Accéder au service national
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
@@ -1150,7 +1272,7 @@ export default function ClientPage() {
                   <Shield className="h-8 w-8" />
                 </div>
                 <div>
-                  <div className="font-bold text-2xl">CPI WW</div>
+                  <div className="font-bold text-2xl">Bureau Immatriculation</div>
                   
                 </div>
               </div>
@@ -1163,7 +1285,7 @@ export default function ClientPage() {
                 >
                   <Link href="/admin/login">professionnel</Link>
                 </Button>{" "}
-                d'immatriculation temporaire CPI WW à Reims et dans la Marne.
+                de carte grise en ligne, véhicules importés et immatriculation temporaire partout en France.
               </p>
             </div>
 
@@ -1171,33 +1293,33 @@ export default function ClientPage() {
               <h3 className="font-bold text-lg mb-6">Services</h3>
               <ul className="space-y-3 text-primary-foreground/80">
                 <li>
-                  <Link href="/boutique" className="hover:text-primary-foreground transition-colors">
-                    CPI WW
+                  <Link href="/carte-grise" className="hover:text-primary-foreground transition-colors">
+                    Carte grise
                   </Link>
                 </li>
                 <li>
-                  <Link href="/carte-grise-reims" className="hover:text-primary-foreground transition-colors">
-                    Carte Grise Reims
+                  <Link href="/vehicules-importes" className="hover:text-primary-foreground transition-colors">
+                    Véhicules importés
                   </Link>
                 </li>
                 <li>
-                  <Link href="/carte-grise-metz" className="hover:text-primary-foreground transition-colors">
-                    Carte Grise Metz
+                  <Link href="/immatriculation-temporaire" className="hover:text-primary-foreground transition-colors">
+                    Immatriculation temporaire
                   </Link>
                 </li>
                 <li>
-                  <Link href="/cpi-ww-metz" className="hover:text-primary-foreground transition-colors">
-                    CPI WW Metz
+                  <Link href="/plaques-ww" className="hover:text-primary-foreground transition-colors">
+                    Plaques WW
                   </Link>
                 </li>
                 <li>
-                  <Link href="/boutique" className="hover:text-primary-foreground transition-colors">
-                    Plaques temporaires
+                  <Link href="/services" className="hover:text-primary-foreground transition-colors">
+                    Tous les services
                   </Link>
                 </li>
                 <li>
-                  <Link href="/boutique" className="hover:text-primary-foreground transition-colors">
-                    Immatriculation définitive
+                  <Link href="/services" className="hover:text-primary-foreground transition-colors">
+                    Commander en ligne
                   </Link>
                 </li>
               </ul>
@@ -1217,8 +1339,13 @@ export default function ClientPage() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contact" className="hover:text-primary-foreground transition-colors">
+                  <Link href="/mentions-legales" className="hover:text-primary-foreground transition-colors">
                     Mentions légales
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/rgpd" className="hover:text-primary-foreground transition-colors">
+                    RGPD - Protection des données personnelles
                   </Link>
                 </li>
               </ul>
@@ -1233,18 +1360,18 @@ export default function ClientPage() {
                 </div>
                 <div className="flex items-center gap-3">
                   <Mail className="h-5 w-5" />
-                  <span>contact@bureau-immatriculation.Fr</span>
+                  <span>contact@bureau-immatriculation.fr</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <MapPin className="h-5 w-5" />
-                  <span>Reims, Marne</span>
+                  <span>France entière</span>
                 </div>
               </div>
             </div>
           </div>
 
           <div className="border-t border-primary-foreground/20 mt-16 pt-8 text-center text-primary-foreground/70">
-            <p>&copy; 2025 CPI WW. Tous droits réservés.</p>
+            <p>&copy; 2025 Bureau Immatriculation. Tous droits réservés.</p>
           </div>
         </div>
       </footer>

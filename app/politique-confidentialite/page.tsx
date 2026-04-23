@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Phone, Mail, MapPin, MessageCircle } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "Politique de confidentialité | Bureau Immatriculation",
+  title: "Politique de confidentialité",
   description:
     "Politique de confidentialité : collecte, utilisation et protection des données personnelles par Bureau Immatriculation.",
   alternates: { canonical: "/politique-confidentialite" },
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     title: "Politique de confidentialité | Bureau Immatriculation",
     description:
       "Notre politique RGPD : données collectées, finalités, bases légales et vos droits.",
-    url: "https://www.bureau-immatriculation.fr/politique-confidentialite",
+    url: "https://bureau-immatriculation.fr/politique-confidentialite",
     type: "article",
   },
 }

@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Phone, Mail, MapPin, MessageCircle } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "Conditions Générales de Vente (CGV) | Bureau Immatriculation",
+  title: "Conditions Générales de Vente (CGV)",
   description:
     "Conditions générales de vente du Bureau Immatriculation : prestations, tarifs, paiement, rétractation et réclamations.",
   alternates: { canonical: "/conditions-generales-vente" },
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     title: "Conditions Générales de Vente (CGV) | Bureau Immatriculation",
     description:
       "CGV du Bureau Immatriculation : modalités des services d’immatriculation, tarifs et responsabilités.",
-    url: "https://www.bureau-immatriculation.fr/conditions-generales-vente",
+    url: "https://bureau-immatriculation.fr/conditions-generales-vente",
     type: "article",
   },
 }

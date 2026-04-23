@@ -11,7 +11,7 @@ const nextConfig = {
   },
   async redirects() {
     return [
-      // Redirect non-www to www (permanent redirect)
+      // Redirect HTTP apex traffic to HTTPS when the app sees forwarded headers
       {
         source: '/:path*',
         has: [
@@ -19,25 +19,13 @@ const nextConfig = {
             type: 'host',
             value: 'bureau-immatriculation.fr',
           },
-        ],
-        destination: 'https://www.bureau-immatriculation.fr/:path*',
-        permanent: true,
-      },
-      // Redirect HTTP to HTTPS www (permanent redirect)
-      {
-        source: '/:path*',
-        has: [
-          {
-            type: 'host',
-            value: 'www.bureau-immatriculation.fr',
-          },
           {
             type: 'header',
             key: 'x-forwarded-proto',
             value: 'http',
           },
         ],
-        destination: 'https://www.bureau-immatriculation.fr/:path*',
+        destination: 'https://bureau-immatriculation.fr/:path*',
         permanent: true,
       },
       // --- SEO routing fixes: map legacy/non-existent routes to relevant pages ---
@@ -87,6 +75,11 @@ const nextConfig = {
       {
         source: '/certificat-provisoire-immatriculation',
         destination: '/certificat-provisoire',
+        permanent: true,
+      },
+      {
+        source: '/boutique',
+        destination: '/services',
         permanent: true,
       },
       {
