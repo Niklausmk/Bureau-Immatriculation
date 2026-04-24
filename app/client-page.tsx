@@ -174,9 +174,9 @@ export default function ClientPage() {
       </section>
 
       {/* Statistics Section */}
-      <AnimatedSection className="py-20 bg-gradient-to-br from-primary to-blue-700 text-white">
+      <AnimatedSection className="border-t border-slate-200 bg-slate-50 py-12 text-[#0f4f74]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-4 gap-8 text-center">
+          <div className="grid rounded-2xl border border-cyan-100 bg-gradient-to-b from-cyan-50 to-white px-6 py-8 shadow-sm md:grid-cols-4 gap-8 text-center">
             {[
               { number: 1000, label: "Dossiers traités", suffix: "+" },
               { number: 98, label: "Taux de satisfaction", suffix: "%" },
@@ -195,7 +195,7 @@ export default function ClientPage() {
                   <AnimatedCounter end={stat.number} />
                   {stat.suffix}
                 </div>
-                <div className="text-white/80 text-lg">{stat.label}</div>
+                <div className="text-slate-700 text-lg">{stat.label}</div>
               </motion.div>
             ))}
           </div>
@@ -223,9 +223,9 @@ export default function ClientPage() {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
               viewport={{ once: true }}
-              className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
+              className="flex flex-col bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
             >
-              <div className="p-6">
+              <div className="flex flex-1 flex-col p-6">
                 <div className="flex items-center justify-between mb-4">
                   <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
                     Service Individuel
@@ -241,7 +241,7 @@ export default function ClientPage() {
                   Changement de titulaire, duplicata, changement d'adresse et autres démarches carte grise pour tous types de véhicules.
                 </p>
                 
-                <div className="flex items-center justify-between mb-4">
+                <div className="mt-auto flex items-center justify-between mb-4">
                   <span className="text-2xl font-bold text-primary">{"39,95\u00a0\u20ac"}</span>
                   <span className="text-muted-foreground">TTC</span>
                 </div>
@@ -258,9 +258,9 @@ export default function ClientPage() {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
               viewport={{ once: true }}
-              className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
+              className="flex flex-col bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
             >
-              <div className="p-6">
+              <div className="flex flex-1 flex-col p-6">
                 <div className="flex items-center justify-between mb-4">
                   <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
                     Service Individuel
@@ -276,7 +276,7 @@ export default function ClientPage() {
                   Certificat provisoire d'immatriculation (WW) pour véhicules importés. Traitement 24–48h.
                 </p>
                 
-                <div className="flex items-center justify-between mb-4">
+                <div className="mt-auto flex items-center justify-between mb-4">
                   <span className="text-2xl font-bold text-primary">{"99,95\u00a0\u20ac"}</span>
                   <span className="text-muted-foreground">TTC</span>
                 </div>
@@ -294,9 +294,9 @@ export default function ClientPage() {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
               viewport={{ once: true }}
-              className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
+              className="flex flex-col bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
             >
-              <div className="p-6">
+              <div className="flex flex-1 flex-col p-6">
                 <div className="flex items-center justify-between mb-4">
                   <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800">
                     Service Individuel
@@ -312,8 +312,9 @@ export default function ClientPage() {
                   Mise à jour de votre adresse sur votre carte grise.
                 </p>
                 
-                <div className="flex items-center justify-between mb-4">
+                <div className="mt-auto flex items-center justify-between mb-4">
                   <span className="text-2xl font-bold text-primary">{"19,95\u00a0\u20ac"}</span>
+                  <span className="text-muted-foreground">TTC</span>
                 </div>
                 
                 <OrderNowButton className="w-full" serviceType="Changement d’adresse">
@@ -329,9 +330,9 @@ export default function ClientPage() {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.3 }}
               viewport={{ once: true }}
-              className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
+              className="flex flex-col bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
             >
-              <div className="p-6">
+              <div className="flex flex-1 flex-col p-6">
                 <div className="flex items-center justify-between mb-4">
                   <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-orange-100 text-orange-800">
                     Service Individuel
@@ -347,8 +348,9 @@ export default function ClientPage() {
                   Déclaration officielle d'achat de véhicule.
                 </p>
                 
-                <div className="flex items-center justify-between mb-4">
+                <div className="mt-auto flex items-center justify-between mb-4">
                   <span className="text-2xl font-bold text-primary">{"19,95\u00a0\u20ac"}</span>
+                  <span className="text-muted-foreground">TTC</span>
                 </div>
                 
                 <OrderNowButton className="w-full" serviceType="Déclaration d’achat">
@@ -364,9 +366,9 @@ export default function ClientPage() {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.4 }}
               viewport={{ once: true }}
-              className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
+              className="flex flex-col bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
             >
-              <div className="p-6">
+              <div className="flex flex-1 flex-col p-6">
                 <div className="flex items-center justify-between mb-4">
                   <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-teal-100 text-teal-800">
                     Service Individuel
@@ -382,7 +384,7 @@ export default function ClientPage() {
                   Formalités de cession pour la vente de votre véhicule.
                 </p>
                 
-                <div className="flex items-center justify-between mb-4">
+                <div className="mt-auto flex items-center justify-between mb-4">
                   <span className="text-2xl font-bold text-primary">{"19,95\u00a0\u20ac"}</span>
                   <span className="text-muted-foreground">TTC</span>
                 </div>
@@ -400,9 +402,9 @@ export default function ClientPage() {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.5 }}
               viewport={{ once: true }}
-              className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
+              className="flex flex-col bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
             >
-              <div className="p-6">
+              <div className="flex flex-1 flex-col p-6">
                 <div className="flex items-center justify-between mb-4">
                   <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-amber-100 text-amber-800">
                     Service Individuel
@@ -418,7 +420,7 @@ export default function ClientPage() {
                   Obtention du Quitus Fiscal pour véhicule importé.
                 </p>
 
-                <div className="flex items-center justify-between mb-4">
+                <div className="mt-auto flex items-center justify-between mb-4">
                   <span className="text-2xl font-bold text-primary">{"39,95\u00a0\u20ac"}</span>
                   <span className="text-muted-foreground">TTC</span>
                 </div>
@@ -435,9 +437,9 @@ export default function ClientPage() {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.6 }}
               viewport={{ once: true }}
-              className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
+              className="flex flex-col bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
             >
-              <div className="p-6">
+              <div className="flex flex-1 flex-col p-6">
                 <div className="flex items-center justify-between mb-4">
                   <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-rose-100 text-rose-800">
                     Service Individuel
@@ -453,8 +455,9 @@ export default function ClientPage() {
                   Démarche pour faire lever l'immobilisation administrative de votre véhicule.
                 </p>
 
-                <div className="flex items-center justify-between mb-4">
+                <div className="mt-auto flex items-center justify-between mb-4">
                   <span className="text-2xl font-bold text-primary">{"69,95\u00a0\u20ac"}</span>
+                  <span className="text-muted-foreground">TTC</span>
                 </div>
 
                 <OrderNowButton className="w-full" serviceType="Lever d'immobilisation">
@@ -469,9 +472,9 @@ export default function ClientPage() {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.7 }}
               viewport={{ once: true }}
-              className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
+              className="flex flex-col bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
             >
-              <div className="p-6">
+              <div className="flex flex-1 flex-col p-6">
                 <div className="flex items-center justify-between mb-4">
                   <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-cyan-100 text-cyan-800">
                     Service Individuel
@@ -487,8 +490,9 @@ export default function ClientPage() {
                   Remplacement de votre carte grise en cas de perte, vol ou détérioration.
                 </p>
 
-                <div className="flex items-center justify-between mb-4">
+                <div className="mt-auto flex items-center justify-between mb-4">
                   <span className="text-2xl font-bold text-primary">{"63,95\u00a0\u20ac"}</span>
+                  <span className="text-muted-foreground">TTC</span>
                 </div>
 
                 <OrderNowButton className="w-full" serviceType="Duplicata de carte grise">
@@ -503,9 +507,9 @@ export default function ClientPage() {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.8 }}
               viewport={{ once: true }}
-              className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
+              className="flex flex-col bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
             >
-              <div className="p-6">
+              <div className="flex flex-1 flex-col p-6">
                 <div className="flex items-center justify-between mb-4">
                   <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-pink-100 text-pink-800">
                     Service Individuel
@@ -521,8 +525,9 @@ export default function ClientPage() {
                   Mise à jour de la carte grise après succession ou héritage du véhicule.
                 </p>
 
-                <div className="flex items-center justify-between mb-4">
+                <div className="mt-auto flex items-center justify-between mb-4">
                   <span className="text-2xl font-bold text-primary">{"49,95\u00a0\u20ac"}</span>
+                  <span className="text-muted-foreground">TTC</span>
                 </div>
 
                 <OrderNowButton className="w-full" serviceType="Succession - héritage">
@@ -537,9 +542,9 @@ export default function ClientPage() {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.9 }}
               viewport={{ once: true }}
-              className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
+              className="flex flex-col bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
             >
-              <div className="p-6">
+              <div className="flex flex-1 flex-col p-6">
                 <div className="flex items-center justify-between mb-4">
                   <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-indigo-100 text-indigo-800">
                     Service Individuel
@@ -555,7 +560,7 @@ export default function ClientPage() {
                   Transformation du nombre de places assises et mise a jour de la carte grise apres modification du vehicule.
                 </p>
 
-                <div className="flex items-center justify-between mb-4">
+                <div className="mt-auto flex items-center justify-between mb-4">
                   <span className="text-2xl font-bold text-primary">{"59,95\u00a0\u20ac"}</span>
                   <span className="text-muted-foreground">TTC</span>
                 </div>

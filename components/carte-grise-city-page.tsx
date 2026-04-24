@@ -3,6 +3,7 @@ import Link from "next/link"
 import { AnimatedSection } from "@/components/animated-section"
 import { CarteGriseSimulator } from "@/components/carte-grise-simulator"
 import { Footer } from "@/components/footer"
+import { HomepageServicesSection } from "@/components/homepage-services-section"
 import { SimulatorShortcutLink } from "@/components/simulator-shortcut-link"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -16,45 +17,44 @@ import {
   BUSINESS_NAME,
   type CarteGriseCityPageConfig,
   hasVerifiedOffice,
-  popularCarteGriseLinks,
 } from "@/lib/carte-grise-city-page-config"
-import { ArrowRight, BadgeCheck, FileText, MapPin, Phone, ShieldCheck, Timer, TimerReset } from "lucide-react"
+import { BadgeCheck, FileText, MapPin, Phone, ShieldCheck, Timer, TimerReset } from "lucide-react"
 
 const requiredDocuments = [
-  "Pièce d'identité en cours de validité",
-  "Justificatif de domicile récent",
-  "Ancienne carte grise ou document équivalent",
-  "Certificat de cession selon la démarche",
-  "Contrôle technique valide si nécessaire",
+  "Pi\u00e8ce d'identit\u00e9 en cours de validit\u00e9",
+  "Justificatif de domicile r\u00e9cent",
+  "Ancienne carte grise ou document \u00e9quivalent",
+  "Certificat de cession selon la d\u00e9marche",
+  "Contr\u00f4le technique valide si n\u00e9cessaire",
 ]
 
 const trustHighlights = [
   {
     title: "Service en ligne national",
-    description: "Démarche pensée pour les automobilistes partout en France, sans promesse de guichet fictif.",
+    description: "D\u00e9marche pens\u00e9e pour les automobilistes partout en France, sans promesse de guichet fictif.",
     icon: ShieldCheck,
   },
   {
-    title: "Dossier vérifié avant dépôt",
-    description: "Les pièces sont relues avant traitement pour limiter les retours et les oublis.",
+    title: "Dossier v\u00e9rifi\u00e9 avant d\u00e9p\u00f4t",
+    description: "Les pi\u00e8ces sont relues avant traitement pour limiter les retours et les oublis.",
     icon: BadgeCheck,
   },
   {
     title: "Transmission rapide des documents",
-    description: "Vos justificatifs se préparent en ligne avec un parcours simple et lisible.",
+    description: "Vos justificatifs se pr\u00e9parent en ligne avec un parcours simple et lisible.",
     icon: FileText,
   },
   {
-    title: "Suivi clair du début à la fin",
-    description: "L'équipe reste joignable par email et téléphone pour suivre l'avancement de votre demande.",
+    title: "Suivi clair du d\u00e9but \u00e0 la fin",
+    description: "L'\u00e9quipe reste joignable par email et t\u00e9l\u00e9phone pour suivre l'avancement de votre demande.",
     icon: TimerReset,
   },
 ]
 
 const heroTrustBadges = [
-  { icon: BadgeCheck, text: "Service agréé", color: "text-green-400" },
+  { icon: BadgeCheck, text: "Service agr\u00e9\u00e9", color: "text-green-400" },
   { icon: Timer, text: "Traitement 24-48h", color: "text-blue-400" },
-  { icon: ShieldCheck, text: "Données sécurisées", color: "text-white" },
+  { icon: ShieldCheck, text: "Donn\u00e9es s\u00e9curis\u00e9es", color: "text-white" },
 ]
 
 export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfig }) {
@@ -108,9 +108,7 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
             </div>
 
             <div className="space-y-5 pt-2">
-              <p className="text-3xl font-normal text-white/90 lg:text-5xl">
-                Service national pour vos démarches d'immatriculation
-              </p>
+              <p className="text-3xl font-normal text-white/90 lg:text-5xl">{"Service national pour vos d\u00e9marches d'immatriculation"}</p>
               <p className="mx-auto max-w-4xl text-xl leading-relaxed text-pretty text-white/80 lg:text-2xl">
                 {intro}
               </p>
@@ -131,29 +129,31 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
         </div>
       </section>
 
+      <HomepageServicesSection className="px-4 py-24" />
+
       <AnimatedSection className="px-4 py-8">
         <div className="mx-auto max-w-7xl">
           <Card className="border-slate-200/90 bg-white/95 shadow-2xl shadow-blue-100/40">
             <CardHeader className="space-y-4">
               <div className="flex items-center gap-2 text-sm font-medium text-slate-600">
                 <MapPin className="h-4 w-4 text-blue-700" />
-                {hasOffice && config.office_city ? `Adresse Google Maps vérifiée à ${config.office_city}` : `Accompagnement en ligne depuis ${config.city}`}
+                {hasOffice && config.office_city ? `Adresse Google Maps v\u00e9rifi\u00e9e \u00e0 ${config.office_city}` : `Accompagnement en ligne depuis ${config.city}`}
               </div>
               <div>
                 <CardTitle className="text-2xl text-slate-950">
-                  {hasOffice ? `Votre repère local à ${config.city}` : `Comment se passe la démarche depuis ${config.city} ?`}
+                  {hasOffice ? `Votre rep\u00e8re local \u00e0 ${config.city}` : `Comment se passe la d\u00e9marche depuis ${config.city} ?`}
                 </CardTitle>
                 <CardDescription className="mt-2 text-base leading-7 text-slate-600">
                   {hasOffice && config.office_address && config.office_postal_code && config.office_city
-                    ? `L'adresse ${config.office_address}, ${config.office_postal_code} ${config.office_city} correspond au point de repère local communiqué sur Google Maps.`
-                    : `Vous n'avez pas besoin de vous déplacer pour lancer une demande de carte grise depuis ${config.city}. Les documents se transmettent en ligne et le suivi reste centralisé.`}
+                    ? `L'adresse ${config.office_address}, ${config.office_postal_code} ${config.office_city} correspond au point de rep\u00e8re local communiqu\u00e9 sur Google Maps.`
+                    : `Vous n'avez pas besoin de vous d\u00e9placer pour lancer une demande de carte grise depuis ${config.city}. Les documents se transmettent en ligne et le suivi reste centralis\u00e9.`}
                 </CardDescription>
               </div>
             </CardHeader>
             <CardContent className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               {hasOffice && config.office_phone ? (
                 <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 md:col-span-2">
-                  <p className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">Coordonnées utiles</p>
+                  <p className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">{"Coordonn\u00e9es utiles"}</p>
                   <div className="mt-3 space-y-2 text-sm text-slate-700">
                     <p>{config.office_address}</p>
                     <p>
@@ -164,7 +164,7 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
                 </div>
               ) : (
                 <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-sm leading-7 text-slate-700 md:col-span-2">
-                  {BUSINESS_NAME} accompagne les automobilistes de {config.city}, de {config.department_name} et des communes voisines avec un parcours en ligne, des pièces contrôlées en amont et un contact disponible par email.
+                  {`${BUSINESS_NAME} accompagne les automobilistes de ${config.city}, de ${config.department_name} et des communes voisines avec un parcours en ligne, des pi\u00e8ces contr\u00f4l\u00e9es en amont et un contact disponible par email.`}
                 </div>
               )}
 
@@ -172,8 +172,8 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
                 <CardContent className="flex items-start gap-3 p-5">
                   <ShieldCheck className="mt-0.5 h-5 w-5 text-blue-700" />
                   <div>
-                    <p className="font-semibold text-slate-950">Service encadré</p>
-                    <p className="text-sm text-slate-600">Parcours pensé pour les demandes de carte grise les plus courantes.</p>
+                    <p className="font-semibold text-slate-950">{"Service encadr\u00e9"}</p>
+                    <p className="text-sm text-slate-600">{"Parcours pens\u00e9 pour les demandes de carte grise les plus courantes."}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -181,8 +181,8 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
                 <CardContent className="flex items-start gap-3 p-5">
                   <TimerReset className="mt-0.5 h-5 w-5 text-amber-700" />
                   <div>
-                    <p className="font-semibold text-slate-950">Vérification amont</p>
-                    <p className="text-sm text-slate-600">Les pièces sont contrôlées avant envoi du dossier complet.</p>
+                    <p className="font-semibold text-slate-950">{"V\u00e9rification amont"}</p>
+                    <p className="text-sm text-slate-600">{"Les pi\u00e8ces sont contr\u00f4l\u00e9es avant envoi du dossier complet."}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -206,70 +206,31 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
       </AnimatedSection>
 
       <AnimatedSection className="px-4 py-16">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-8 flex items-end justify-between gap-6">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.22em] text-blue-700">Démarches les plus demandées</p>
-              <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950">Les demandes les plus fréquentes autour de {config.city}</h2>
-            </div>
-            <Button asChild variant="ghost" className="hidden gap-2 text-slate-700 md:inline-flex">
-              <Link href="/services">
-                Voir tous les services
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-            {popularCarteGriseLinks.map((item) => (
-              <Card key={`${config.slug}-${item.anchor}`} className="border-slate-200/90 bg-white/90 shadow-sm">
-                <CardHeader>
-                  <CardTitle className="text-xl text-slate-950">{item.title}</CardTitle>
-                  <CardDescription className="leading-6 text-slate-600">{item.description}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <SimulatorShortcutLink
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 hover:text-blue-900"
-                    demarche={item.simulatorDemarche}
-                    product={item.simulatorProduct}
-                    targetId={simulatorAnchorId}
-                  >
-                    {item.anchor}
-                    <ArrowRight className="h-4 w-4" />
-                  </SimulatorShortcutLink>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </AnimatedSection>
-
-      <AnimatedSection className="px-4 py-16">
         <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[1.1fr_0.9fr]">
           <Card className="border-slate-200/90 bg-slate-950 text-white shadow-xl shadow-slate-200/50">
             <CardHeader>
-              <p className="text-sm font-semibold uppercase tracking-[0.22em] text-amber-300">Comment faire votre carte grise à {config.city}</p>
+              <p className="text-sm font-semibold uppercase tracking-[0.22em] text-amber-300">{`Comment faire votre carte grise \u00e0 ${config.city}`}</p>
               <CardTitle className="text-3xl font-black tracking-tight">Un parcours clair, sans allers-retours inutiles</CardTitle>
               <CardDescription className="max-w-2xl text-base leading-7 text-slate-300">
-                Le service reste adapté aux automobilistes de {config.city}, de {config.department_name} et des villes proches comme {config.nearby_towns.slice(0, 5).join(", ")}.
+                {`Le service reste adapt\u00e9 aux automobilistes de ${config.city}, de ${config.department_name} et des villes proches comme ${config.nearby_towns.slice(0, 5).join(", ")}.`}
               </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 md:grid-cols-3">
               {[
                 {
                   step: "1",
-                  title: "Choisissez votre démarche",
-                  text: `Sélectionnez la procédure adaptée à votre situation depuis ${config.city} : changement de titulaire, duplicata ou immatriculation provisoire.`,
+                  title: "Choisissez votre d\u00e9marche",
+                  text: `S\u00e9lectionnez la proc\u00e9dure adapt\u00e9e \u00e0 votre situation depuis ${config.city} : changement de titulaire, duplicata ou immatriculation provisoire.`,
                 },
                 {
                   step: "2",
-                  title: "Envoyez vos pièces",
-                  text: "Téléversez vos justificatifs en ligne. Le dossier est relu avant traitement pour gagner du temps.",
+                  title: "Envoyez vos pi\u00e8ces",
+                  text: "T\u00e9l\u00e9versez vos justificatifs en ligne. Le dossier est relu avant traitement pour gagner du temps.",
                 },
                 {
                   step: "3",
                   title: "Suivez la suite",
-                  text: "Vous recevez un suivi clair, puis les informations utiles pour finaliser la demande ou régler si besoin.",
+                  text: "Vous recevez un suivi clair, puis les informations utiles pour finaliser la demande ou r\u00e9gler si besoin.",
                 },
               ].map((item) => (
                 <div key={item.step} className="rounded-2xl border border-white/10 bg-white/5 p-5">
@@ -286,9 +247,9 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
           <Card className="border-slate-200/90 bg-white/90 shadow-sm">
             <CardHeader>
               <p className="text-sm font-semibold uppercase tracking-[0.22em] text-blue-700">Documents</p>
-              <CardTitle className="text-3xl font-black tracking-tight text-slate-950">Pièces généralement demandées</CardTitle>
+              <CardTitle className="text-3xl font-black tracking-tight text-slate-950">{"Pi\u00e8ces g\u00e9n\u00e9ralement demand\u00e9es"}</CardTitle>
               <CardDescription className="text-base leading-7 text-slate-600">
-                Les justificatifs exacts dépendent de la procédure choisie, mais cette base couvre la plupart des demandes de carte grise.
+                {"Les justificatifs exacts d\u00e9pendent de la proc\u00e9dure choisie, mais cette base couvre la plupart des demandes de carte grise."}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -307,10 +268,10 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
         <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[0.9fr_1.1fr]">
           <Card className="border-slate-200/90 bg-white/90 shadow-sm">
             <CardHeader>
-              <p className="text-sm font-semibold uppercase tracking-[0.22em] text-blue-700">Villes proches et rayon élargi</p>
+              <p className="text-sm font-semibold uppercase tracking-[0.22em] text-blue-700">{"Villes proches et rayon \u00e9largi"}</p>
               <CardTitle className="text-3xl font-black tracking-tight text-slate-950">Autour de {config.city}</CardTitle>
               <CardDescription className="text-base leading-7 text-slate-600">
-                La prise en charge concerne aussi les automobilistes des communes voisines du {config.department_name}, avec une couverture élargie sur les villes du secteur.
+                {`La prise en charge concerne aussi les automobilistes des communes voisines du ${config.department_name}, avec une couverture \u00e9largie sur les villes du secteur.`}
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-wrap gap-3">
@@ -324,7 +285,7 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
 
           <Card className="border-slate-200/90 bg-white/90 shadow-sm">
             <CardHeader>
-              <p className="text-sm font-semibold uppercase tracking-[0.22em] text-blue-700">Questions fréquentes</p>
+              <p className="text-sm font-semibold uppercase tracking-[0.22em] text-blue-700">{"Questions fr\u00e9quentes"}</p>
               <CardTitle className="text-3xl font-black tracking-tight text-slate-950">FAQ carte grise {config.city}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -346,7 +307,7 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
               <p className="text-sm font-semibold uppercase tracking-[0.22em] text-blue-700">Besoin d'un accompagnement</p>
               <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950">Lancer votre dossier depuis {config.city}</h2>
               <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
-                {BUSINESS_NAME} accompagne les demandes de carte grise dans le {config.department_name} avec un parcours en ligne, un suivi par email à {BUSINESS_EMAIL} et des liens utiles vers les démarches déjà disponibles sur le site.
+                {`${BUSINESS_NAME} accompagne les demandes de carte grise dans le ${config.department_name} avec un parcours en ligne, un suivi par email \u00e0 ${BUSINESS_EMAIL} et des liens utiles vers les d\u00e9marches d\u00e9j\u00e0 disponibles sur le site.`}
               </p>
             </div>
             <div className="flex flex-wrap gap-3">

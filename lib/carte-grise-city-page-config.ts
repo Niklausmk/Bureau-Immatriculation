@@ -25,34 +25,6 @@ export const carteGriseCityPageConfigs = cityPageData as Record<string, CarteGri
 
 export const carteGriseCityPageSlugs = Object.keys(carteGriseCityPageConfigs)
 
-export const popularCarteGriseLinks = [
-  {
-    title: "Changement de titulaire",
-    anchor: "Faire un changement de titulaire en ligne",
-    description: "Pour une vente, un achat d'occasion ou un dossier à régulariser.",
-    simulatorProduct: "carte-grise" as const,
-    simulatorDemarche: "used-france" as const,
-  },
-  {
-    title: "Duplicata de carte grise",
-    anchor: "Demander un duplicata de carte grise",
-    description: "En cas de perte, vol ou détérioration du certificat d'immatriculation.",
-    simulatorProduct: "duplicata-carte-grise" as const,
-  },
-  {
-    title: "Certificat provisoire",
-    anchor: "Obtenir un certificat provisoire d'immatriculation",
-    description: "Pour rouler légalement pendant le traitement du dossier.",
-    simulatorProduct: "cpi-ww" as const,
-  },
-  {
-    title: "Véhicule importé",
-    anchor: "Immatriculer un véhicule importé",
-    description: "Accompagnement pour les formalités liées à un véhicule venant de l'étranger.",
-    simulatorProduct: "carte-grise" as const,
-  },
-]
-
 export function hasVerifiedOffice(config: CarteGriseCityPageConfig) {
   return Boolean(
     config.has_physical_office ||
@@ -77,9 +49,10 @@ export function buildCityPageH1(config: CarteGriseCityPageConfig) {
 }
 
 export function buildCityPageIntro(config: CarteGriseCityPageConfig) {
-  const officeSentence = hasVerifiedOffice(config) && config.office_city
-    ? ` Une adresse vérifiée sur Google Maps est disponible à ${config.office_city} pour orienter les automobilistes qui souhaitent un repérage local.`
-    : " Le dossier se prépare en ligne et l'accompagnement reste disponible à distance pour tout le secteur."
+  const officeSentence =
+    hasVerifiedOffice(config) && config.office_city
+      ? ` Une adresse vérifiée sur Google Maps est disponible à ${config.office_city} pour orienter les automobilistes qui souhaitent un repérage local.`
+      : " Le dossier se prépare en ligne et l'accompagnement reste disponible à distance pour tout le secteur."
 
   return `${BUSINESS_NAME} accompagne les automobilistes de ${config.city}, du ${config.department_name} et de toute la région ${config.region} pour les démarches de carte grise les plus courantes : changement de titulaire, duplicata et certificat provisoire. Vous transmettez vos pièces en ligne, votre dossier est vérifié avant dépôt et vous gardez un suivi clair du début à la fin.${officeSentence}`
 }
@@ -99,9 +72,10 @@ export function buildCityPageFaqs(config: CarteGriseCityPageConfig) {
     },
     {
       question: `Avez-vous un bureau carte grise à ${config.city} ?`,
-      answer: hasVerifiedOffice(config) && config.office_address && config.office_postal_code && config.office_city && config.office_phone
-        ? `Oui. Une adresse vérifiée sur Google Maps est disponible au ${config.office_address}, ${config.office_postal_code} ${config.office_city}. Vous pouvez aussi joindre l'équipe au ${config.office_phone}.`
-        : `Le service pour ${config.city} fonctionne principalement en ligne avec un accompagnement à distance et un suivi de dossier clair pour tout le ${config.department_name}.`,
+      answer:
+        hasVerifiedOffice(config) && config.office_address && config.office_postal_code && config.office_city && config.office_phone
+          ? `Oui. Une adresse vérifiée sur Google Maps est disponible au ${config.office_address}, ${config.office_postal_code} ${config.office_city}. Vous pouvez aussi joindre l'équipe au ${config.office_phone}.`
+          : `Le service pour ${config.city} fonctionne principalement en ligne avec un accompagnement à distance et un suivi de dossier clair pour tout le ${config.department_name}.`,
     },
     {
       question: `Intervenez-vous aussi autour de ${config.city} ?`,
