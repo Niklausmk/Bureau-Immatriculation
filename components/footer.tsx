@@ -41,18 +41,18 @@ export function Footer({ contactPhone }: { contactPhone?: string }) {
                 </Link>
               </li>
               <li>
-                <Link href="/services" className="transition-colors hover:text-white">
+                <Link href="/carte-grise" className="transition-colors hover:text-white">
                   Changement de titulaire
                 </Link>
               </li>
               <li>
-                <Link href="/services" className="transition-colors hover:text-white">
+                <Link href="/duplicata-carte-grise" className="transition-colors hover:text-white">
                   Duplicata de carte grise
                 </Link>
               </li>
               <li>
-                <Link href="/certificat-provisoire" className="transition-colors hover:text-white">
-                  Certificat provisoire
+                <Link href="/cpi-ww" className="transition-colors hover:text-white">
+                  CPI WW provisoire
                 </Link>
               </li>
             </ul>

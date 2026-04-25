@@ -1,8 +1,16 @@
 import type { MetadataRoute } from "next"
 
+import { serviceLandingPageList } from "@/lib/service-landing-pages"
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://bureau-immatriculation.fr"
   const currentDate = new Date()
+  const servicePages = serviceLandingPageList.map((page) => ({
+    url: `${baseUrl}/${page.slug}`,
+    lastModified: currentDate,
+    changeFrequency: "monthly" as const,
+    priority: 0.85,
+  }))
 
   // Main pages that actually exist
   const mainPages = [
@@ -498,6 +506,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     ...mainPages,
+    ...servicePages,
     ...cityPages,
     ...newsPages
   ]
