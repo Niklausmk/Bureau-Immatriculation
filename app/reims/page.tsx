@@ -4,14 +4,21 @@ import BreadcrumbSchema from "../../components/breadcrumb-schema"
 export const metadata: Metadata = {
   title: "CPI WW Reims - Immatriculation Temporaire Rapide | Service Agréé Marne",
   description: "Service professionnel CPI WW à Reims. Immatriculation temporaire pour véhicules importés dans la Marne. Intervention rapide à Reims, Witry-lès-Reims, Cormontreuil.",
-  keywords: "CPI WW Reims, immatriculation temporaire Reims, carte grise Marne, certificat provisoire Reims, véhicule importé Reims, Witry-lès-Reims, Cormontreuil",
   openGraph: {
     title: "CPI WW Reims - Service d'Immatriculation Temporaire",
     description: "Expert en immatriculation temporaire à Reims et dans la Marne. Service rapide et professionnel pour vos véhicules importés.",
-    url: "https://cpi-ww.fr/reims",
-    siteName: "CPI WW Reims",
+    url: "https://bureau-immatriculation.fr/reims",
+    siteName: "Bureau Immatriculation",
     locale: "fr_FR",
     type: "website",
+    images: [
+      {
+        url: "/CPI WW-carte grise.png",
+        width: 1200,
+        height: 630,
+        alt: "Bureau Immatriculation",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
@@ -27,9 +34,9 @@ export default function ReimsPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
-    "name": "CPI WW Reims",
+    "name": "Bureau Immatriculation",
     "description": "Service professionnel d'immatriculation temporaire CPI WW à Reims et dans la Marne",
-    "url": "https://cpi-ww.fr/reims",
+    "url": "https://bureau-immatriculation.fr/reims",
     "telephone": "+33 07 56 89 89 50",
     "address": {
       "@type": "PostalAddress",
@@ -61,8 +68,8 @@ export default function ReimsPage() {
     <>
       <BreadcrumbSchema 
         items={[
-          { name: "Accueil", url: "https://cpi-ww.fr" },
-          { name: "CPI WW Reims", url: "https://cpi-ww.fr/reims" }
+          { name: "Accueil", url: "https://bureau-immatriculation.fr" },
+          { name: "CPI WW Reims", url: "https://bureau-immatriculation.fr/reims" }
         ]}
       />
       <script

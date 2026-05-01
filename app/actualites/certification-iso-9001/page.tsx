@@ -7,14 +7,21 @@ import Link from "next/link"
 export const metadata: Metadata = {
   title: "Certification ISO 9001 - CPI WW Reims",
   description: "CPI WW Reims obtient la certification ISO 9001, gage de qualité et de professionnalisme de nos services d'immatriculation temporaire.",
-  keywords: "certification ISO 9001, qualité services, CPI WW Reims, immatriculation temporaire, professionnalisme",
   openGraph: {
     title: "Certification ISO 9001 obtenue pour nos services",
     description: "CPI WW Reims obtient la certification ISO 9001, gage de qualité et de professionnalisme de nos services.",
-    url: "https://cpi-ww.fr/actualites/certification-iso-9001",
-    siteName: "CPI WW Reims",
+    url: "https://bureau-immatriculation.fr/actualites/certification-iso-9001",
+    siteName: "Bureau Immatriculation",
     locale: "fr_FR",
     type: "article",
+    images: [
+      {
+        url: "/CPI WW-carte grise.png",
+        width: 1200,
+        height: 630,
+        alt: "Bureau Immatriculation",
+      },
+    ],
   },
   alternates: {
     canonical: "https://bureau-immatriculation.fr/actualites/certification-iso-9001",
@@ -33,17 +40,17 @@ export default function CertificationISO9001Page() {
     },
     "publisher": {
       "@type": "Organization",
-      "name": "CPI WW Reims",
+      "name": "Bureau Immatriculation",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://cpi-ww.fr/logo.png"
+        "url": "https://bureau-immatriculation.fr/logo.png"
       }
     },
     "datePublished": "2024-07-03",
     "dateModified": "2024-07-03",
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": "https://cpi-ww.fr/actualites/certification-iso-9001"
+      "@id": "https://bureau-immatriculation.fr/actualites/certification-iso-9001"
     }
   };
 
@@ -51,9 +58,9 @@ export default function CertificationISO9001Page() {
     <>
       <BreadcrumbSchema 
         items={[
-          { name: "Accueil", url: "https://cpi-ww.fr" },
-          { name: "Actualités", url: "https://cpi-ww.fr/actualites" },
-          { name: "Certification ISO 9001", url: "https://cpi-ww.fr/actualites/certification-iso-9001" }
+          { name: "Accueil", url: "https://bureau-immatriculation.fr" },
+          { name: "Actualités", url: "https://bureau-immatriculation.fr/actualites" },
+          { name: "Certification ISO 9001", url: "https://bureau-immatriculation.fr/actualites/certification-iso-9001" }
         ]}
       />
       

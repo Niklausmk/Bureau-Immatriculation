@@ -5,16 +5,22 @@ export const metadata: Metadata = {
   title: "CPI WW Witry-lès-Reims - Immatriculation Temporaire Rapide | Service Agréé Marne",
   description:
     "Service professionnel CPI WW à Witry-lès-Reims. Immatriculation temporaire pour véhicules importés dans la Marne. Intervention rapide à Witry-lès-Reims, Cernay-lès-Reims, Bétheny, Taissy.",
-  keywords:
-    "CPI WW Witry-lès-Reims, immatriculation temporaire Witry-lès-Reims, carte grise Marne, certificat provisoire Witry, véhicule importé Witry, Cernay-lès-Reims, Bétheny, Taissy, Reims",
   openGraph: {
     title: "CPI WW Witry-lès-Reims - Service d'Immatriculation Temporaire",
     description:
       "Expert en immatriculation temporaire à Witry-lès-Reims et dans la Marne. Service rapide et professionnel pour vos véhicules importés.",
-    url: "https://cpi-ww.fr/cpi-ww-witry-les-reims",
+    url: "https://bureau-immatriculation.fr/cpi-ww-witry-les-reims",
     siteName: "CPI WW Witry-lès-Reims",
     locale: "fr_FR",
     type: "website",
+    images: [
+      {
+        url: "/CPI WW-carte grise.png",
+        width: 1200,
+        height: 630,
+        alt: "Bureau Immatriculation",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
@@ -34,7 +40,7 @@ export default function WitryLesReimsPage() {
     name: "CPI WW Witry-lès-Reims",
     description:
       "Service professionnel d'immatriculation temporaire CPI WW à Witry-lès-Reims et dans la Marne",
-    url: "https://cpi-ww.fr/cpi-ww-witry-les-reims",
+    url: "https://bureau-immatriculation.fr/cpi-ww-witry-les-reims",
     telephone: "+33 07 56 89 89 50",
     address: {
       "@type": "PostalAddress",
@@ -65,8 +71,8 @@ export default function WitryLesReimsPage() {
     <>
       <BreadcrumbSchema
         items={[
-          { name: "Accueil", url: "https://cpi-ww.fr" },
-          { name: "CPI WW Witry-lès-Reims", url: "https://cpi-ww.fr/cpi-ww-witry-les-reims" },
+          { name: "Accueil", url: "https://bureau-immatriculation.fr" },
+          { name: "CPI WW Witry-lès-Reims", url: "https://bureau-immatriculation.fr/cpi-ww-witry-les-reims" },
         ]}
       />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />

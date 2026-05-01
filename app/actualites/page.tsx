@@ -7,14 +7,21 @@ import Link from "next/link"
 export const metadata: Metadata = {
   title: "Actualités CPI WW Reims & Marne - Nouvelles et Événements Locaux",
   description: "Découvrez toutes les actualités, nouveautés et événements CPI WW à Reims et dans la Marne. Restez informé des dernières réglementations et services d'immatriculation temporaire.",
-  keywords: "actualités CPI WW, nouvelles Reims, événements Marne, réglementation immatriculation, salon automobile Reims, formation professionnels auto",
   openGraph: {
     title: "Actualités CPI WW Reims & Marne - Nouvelles et Événements",
     description: "Toutes les actualités et événements CPI WW à Reims et dans la Marne. Informations sur les nouvelles réglementations et services.",
-    url: "https://cpi-ww.fr/actualites",
-    siteName: "CPI WW Reims",
+    url: "https://bureau-immatriculation.fr/actualites",
+    siteName: "Bureau Immatriculation",
     locale: "fr_FR",
     type: "website",
+    images: [
+      {
+        url: "/CPI WW-carte grise.png",
+        width: 1200,
+        height: 630,
+        alt: "Bureau Immatriculation",
+      },
+    ],
   },
   alternates: {
     canonical: "https://bureau-immatriculation.fr/actualites",
@@ -128,8 +135,8 @@ export default function ActualitesPage() {
     <>
       <BreadcrumbSchema 
         items={[
-          { name: "Accueil", url: "https://cpi-ww.fr" },
-          { name: "Actualités", url: "https://cpi-ww.fr/actualites" }
+          { name: "Accueil", url: "https://bureau-immatriculation.fr" },
+          { name: "Actualités", url: "https://bureau-immatriculation.fr/actualites" }
         ]}
       />
       

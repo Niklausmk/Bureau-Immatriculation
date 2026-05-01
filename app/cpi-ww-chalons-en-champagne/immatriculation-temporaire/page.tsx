@@ -5,16 +5,22 @@ export const metadata: Metadata = {
   title: "CPI WW Châlons-en-Champagne - Immatriculation Temporaire | Service Agréé Marne",
   description:
     "Service professionnel CPI WW à Châlons-en-Champagne. Immatriculation temporaire rapide pour véhicules importés. Intervention depuis Châlons dans toute la Marne (Sarry, Saint-Memmie, Compertrix, Fagnières).",
-  keywords:
-    "CPI WW Châlons-en-Champagne, immatriculation temporaire Châlons, carte grise Marne, certificat provisoire, Sarry, Saint-Memmie, Compertrix, Fagnières",
   openGraph: {
     title: "CPI WW Châlons-en-Champagne - Immatriculation Temporaire",
     description:
       "Expert en immatriculation temporaire CPI WW à Châlons-en-Champagne et dans la Marne. Service rapide et professionnel pour véhicules importés.",
-    url: "https://cpi-ww.fr/cpi-ww-chalons-en-champagne/immatriculation-temporaire",
+    url: "https://bureau-immatriculation.fr/cpi-ww-chalons-en-champagne/immatriculation-temporaire",
     siteName: "CPI WW Châlons-en-Champagne",
     locale: "fr_FR",
     type: "website",
+    images: [
+      {
+        url: "/CPI WW-carte grise.png",
+        width: 1200,
+        height: 630,
+        alt: "Bureau Immatriculation",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
@@ -35,7 +41,7 @@ export default function ChalonsImmatriculationTemporairePage() {
     name: "CPI WW Châlons-en-Champagne",
     description:
       "Immatriculation temporaire CPI WW à Châlons-en-Champagne. Service express pour véhicules importés dans la Marne.",
-    url: "https://cpi-ww.fr/cpi-ww-chalons-en-champagne/immatriculation-temporaire",
+    url: "https://bureau-immatriculation.fr/cpi-ww-chalons-en-champagne/immatriculation-temporaire",
     telephone: "+33 07 56 89 89 50",
     address: {
       "@type": "PostalAddress",
@@ -68,14 +74,14 @@ export default function ChalonsImmatriculationTemporairePage() {
     <>
       <BreadcrumbSchema
         items={[
-          { name: "Accueil", url: "https://cpi-ww.fr" },
+          { name: "Accueil", url: "https://bureau-immatriculation.fr" },
           {
             name: "CPI WW Châlons-en-Champagne",
-            url: "https://cpi-ww.fr/chalons-en-champagne",
+            url: "https://bureau-immatriculation.fr/chalons-en-champagne",
           },
           {
             name: "Immatriculation Temporaire",
-            url: "https://cpi-ww.fr/cpi-ww-chalons-en-champagne/immatriculation-temporaire",
+            url: "https://bureau-immatriculation.fr/cpi-ww-chalons-en-champagne/immatriculation-temporaire",
           },
         ]}
       />

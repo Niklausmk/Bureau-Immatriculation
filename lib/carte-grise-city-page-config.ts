@@ -98,7 +98,6 @@ export function buildCityPageMetadata(config: CarteGriseCityPageConfig): Metadat
   return {
     title,
     description,
-    keywords: config.target_queries,
     alternates: {
       canonical: url,
     },
@@ -109,11 +108,20 @@ export function buildCityPageMetadata(config: CarteGriseCityPageConfig): Metadat
       siteName: BUSINESS_NAME,
       type: "website",
       locale: "fr_FR",
+      images: [
+        {
+          url: "/CPI WW-carte grise.png",
+          width: 1200,
+          height: 630,
+          alt: "Bureau Immatriculation",
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: ["/CPI WW-carte grise.png"],
     },
   }
 }

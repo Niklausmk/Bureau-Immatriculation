@@ -5,6 +5,7 @@ import { CarteGriseSimulator } from "@/components/carte-grise-simulator"
 import { Footer } from "@/components/footer"
 import { HomepageServicesSection } from "@/components/homepage-services-section"
 import { SimulatorShortcutLink } from "@/components/simulator-shortcut-link"
+import { TrustpilotReviewsSection } from "@/components/trustpilot-reviews-section"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -128,6 +129,8 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
           </div>
         </div>
       </section>
+
+      <TrustpilotReviewsSection />
 
       <HomepageServicesSection className="px-4 py-24" />
 

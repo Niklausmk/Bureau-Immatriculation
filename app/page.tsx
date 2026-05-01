@@ -5,19 +5,6 @@ export const metadata: Metadata = {
   title: "Carte grise en ligne | Service national agréé SIV",
   description:
     "Service national de carte grise en ligne pour vos démarches partout en France : changement de titulaire, duplicata, changement d'adresse, véhicule importé et CPI WW. Traitement rapide, accompagnement expert et dépôt sécurisé.",
-  keywords: [
-    "carte grise",
-    "carte grise en ligne",
-    "service carte grise",
-    "changement titulaire carte grise",
-    "duplicata carte grise",
-    "changement d'adresse carte grise",
-    "véhicule importé",
-    "carte grise véhicule importé",
-    "immatriculation temporaire",
-    "cpi ww",
-    "service national carte grise",
-  ],
   openGraph: {
     title: "Carte grise en ligne | Service national agréé SIV",
     description:

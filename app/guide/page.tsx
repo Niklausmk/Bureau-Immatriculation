@@ -5,20 +5,6 @@ export const metadata: Metadata = {
   title: "Guide Carte Grise & CPI WW - Immatriculation Temporaire Reims",
   description:
     "Guide complet carte grise et CPI WW : documents nécessaires, démarches, délais, FAQ. Tout savoir sur l'immatriculation temporaire et carte grise à Reims.",
-  keywords: [
-    "guide carte grise",
-    "guide CPI WW",
-    "documents carte grise",
-    "documents immatriculation",
-    "FAQ carte grise",
-    "FAQ CPI WW",
-    "démarches carte grise",
-    "démarches administratives",
-    "certificat provisoire",
-    "carte grise Reims",
-    "immatriculation Reims",
-    "bureau carte grise",
-  ],
   openGraph: {
     title: "Guide Carte Grise & CPI WW - Immatriculation Temporaire Reims",
     description: "Guide complet carte grise et CPI WW avec toutes les informations, documents requis et FAQ pour Reims.",

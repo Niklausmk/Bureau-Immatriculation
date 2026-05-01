@@ -10,19 +10,11 @@ export const metadata: Metadata = {
   title: "CPI WW Metz - Immatriculation Temporaire Moselle | Service Agréé SIV",
   description:
     "Service CPI WW à Metz. Immatriculation temporaire pour véhicules importés, certificat provisoire WW, traitement rapide 24-48h en Moselle.",
-  keywords: [
-    "CPI WW Metz",
-    "immatriculation temporaire Metz",
-    "certificat provisoire Metz",
-    "plaques WW Metz",
-    "Moselle",
-    "véhicule importé Metz",
-  ],
   openGraph: {
     title: "CPI WW Metz - Immatriculation Temporaire",
     description:
       "Expert en immatriculation temporaire CPI WW à Metz et en Moselle. Démarches rapides et sécurisées pour véhicules importés.",
-    url: "https://cpi-ww.fr/cpi-ww-metz",
+    url: "https://bureau-immatriculation.fr/cpi-ww-metz",
     siteName: "CPI WW Metz",
     locale: "fr_FR",
     type: "website",

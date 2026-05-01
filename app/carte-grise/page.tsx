@@ -12,22 +12,6 @@ export const metadata: Metadata = {
   title: "Carte Grise en Ligne - Service Professionnel Agréé | Changement Carte Grise & Duplicata",
   description:
     "Service carte grise en ligne professionnel agréé SIV. Changement carte grise, duplicata carte grise, première immatriculation, carte grise temporaire. Traitement rapide 24-48h partout en France.",
-  keywords: [
-    "carte grise en ligne",
-    "service carte grise",
-    "bureau carte grise",
-    "changement carte grise",
-    "duplicata carte grise",
-    "première immatriculation",
-    "carte grise temporaire",
-    "immatriculation véhicule",
-    "SIV agréé",
-    "carte grise rapide",
-    "professionnel carte grise",
-    "démarches carte grise",
-    "carte grise France",
-    "service carte grise France",
-  ],
   openGraph: {
     title: "Carte Grise en Ligne - Service Professionnel Agréé | Changement & Duplicata Carte Grise",
     description:

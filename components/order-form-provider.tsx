@@ -88,7 +88,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     setOpen(true)
   }, [])
 
-  function normalizeServiceType(type: string): "cpi-ww" | "duplicata-carte-grise" | "succession-heritage" | "transformation-2-5-places" | "carte-grise" | "cession" | "kbis" | "changement-adresse" | "quitus-fiscal" | "lever-immobilisation" | "autre" {
+  function normalizeServiceType(type: string): "cpi-ww" | "duplicata-carte-grise" | "succession-heritage" | "transformation-2-5-places" | "carte-grise-finale-voiture-importee" | "carte-grise" | "cession" | "kbis" | "changement-adresse" | "quitus-fiscal" | "lever-immobilisation" | "autre" {
     const t = (type || "").toLowerCase()
     if (t.includes("cpi") && t.includes("ww")) return "cpi-ww"
     if (t.includes("immobilisation")) return "lever-immobilisation"
@@ -96,6 +96,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     if (t.includes("2 places") && t.includes("5 places")) return "transformation-2-5-places"
     if (t.includes("succession") || t.includes("heritage") || t.includes("héritage")) return "succession-heritage"
     if (t.includes("succession") || t.includes("heritage") || t.includes("héritage")) return "carte-grise"
+    if (t.includes("carte grise finale") || (t.includes("voiture import") && t.includes("finale"))) return "carte-grise-finale-voiture-importee"
     if (t.includes("carte") && t.includes("grise")) return "carte-grise"
     if (t.includes("cession")) return "cession"
     if (t.includes("kbis")) return "kbis"
@@ -239,6 +240,19 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       { name: "assurance", label: "Assurance" },
     ]
 
+    const carteGriseFinaleVoitureImportee = [
+      { name: "identite_recto", label: "Pièce d'identité (recto)" },
+      { name: "identite_verso", label: "Pièce d'identité (verso)" },
+      { name: "permis_recto", label: "Permis (recto)" },
+      { name: "permis_verso", label: "Permis (verso)" },
+      { name: "quitus_fiscal", label: "Quitus fiscal" },
+      { name: "certificat_ww_provisoire", label: "Certificat WW provisoire" },
+      { name: "controle_technique_francais", label: "Contrôle technique français de moins de 6 mois" },
+      { name: "assurance", label: "Assurance" },
+      { name: "justificatif_domicile", label: "Justificatif de domicile (<6 mois)" },
+      { name: "certificat_conformite", label: "Certificat de conformité" },
+    ]
+
     const leverImmobilisation = [
       { name: "carte_grise", label: "Carte grise" },
       { name: "fiche_immobilisation", label: "Fiche d'immobilisation" },
@@ -265,6 +279,8 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
         return withHostingDocuments(changementAdresse)
       case "quitus-fiscal":
         return withHostingDocuments(quitusFiscal)
+      case "carte-grise-finale-voiture-importee":
+        return withHostingDocuments(carteGriseFinaleVoitureImportee)
       default:
         return withHostingDocuments(common)
     }

@@ -40,11 +40,6 @@ const nextConfig = {
         destination: '/chalons-en-champagne',
         permanent: true,
       },
-      {
-        source: '/cpi-ww-witry-les-reims',
-        destination: '/cpi-ww-witry-les-reims',
-        permanent: true,
-      },
       // Service routes by city
       {
         source: '/cpi-ww-reims/immatriculation-temporaire',

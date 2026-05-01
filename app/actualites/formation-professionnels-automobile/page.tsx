@@ -7,14 +7,21 @@ import Link from "next/link"
 export const metadata: Metadata = {
   title: "Formation Gratuite Professionnels Automobile - CPI WW Reims",
   description: "Session de formation gratuite destinée aux professionnels de l'automobile sur les nouvelles procédures d'immatriculation. Inscrivez-vous dès maintenant.",
-  keywords: "formation professionnels automobile, procédures immatriculation, formation gratuite CPI WW, Reims, concessionnaires",
   openGraph: {
     title: "Formation Gratuite pour les Professionnels de l'Automobile",
     description: "Session de formation gratuite sur les nouvelles procédures d'immatriculation destinée aux professionnels.",
-    url: "https://cpi-ww.fr/actualites/formation-professionnels-automobile",
-    siteName: "CPI WW Reims",
+    url: "https://bureau-immatriculation.fr/actualites/formation-professionnels-automobile",
+    siteName: "Bureau Immatriculation",
     locale: "fr_FR",
     type: "article",
+    images: [
+      {
+        url: "/CPI WW-carte grise.png",
+        width: 1200,
+        height: 630,
+        alt: "Bureau Immatriculation",
+      },
+    ],
   },
   alternates: {
     canonical: "https://bureau-immatriculation.fr/actualites/formation-professionnels-automobile",
@@ -33,17 +40,17 @@ export default function FormationProfessionnelsAutomobilePage() {
     },
     "publisher": {
       "@type": "Organization",
-      "name": "CPI WW Reims",
+      "name": "Bureau Immatriculation",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://cpi-ww.fr/logo.png"
+        "url": "https://bureau-immatriculation.fr/logo.png"
       }
     },
     "datePublished": "2024-05-18",
     "dateModified": "2024-05-18",
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": "https://cpi-ww.fr/actualites/formation-professionnels-automobile"
+      "@id": "https://bureau-immatriculation.fr/actualites/formation-professionnels-automobile"
     }
   };
 
@@ -51,9 +58,9 @@ export default function FormationProfessionnelsAutomobilePage() {
     <>
       <BreadcrumbSchema 
         items={[
-          { name: "Accueil", url: "https://cpi-ww.fr" },
-          { name: "Actualités", url: "https://cpi-ww.fr/actualites" },
-          { name: "Formation Professionnels", url: "https://cpi-ww.fr/actualites/formation-professionnels-automobile" }
+          { name: "Accueil", url: "https://bureau-immatriculation.fr" },
+          { name: "Actualités", url: "https://bureau-immatriculation.fr/actualites" },
+          { name: "Formation Professionnels", url: "https://bureau-immatriculation.fr/actualites/formation-professionnels-automobile" }
         ]}
       />
       

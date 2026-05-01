@@ -25,6 +25,7 @@ export type FixedPriceService =
   | "declaration-achat"
   | "cession"
   | "quitus-fiscal"
+  | "carte-grise-finale-voiture-importee"
   | "lever-immobilisation"
   | "duplicata-carte-grise"
   | "succession-heritage"
@@ -52,6 +53,7 @@ const fixedPriceServices = [
   { value: "declaration-achat", label: "Declaration d'achat", orderServiceType: "Declaration d'achat", price: 19.95 },
   { value: "cession", label: "Cession de vehicule", orderServiceType: "Cession de vehicule", price: 19.95 },
   { value: "quitus-fiscal", label: "Quitus fiscal", orderServiceType: "Quitus fiscal", price: 39.95 },
+  { value: "carte-grise-finale-voiture-importee", label: "Carte grise finale - voiture importée", orderServiceType: "Carte grise finale - voiture importée", price: 49.95 },
   { value: "lever-immobilisation", label: "Lever d'immobilisation", orderServiceType: "Lever d'immobilisation", price: 69.95 },
   { value: "duplicata-carte-grise", label: "Duplicata de carte grise", orderServiceType: "Duplicata de carte grise", price: 63.95 },
   { value: "succession-heritage", label: "Succession - heritage", orderServiceType: "Succession - heritage", price: 49.95 },
@@ -110,10 +112,12 @@ export function CarteGriseSimulator({ anchorId }: { anchorId?: string }) {
   const isNewVehicle = demarche === "new-france"
   const isCtteVehicle = vehicleTypeId === "2"
   const selectedVehicleType = carteGriseVehicleTypes.find((item) => item.id === vehicleTypeId)
+  const selectedEnergy = carteGriseEnergies.find((item) => item.id === energyId)
   const needsFiscalHorsepower = selectedVehicleType?.fixedOfficialTaxes === undefined
   const ctteDetailsReady = !isCtteVehicle || (ctteHasFiveSeats && ctteBodyCode)
   const cttePickupTourism = isCtteVehicle && ctteHasFiveSeats === "yes" && ctteBodyCode === "pickup-be"
-  const needsCo2Rate = isNewVehicle && Boolean(selectedVehicleType?.supportsCo2Malus || cttePickupTourism)
+  const needsCo2Rate =
+    isNewVehicle && !selectedEnergy?.isZeroEmission && Boolean(selectedVehicleType?.supportsCo2Malus || cttePickupTourism)
   const canCalculate = isCarteGrise
     ? Boolean(demarche && departmentCode && vehicleTypeId && ctteDetailsReady && energyId && (!needsFiscalHorsepower || fiscalHorsepower) && (!needsCo2Rate || co2Rate) && (!isUsedVehicle || firstRegistrationDate))
     : Boolean(energyId && fiscalHorsepower)

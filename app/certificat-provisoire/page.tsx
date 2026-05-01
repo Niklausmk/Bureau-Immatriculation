@@ -6,14 +6,21 @@ import ServicesGrid from "@/components/services-grid"
 export const metadata: Metadata = {
   title: "Certificat Provisoire d'Immatriculation - CPI WW Reims Marne | Expert Agréé",
   description: "Obtenez votre certificat provisoire d'immatriculation CPI WW à Reims et dans la Marne. Service expert agréé SIV pour véhicules importés. Démarches simplifiées.",
-  keywords: "certificat provisoire immatriculation, CPI WW, véhicule importé, Reims, Marne, agrément SIV, démarches administratives",
   openGraph: {
     title: "Certificat Provisoire d'Immatriculation - CPI WW Reims",
     description: "Service expert pour certificat provisoire d'immatriculation CPI WW à Reims et dans la Marne. Démarches simplifiées.",
-    url: "https://cpi-ww.fr/certificat-provisoire",
-    siteName: "CPI WW Reims",
+    url: "https://bureau-immatriculation.fr/certificat-provisoire",
+    siteName: "Bureau Immatriculation",
     locale: "fr_FR",
     type: "website",
+    images: [
+      {
+        url: "/CPI WW-carte grise.png",
+        width: 1200,
+        height: 630,
+        alt: "Bureau Immatriculation",
+      },
+    ],
   },
   alternates: {
     canonical: "https://bureau-immatriculation.fr/certificat-provisoire",
@@ -28,7 +35,7 @@ export default function CertificatProvisoirePage() {
     "description": "Service expert pour l'obtention de certificat provisoire d'immatriculation CPI WW",
     "provider": {
       "@type": "LocalBusiness",
-      "name": "CPI WW Reims",
+      "name": "Bureau Immatriculation",
       "address": {
         "@type": "PostalAddress",
         "addressLocality": "Reims",
@@ -55,8 +62,8 @@ export default function CertificatProvisoirePage() {
     <>
       <BreadcrumbSchema 
         items={[
-          { name: "Accueil", url: "https://cpi-ww.fr" },
-          { name: "Certificat Provisoire", url: "https://cpi-ww.fr/certificat-provisoire" }
+          { name: "Accueil", url: "https://bureau-immatriculation.fr" },
+          { name: "Certificat Provisoire", url: "https://bureau-immatriculation.fr/certificat-provisoire" }
         ]}
       />
       <script

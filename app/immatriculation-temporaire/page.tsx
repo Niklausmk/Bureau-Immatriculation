@@ -23,22 +23,10 @@ import {
 export const metadata: Metadata = {
   title: "Guide Immatriculation Temporaire - CPI WW Reims | Procédures et FAQ",
   description: "Guide complet de l'immatriculation temporaire CPI WW à Reims. Procédures, documents requis, délais et tarifs pour vos véhicules importés dans la Marne.",
-  keywords: [
-    "immatriculation temporaire",
-    "guide CPI WW",
-    "procédure immatriculation",
-    "documents requis",
-    "délais immatriculation",
-    "tarifs CPI WW",
-    "véhicules importés",
-    "certificat provisoire",
-    "plaques WW",
-    "Reims Marne"
-  ],
   openGraph: {
     title: "Guide Immatriculation Temporaire - CPI WW Reims",
     description: "Guide complet de l'immatriculation temporaire CPI WW à Reims. Procédures, documents requis, délais et tarifs.",
-    url: "https://cpi-ww.fr/immatriculation-temporaire",
+    url: "https://bureau-immatriculation.fr/immatriculation-temporaire",
     images: [
       {
         url: "/european-car-registration-office-professional.jpg",
@@ -64,10 +52,10 @@ export default function ImmatriculationTemporairePage() {
     "@type": "HowTo",
     "name": "Guide de l'Immatriculation Temporaire CPI WW",
     "description": "Guide complet pour obtenir une immatriculation temporaire CPI WW à Reims et dans la Marne",
-    "url": "https://cpi-ww.fr/immatriculation-temporaire",
+    "url": "https://bureau-immatriculation.fr/immatriculation-temporaire",
     "provider": {
       "@type": "Organization",
-      "name": "CPI WW Reims",
+      "name": "Bureau Immatriculation",
       "telephone": "+33 07 56 89 89 50",
       "address": {
         "@type": "PostalAddress",

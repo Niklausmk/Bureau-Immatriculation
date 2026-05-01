@@ -7,14 +7,21 @@ import Link from "next/link"
 export const metadata: Metadata = {
   title: "Nouvelle Plateforme Digitale CPI WW - Innovation 2024 | CPI WW Reims",
   description: "Découvrez notre nouvelle plateforme digitale qui révolutionne vos démarches d'immatriculation temporaire. Interface moderne, suivi en temps réel.",
-  keywords: "plateforme digitale CPI WW, innovation 2024, démarches en ligne, suivi temps réel, immatriculation digitale",
   openGraph: {
     title: "Nouvelle Plateforme Digitale CPI WW - Innovation 2024",
     description: "Découvrez notre nouvelle plateforme digitale qui simplifie encore plus vos démarches d'immatriculation temporaire.",
-    url: "https://cpi-ww.fr/actualites/plateforme-digitale",
-    siteName: "CPI WW Reims",
+    url: "https://bureau-immatriculation.fr/actualites/plateforme-digitale",
+    siteName: "Bureau Immatriculation",
     locale: "fr_FR",
     type: "article",
+    images: [
+      {
+        url: "/CPI WW-carte grise.png",
+        width: 1200,
+        height: 630,
+        alt: "Bureau Immatriculation",
+      },
+    ],
   },
   alternates: {
     canonical: "https://bureau-immatriculation.fr/actualites/plateforme-digitale",
@@ -33,17 +40,17 @@ export default function PlateformeDigitalePage() {
     },
     "publisher": {
       "@type": "Organization",
-      "name": "CPI WW Reims",
+      "name": "Bureau Immatriculation",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://cpi-ww.fr/logo.png"
+        "url": "https://bureau-immatriculation.fr/logo.png"
       }
     },
     "datePublished": "2024-06-12",
     "dateModified": "2024-06-12",
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": "https://cpi-ww.fr/actualites/plateforme-digitale"
+      "@id": "https://bureau-immatriculation.fr/actualites/plateforme-digitale"
     }
   };
 
@@ -51,9 +58,9 @@ export default function PlateformeDigitalePage() {
     <>
       <BreadcrumbSchema 
         items={[
-          { name: "Accueil", url: "https://cpi-ww.fr" },
-          { name: "Actualités", url: "https://cpi-ww.fr/actualites" },
-          { name: "Plateforme Digitale", url: "https://cpi-ww.fr/actualites/plateforme-digitale" }
+          { name: "Accueil", url: "https://bureau-immatriculation.fr" },
+          { name: "Actualités", url: "https://bureau-immatriculation.fr/actualites" },
+          { name: "Plateforme Digitale", url: "https://bureau-immatriculation.fr/actualites/plateforme-digitale" }
         ]}
       />
       

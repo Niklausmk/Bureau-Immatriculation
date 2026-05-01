@@ -114,7 +114,7 @@ export function calculateCarteGriseEstimate(
       ? undefined
       : Math.trunc(Number(input.co2Rate))
 
-  const tourismeMalusApplies = shouldApplyCo2Malus(input, vehicleType)
+  const tourismeMalusApplies = shouldApplyCo2Malus(input, vehicleType, energy)
 
   if (
     input.demarche === "new-france" &&
@@ -261,7 +261,15 @@ function getRegionTax(regionCode: number, asOfDate: Date) {
   }
 }
 
-function shouldApplyCo2Malus(input: CarteGriseSimulationInput, vehicleType: (typeof carteGriseVehicleTypes)[number]) {
+function shouldApplyCo2Malus(
+  input: CarteGriseSimulationInput,
+  vehicleType: (typeof carteGriseVehicleTypes)[number],
+  energy: (typeof carteGriseEnergies)[number],
+) {
+  if (energy.isZeroEmission) {
+    return false
+  }
+
   if (!vehicleType.supportsCo2Malus) {
     if (vehicleType.id !== "2") {
       return false

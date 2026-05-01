@@ -14,6 +14,14 @@ export const metadata: Metadata = {
       "Notice de protection des données personnelles conforme aux exigences de transparence du RGPD et de la réglementation française.",
     url: "https://bureau-immatriculation.fr/rgpd",
     type: "article",
+    images: [
+      {
+        url: "/CPI WW-carte grise.png",
+        width: 1200,
+        height: 630,
+        alt: "Bureau Immatriculation",
+      },
+    ],
   },
 }
 

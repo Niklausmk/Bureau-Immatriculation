@@ -11,20 +11,6 @@ export const metadata: Metadata = {
   title: "Démo Interactive - CPI WW Reims | Découvrez Nos Services",
   description:
     "Testez notre plateforme d'immatriculation temporaire et carte grise en mode démo. Interface interactive pour découvrir nos services avant de commander.",
-  keywords: [
-    "démo CPI WW",
-    "test plateforme immatriculation",
-    "démonstration interactive",
-    "essai gratuit carte grise",
-    "simulation service",
-    "preview plateforme",
-    "test interface",
-    "démo immatriculation temporaire",
-    "essai service WW",
-    "démonstration bureau immatriculation",
-    "test avant achat",
-    "simulation démarches"
-  ],
   openGraph: {
     title: "Démo Interactive - CPI WW Reims | Découvrez Nos Services",
     description:
@@ -64,7 +50,7 @@ const jsonLd = {
   },
   "provider": {
     "@type": "Organization",
-    "name": "CPI WW Reims",
+    "name": "Bureau Immatriculation",
     "telephone": "+33756898950"
   }
 }

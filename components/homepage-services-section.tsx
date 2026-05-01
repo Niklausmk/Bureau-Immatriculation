@@ -96,6 +96,17 @@ const serviceCards: ServiceCardConfig[] = [
     delay: 0.5,
   },
   {
+    title: "Carte grise finale - voiture import\u00e9e",
+    description: "Immatriculation d\u00e9finitive apr\u00e8s certificat WW provisoire pour votre voiture import\u00e9e.",
+    price: "49,95\u00a0\u20ac",
+    priceSuffix: "TTC",
+    badgeClassName: "bg-emerald-100 text-emerald-800",
+    icon: FileCheck,
+    iconClassName: "text-emerald-600",
+    serviceType: "Carte grise finale - voiture import\u00e9e",
+    delay: 0.6,
+  },
+  {
     title: "Lever d'immobilisation",
     description: "D\u00e9marche pour faire lever l'immobilisation administrative de votre v\u00e9hicule.",
     price: "69,95\u00a0\u20ac",
@@ -104,7 +115,7 @@ const serviceCards: ServiceCardConfig[] = [
     icon: Gavel,
     iconClassName: "text-rose-600",
     serviceType: "Lever d'immobilisation",
-    delay: 0.6,
+    delay: 0.7,
   },
   {
     title: "Duplicata de carte grise",
@@ -115,7 +126,7 @@ const serviceCards: ServiceCardConfig[] = [
     icon: FileText,
     iconClassName: "text-cyan-600",
     serviceType: "Duplicata de carte grise",
-    delay: 0.7,
+    delay: 0.8,
   },
   {
     title: "Succession - h\u00e9ritage",
@@ -126,7 +137,7 @@ const serviceCards: ServiceCardConfig[] = [
     icon: Scale,
     iconClassName: "text-pink-600",
     serviceType: "Succession - h\u00e9ritage",
-    delay: 0.8,
+    delay: 0.9,
   },
   {
     title: "2 places \u00e0 5 places",
@@ -137,7 +148,7 @@ const serviceCards: ServiceCardConfig[] = [
     icon: Users,
     iconClassName: "text-indigo-600",
     serviceType: "2 places \u00e0 5 places",
-    delay: 0.9,
+    delay: 1,
   },
 ]
 

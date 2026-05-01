@@ -5,6 +5,7 @@ export type NormalizedServiceType =
   | "declaration-achat"
   | "cession"
   | "quitus-fiscal"
+  | "carte-grise-finale-voiture-importee"
   | "lever-immobilisation"
   | "duplicata-carte-grise"
   | "succession-heritage"
@@ -47,6 +48,11 @@ const servicePricingMap: Record<NormalizedServiceType, ServicePricing> = {
     label: "Quitus Fiscal",
     amountCents: 3995,
   },
+  "carte-grise-finale-voiture-importee": {
+    normalizedType: "carte-grise-finale-voiture-importee",
+    label: "Carte grise finale - voiture importée",
+    amountCents: 4995,
+  },
   "lever-immobilisation": {
     normalizedType: "lever-immobilisation",
     label: "Lever d'immobilisation",
@@ -77,6 +83,7 @@ export function normalizeServiceType(type: string): NormalizedServiceType | null
   if (normalized.includes("duplicata")) return "duplicata-carte-grise"
   if (normalized.includes("2 places") && normalized.includes("5 places")) return "transformation-2-5-places"
   if (normalized.includes("succession") || normalized.includes("heritage")) return "succession-heritage"
+  if (normalized.includes("carte grise finale") || (normalized.includes("voiture importee") && normalized.includes("finale"))) return "carte-grise-finale-voiture-importee"
   if (normalized.includes("carte") && normalized.includes("grise")) return "carte-grise"
   if (normalized.includes("changement") && normalized.includes("adresse")) return "changement-adresse"
   if (normalized.includes("declaration") && normalized.includes("achat")) return "declaration-achat"

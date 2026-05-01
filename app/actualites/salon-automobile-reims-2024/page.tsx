@@ -7,14 +7,21 @@ import Link from "next/link"
 export const metadata: Metadata = {
   title: "Salon de l'Automobile de Reims 2024 - Retrouvez CPI WW | CPI WW Reims",
   description: "CPI WW Reims sera présent au Salon de l'Automobile de Reims du 8 au 10 mars 2024. Venez nous rencontrer pour toutes vos questions sur l'immatriculation temporaire.",
-  keywords: "salon automobile Reims 2024, CPI WW, immatriculation temporaire, événement automobile, Parc des Expositions Reims",
   openGraph: {
     title: "Salon de l'Automobile de Reims 2024 - Retrouvez CPI WW",
     description: "Venez nous rencontrer au Salon de l'Automobile de Reims pour toutes vos questions sur l'immatriculation temporaire.",
     url: "https://bureau-immatriculation.fr/actualites/salon-automobile-reims-2024",
-    siteName: "CPI WW Reims",
+    siteName: "Bureau Immatriculation",
     locale: "fr_FR",
     type: "article",
+    images: [
+      {
+        url: "/CPI WW-carte grise.png",
+        width: 1200,
+        height: 630,
+        alt: "Bureau Immatriculation",
+      },
+    ],
   },
   alternates: {
     canonical: "https://bureau-immatriculation.fr/actualites/salon-automobile-reims-2024",
@@ -33,7 +40,7 @@ export default function SalonAutomobileReims2024Page() {
     },
     "publisher": {
       "@type": "Organization",
-      "name": "CPI WW Reims",
+      "name": "Bureau Immatriculation",
       "logo": {
         "@type": "ImageObject",
         "url": "https://bureau-immatriculation.fr/logo.png"
@@ -43,7 +50,7 @@ export default function SalonAutomobileReims2024Page() {
     "dateModified": "2024-03-08",
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": "https://cpi-ww.fr/actualites/salon-automobile-reims-2024"
+      "@id": "https://bureau-immatriculation.fr/actualites/salon-automobile-reims-2024"
     }
   };
 
@@ -51,9 +58,9 @@ export default function SalonAutomobileReims2024Page() {
     <>
       <BreadcrumbSchema 
         items={[
-          { name: "Accueil", url: "https://cpi-ww.fr" },
-          { name: "Actualités", url: "https://cpi-ww.fr/actualites" },
-          { name: "Salon Automobile Reims 2024", url: "https://cpi-ww.fr/actualites/salon-automobile-reims-2024" }
+          { name: "Accueil", url: "https://bureau-immatriculation.fr" },
+          { name: "Actualités", url: "https://bureau-immatriculation.fr/actualites" },
+          { name: "Salon Automobile Reims 2024", url: "https://bureau-immatriculation.fr/actualites/salon-automobile-reims-2024" }
         ]}
       />
       

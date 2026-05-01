@@ -11,20 +11,6 @@ export const metadata: Metadata = {
   title: "Plateforme Digitale - CPI WW Reims | Solution Numérique Immatriculation",
   description:
     "Découvrez notre plateforme digitale innovante pour l'immatriculation temporaire et la carte grise. Interface moderne, sécurisée et certifiée ISO 9001.",
-  keywords: [
-    "plateforme digitale CPI WW",
-    "solution numérique immatriculation",
-    "interface en ligne carte grise",
-    "plateforme sécurisée",
-    "dématérialisation administrative",
-    "service digital automobile",
-    "plateforme agréée SIV",
-    "interface moderne",
-    "solution cloud",
-    "automatisation démarches",
-    "suivi temps réel",
-    "certification ISO 9001"
-  ],
   openGraph: {
     title: "Plateforme Digitale - CPI WW Reims | Solution Numérique Immatriculation",
     description:
@@ -64,7 +50,7 @@ const jsonLd = {
   },
   "provider": {
     "@type": "Organization",
-    "name": "CPI WW Reims",
+    "name": "Bureau Immatriculation",
     "telephone": "+33756898950"
   }
 }

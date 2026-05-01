@@ -14,6 +14,14 @@ export const metadata: Metadata = {
       "Notre politique RGPD : données collectées, finalités, bases légales et vos droits.",
     url: "https://bureau-immatriculation.fr/politique-confidentialite",
     type: "article",
+    images: [
+      {
+        url: "/CPI WW-carte grise.png",
+        width: 1200,
+        height: 630,
+        alt: "Bureau Immatriculation",
+      },
+    ],
   },
 }
 

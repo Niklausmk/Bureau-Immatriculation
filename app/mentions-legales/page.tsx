@@ -14,6 +14,14 @@ export const metadata: Metadata = {
       "Informations légales du site Bureau Immatriculation : éditeur, hébergeur, contact et responsabilités.",
     url: "https://bureau-immatriculation.fr/mentions-legales",
     type: "article",
+    images: [
+      {
+        url: "/CPI WW-carte grise.png",
+        width: 1200,
+        height: 630,
+        alt: "Bureau Immatriculation",
+      },
+    ],
   },
 }
 

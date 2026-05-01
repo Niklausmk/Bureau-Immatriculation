@@ -14,6 +14,14 @@ export const metadata: Metadata = {
       "Obtenez vos plaques WW provisoires pour circuler légalement en attendant la carte grise.",
     url: "https://bureau-immatriculation.fr/plaques-ww",
     type: "article",
+    images: [
+      {
+        url: "/CPI WW-carte grise.png",
+        width: 1200,
+        height: 630,
+        alt: "Bureau Immatriculation",
+      },
+    ],
   },
 }
 

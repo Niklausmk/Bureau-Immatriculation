@@ -55,6 +55,11 @@ export function Footer({ contactPhone }: { contactPhone?: string }) {
                   CPI WW provisoire
                 </Link>
               </li>
+              <li>
+                <Link href="/carte-grise-finale-voiture-importee" className="transition-colors hover:text-white">
+                  Carte grise finale importée
+                </Link>
+              </li>
             </ul>
           </div>
 

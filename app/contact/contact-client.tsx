@@ -48,7 +48,7 @@ export default function ContactClientPage() {
             "@type": "ContactPage",
             "name": "Contact - CPI WW Services",
             "description": "Contactez CPI WW Services pour vos démarches d'immatriculation automobile",
-            "url": "https://cpi-ww.fr/contact",
+            "url": "https://bureau-immatriculation.fr/contact",
             "mainEntity": {
               "@type": "Organization",
               "name": "Bureau-Immatriculation Services",

@@ -3,14 +3,21 @@ import type { Metadata } from "next"
 export const metadata: Metadata = {
   title: "CPI WW Châlons-en-Champagne - Immatriculation Temporaire Marne | Service Agréé",
   description: "Service CPI WW à Châlons-en-Champagne. Immatriculation temporaire rapide pour véhicules importés. Intervention dans toute la Marne depuis Châlons-en-Champagne.",
-  keywords: "CPI WW Châlons-en-Champagne, immatriculation temporaire Châlons, carte grise Marne, certificat provisoire Châlons, véhicule importé Marne",
   openGraph: {
     title: "CPI WW Châlons-en-Champagne - Immatriculation Temporaire",
     description: "Expert en immatriculation temporaire à Châlons-en-Champagne et dans la Marne. Service professionnel pour vos véhicules importés.",
-    url: "https://cpi-ww.fr/chalons-en-champagne",
+    url: "https://bureau-immatriculation.fr/chalons-en-champagne",
     siteName: "CPI WW Châlons-en-Champagne",
     locale: "fr_FR",
     type: "website",
+    images: [
+      {
+        url: "/CPI WW-carte grise.png",
+        width: 1200,
+        height: 630,
+        alt: "Bureau Immatriculation",
+      },
+    ],
   },
   alternates: {
     canonical: "https://bureau-immatriculation.fr/chalons-en-champagne",
@@ -23,7 +30,7 @@ export default function ChalonsPage() {
     "@type": "LocalBusiness",
     "name": "CPI WW Châlons-en-Champagne",
     "description": "Service professionnel d'immatriculation temporaire CPI WW à Châlons-en-Champagne et dans la Marne",
-    "url": "https://cpi-ww.fr/chalons-en-champagne",
+    "url": "https://bureau-immatriculation.fr/chalons-en-champagne",
     "telephone": "+33 07 56 89 89 50",
     "address": {
       "@type": "PostalAddress",

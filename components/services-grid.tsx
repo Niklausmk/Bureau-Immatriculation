@@ -7,6 +7,7 @@ import {
   Car,
   CreditCard,
   FileBadge2,
+  FileCheck2,
   FileText,
   Gavel,
   Scale,
@@ -82,6 +83,15 @@ const services: ServiceCard[] = [
     href: "/quitus-fiscal",
     icon: FileText,
     gradient: "from-amber-500 to-amber-600",
+  },
+  {
+    title: "Carte grise finale - voiture importée",
+    price: "49,95 EUR",
+    description: "Immatriculation définitive après certificat WW provisoire",
+    serviceType: "Carte grise finale - voiture importée",
+    href: "/carte-grise-finale-voiture-importee",
+    icon: FileCheck2,
+    gradient: "from-emerald-500 to-teal-600",
   },
   {
     title: "Lever d'immobilisation",

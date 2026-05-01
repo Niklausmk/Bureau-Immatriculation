@@ -7,14 +7,21 @@ import Link from "next/link"
 export const metadata: Metadata = {
   title: "Extension de notre réseau de partenaires dans la Marne | CPI WW Reims",
   description: "CPI WW Reims étend son réseau de partenaires concessionnaires dans le département de la Marne pour mieux vous servir. Découvrez nos nouveaux partenaires.",
-  keywords: "réseau partenaires CPI WW, concessionnaires Marne, partenariat automobile, Châlons-en-Champagne, services immatriculation",
   openGraph: {
     title: "Extension de notre réseau de partenaires dans la Marne",
     description: "Nous étendons notre réseau de partenaires concessionnaires dans le département de la Marne pour mieux vous servir.",
-    url: "https://cpi-ww.fr/actualites/extension-reseau-partenaires",
-    siteName: "CPI WW Reims",
+    url: "https://bureau-immatriculation.fr/actualites/extension-reseau-partenaires",
+    siteName: "Bureau Immatriculation",
     locale: "fr_FR",
     type: "article",
+    images: [
+      {
+        url: "/CPI WW-carte grise.png",
+        width: 1200,
+        height: 630,
+        alt: "Bureau Immatriculation",
+      },
+    ],
   },
   alternates: {
     canonical: "https://bureau-immatriculation.fr/actualites/extension-reseau-partenaires",
@@ -33,17 +40,17 @@ export default function ExtensionReseauPartenairesPage() {
     },
     "publisher": {
       "@type": "Organization",
-      "name": "CPI WW Reims",
+      "name": "Bureau Immatriculation",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://cpi-ww.fr/logo.png"
+        "url": "https://bureau-immatriculation.fr/logo.png"
       }
     },
     "datePublished": "2024-02-22",
     "dateModified": "2024-02-22",
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": "https://cpi-ww.fr/actualites/extension-reseau-partenaires"
+      "@id": "https://bureau-immatriculation.fr/actualites/extension-reseau-partenaires"
     }
   };
 
@@ -51,9 +58,9 @@ export default function ExtensionReseauPartenairesPage() {
     <>
       <BreadcrumbSchema 
         items={[
-          { name: "Accueil", url: "https://cpi-ww.fr" },
-          { name: "Actualités", url: "https://cpi-ww.fr/actualites" },
-          { name: "Extension Réseau Partenaires", url: "https://cpi-ww.fr/actualites/extension-reseau-partenaires" }
+          { name: "Accueil", url: "https://bureau-immatriculation.fr" },
+          { name: "Actualités", url: "https://bureau-immatriculation.fr/actualites" },
+          { name: "Extension Réseau Partenaires", url: "https://bureau-immatriculation.fr/actualites/extension-reseau-partenaires" }
         ]}
       />
       

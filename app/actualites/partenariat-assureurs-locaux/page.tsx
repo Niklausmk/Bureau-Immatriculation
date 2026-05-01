@@ -7,14 +7,21 @@ import Link from "next/link"
 export const metadata: Metadata = {
   title: "Nouveau Partenariat Assureurs Locaux - CPI WW Reims",
   description: "Signature d'accords de partenariat avec les principales compagnies d'assurance de la région pour faciliter vos démarches d'immatriculation temporaire.",
-  keywords: "partenariat assureurs, compagnies assurance Reims, immatriculation temporaire, démarches simplifiées, CPI WW",
   openGraph: {
     title: "Nouveau partenariat avec les assureurs locaux",
     description: "Signature d'accords de partenariat avec les principales compagnies d'assurance de la région pour faciliter vos démarches.",
-    url: "https://cpi-ww.fr/actualites/partenariat-assureurs-locaux",
-    siteName: "CPI WW Reims",
+    url: "https://bureau-immatriculation.fr/actualites/partenariat-assureurs-locaux",
+    siteName: "Bureau Immatriculation",
     locale: "fr_FR",
     type: "article",
+    images: [
+      {
+        url: "/CPI WW-carte grise.png",
+        width: 1200,
+        height: 630,
+        alt: "Bureau Immatriculation",
+      },
+    ],
   },
   alternates: {
     canonical: "https://bureau-immatriculation.fr/actualites/partenariat-assureurs-locaux",
@@ -33,17 +40,17 @@ export default function PartenariatAssureursLocauxPage() {
     },
     "publisher": {
       "@type": "Organization",
-      "name": "CPI WW Reims",
+      "name": "Bureau Immatriculation",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://cpi-ww.fr/logo.png"
+        "url": "https://bureau-immatriculation.fr/logo.png"
       }
     },
     "datePublished": "2024-08-25",
     "dateModified": "2024-08-25",
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": "https://cpi-ww.fr/actualites/partenariat-assureurs-locaux"
+      "@id": "https://bureau-immatriculation.fr/actualites/partenariat-assureurs-locaux"
     }
   };
 
@@ -51,9 +58,9 @@ export default function PartenariatAssureursLocauxPage() {
     <>
       <BreadcrumbSchema 
         items={[
-          { name: "Accueil", url: "https://cpi-ww.fr" },
-          { name: "Actualités", url: "https://cpi-ww.fr/actualites" },
-          { name: "Partenariat Assureurs", url: "https://cpi-ww.fr/actualites/partenariat-assureurs-locaux" }
+          { name: "Accueil", url: "https://bureau-immatriculation.fr" },
+          { name: "Actualités", url: "https://bureau-immatriculation.fr/actualites" },
+          { name: "Partenariat Assureurs", url: "https://bureau-immatriculation.fr/actualites/partenariat-assureurs-locaux" }
         ]}
       />
       

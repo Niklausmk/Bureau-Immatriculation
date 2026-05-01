@@ -7,14 +7,21 @@ import Link from "next/link"
 export const metadata: Metadata = {
   title: "Nouveau Service CPI WW à Épernay - Extension Champagne",
   description: "CPI WW étend ses services à Épernay pour mieux servir la région Champagne. Découvrez notre nouveau point de service et nos horaires d'ouverture.",
-  keywords: "CPI WW Épernay, nouveau service, extension Champagne, immatriculation temporaire Épernay, Marne",
   openGraph: {
     title: "Nouveau Service CPI WW à Épernay",
     description: "CPI WW étend ses services à Épernay pour mieux servir la région Champagne.",
-    url: "https://cpi-ww.fr/actualites/nouveau-service-epernay",
-    siteName: "CPI WW Reims",
+    url: "https://bureau-immatriculation.fr/actualites/nouveau-service-epernay",
+    siteName: "Bureau Immatriculation",
     locale: "fr_FR",
     type: "article",
+    images: [
+      {
+        url: "/CPI WW-carte grise.png",
+        width: 1200,
+        height: 630,
+        alt: "Bureau Immatriculation",
+      },
+    ],
   },
   alternates: {
     canonical: "https://bureau-immatriculation.fr/actualites/nouveau-service-epernay",
@@ -29,21 +36,21 @@ export default function NouveauServiceEpernayPage() {
     "description": "CPI WW étend ses services à Épernay pour mieux servir la région Champagne.",
     "author": {
       "@type": "Organization",
-      "name": "CPI WW Reims"
+      "name": "Bureau Immatriculation"
     },
     "publisher": {
       "@type": "Organization",
-      "name": "CPI WW Reims",
+      "name": "Bureau Immatriculation",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://cpi-ww.fr/logo.png"
+        "url": "https://bureau-immatriculation.fr/logo.png"
       }
     },
     "datePublished": "2024-05-18",
     "dateModified": "2024-05-18",
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": "https://cpi-ww.fr/actualites/nouveau-service-epernay"
+      "@id": "https://bureau-immatriculation.fr/actualites/nouveau-service-epernay"
     }
   };
 
@@ -51,9 +58,9 @@ export default function NouveauServiceEpernayPage() {
     <>
       <BreadcrumbSchema 
         items={[
-          { name: "Accueil", url: "https://cpi-ww.fr" },
-          { name: "Actualités", url: "https://cpi-ww.fr/actualites" },
-          { name: "Nouveau Service Épernay", url: "https://cpi-ww.fr/actualites/nouveau-service-epernay" }
+          { name: "Accueil", url: "https://bureau-immatriculation.fr" },
+          { name: "Actualités", url: "https://bureau-immatriculation.fr/actualites" },
+          { name: "Nouveau Service Épernay", url: "https://bureau-immatriculation.fr/actualites/nouveau-service-epernay" }
         ]}
       />
       

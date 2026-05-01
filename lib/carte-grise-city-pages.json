@@ -1413,5 +1413,31 @@
       "carte grise Vienne",
       "duplicata carte grise Poitiers"
     ]
+  },
+  "six-fours-les-plages": {
+    "slug": "six-fours-les-plages",
+    "city": "Six-Fours-les-Plages",
+    "department_name": "Var",
+    "department_code": "83",
+    "region": "Provence-Alpes-Cote d'Azur",
+    "nearby_towns": [
+      "La Seyne-sur-Mer",
+      "Ollioules",
+      "Sanary-sur-Mer",
+      "Toulon",
+      "Saint-Mandrier-sur-Mer",
+      "Bandol",
+      "La Valette-du-Var",
+      "Le Revest-les-Eaux",
+      "Evenos",
+      "Le Beausset",
+      "La Garde",
+      "Hyeres"
+    ],
+    "target_queries": [
+      "carte grise Six-Fours-les-Plages",
+      "carte grise Var",
+      "duplicata carte grise Six-Fours-les-Plages"
+    ]
   }
 }

@@ -14,6 +14,14 @@ export const metadata: Metadata = {
       "Prise en charge des véhicules importés : conformité, quitus fiscal, et immatriculation définitive.",
     url: "https://bureau-immatriculation.fr/vehicules-importes",
     type: "article",
+    images: [
+      {
+        url: "/CPI WW-carte grise.png",
+        width: 1200,
+        height: 630,
+        alt: "Bureau Immatriculation",
+      },
+    ],
   },
 }
 

@@ -7,14 +7,21 @@ import Link from "next/link"
 export const metadata: Metadata = {
   title: "Nouvelle Réglementation 2024 - CPI WW Reims",
   description: "Découvrez les nouvelles réglementations 2024 en matière d'immatriculation temporaire et leurs impacts sur vos démarches administratives.",
-  keywords: "nouvelle réglementation 2024, immatriculation temporaire, CPI WW, changements réglementaires, Reims, Marne",
   openGraph: {
     title: "Nouvelle Réglementation 2024 - CPI WW",
     description: "Découvrez les nouvelles réglementations 2024 en matière d'immatriculation temporaire.",
-    url: "https://cpi-ww.fr/actualites/nouvelle-reglementation-2024",
-    siteName: "CPI WW Reims",
+    url: "https://bureau-immatriculation.fr/actualites/nouvelle-reglementation-2024",
+    siteName: "Bureau Immatriculation",
     locale: "fr_FR",
     type: "article",
+    images: [
+      {
+        url: "/CPI WW-carte grise.png",
+        width: 1200,
+        height: 630,
+        alt: "Bureau Immatriculation",
+      },
+    ],
   },
   alternates: {
     canonical: "https://bureau-immatriculation.fr/actualites/nouvelle-reglementation-2024",
@@ -29,21 +36,21 @@ export default function NouvelleReglementation2024Page() {
     "description": "Découvrez les nouvelles réglementations 2024 en matière d'immatriculation temporaire et leurs impacts sur vos démarches administratives.",
     "author": {
       "@type": "Organization",
-      "name": "CPI WW Reims"
+      "name": "Bureau Immatriculation"
     },
     "publisher": {
       "@type": "Organization",
-      "name": "CPI WW Reims",
+      "name": "Bureau Immatriculation",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://cpi-ww.fr/logo.png"
+        "url": "https://bureau-immatriculation.fr/logo.png"
       }
     },
     "datePublished": "2024-01-15",
     "dateModified": "2024-01-15",
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": "https://cpi-ww.fr/actualites/nouvelle-reglementation-2024"
+      "@id": "https://bureau-immatriculation.fr/actualites/nouvelle-reglementation-2024"
     }
   };
 
@@ -51,9 +58,9 @@ export default function NouvelleReglementation2024Page() {
     <>
       <BreadcrumbSchema 
         items={[
-          { name: "Accueil", url: "https://cpi-ww.fr" },
-          { name: "Actualités", url: "https://cpi-ww.fr/actualites" },
-          { name: "Nouvelle Réglementation 2024", url: "https://cpi-ww.fr/actualites/nouvelle-reglementation-2024" }
+          { name: "Accueil", url: "https://bureau-immatriculation.fr" },
+          { name: "Actualités", url: "https://bureau-immatriculation.fr/actualites" },
+          { name: "Nouvelle Réglementation 2024", url: "https://bureau-immatriculation.fr/actualites/nouvelle-reglementation-2024" }
         ]}
       />
       

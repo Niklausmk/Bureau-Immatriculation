@@ -3,14 +3,21 @@ import type { Metadata } from "next"
 export const metadata: Metadata = {
   title: "CPI WW Épernay - Immatriculation Temporaire Champagne | Service Marne",
   description: "Service CPI WW à Épernay, capitale du Champagne. Immatriculation temporaire rapide pour véhicules importés. Expert en certificat provisoire dans la Marne.",
-  keywords: "CPI WW Épernay, immatriculation temporaire Épernay, carte grise Champagne, certificat provisoire Épernay, véhicule importé Marne, Ay-Champagne",
   openGraph: {
     title: "CPI WW Épernay - Immatriculation Temporaire Champagne",
     description: "Expert en immatriculation temporaire à Épernay, capitale du Champagne. Service professionnel dans la Marne.",
-    url: "https://cpi-ww.fr/epernay",
+    url: "https://bureau-immatriculation.fr/epernay",
     siteName: "CPI WW Épernay",
     locale: "fr_FR",
     type: "website",
+    images: [
+      {
+        url: "/CPI WW-carte grise.png",
+        width: 1200,
+        height: 630,
+        alt: "Bureau Immatriculation",
+      },
+    ],
   },
   alternates: {
     canonical: "https://bureau-immatriculation.fr/epernay",
@@ -23,7 +30,7 @@ export default function EpernayPage() {
     "@type": "LocalBusiness",
     "name": "CPI WW Épernay",
     "description": "Service professionnel d'immatriculation temporaire CPI WW à Épernay, capitale du Champagne",
-    "url": "https://cpi-ww.fr/epernay",
+    "url": "https://bureau-immatriculation.fr/epernay",
     "telephone": "+33 07 56 89 89 50",
     "address": {
       "@type": "PostalAddress",

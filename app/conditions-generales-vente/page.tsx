@@ -14,6 +14,14 @@ export const metadata: Metadata = {
       "CGV du Bureau Immatriculation : modalités des services d’immatriculation, tarifs et responsabilités.",
     url: "https://bureau-immatriculation.fr/conditions-generales-vente",
     type: "article",
+    images: [
+      {
+        url: "/CPI WW-carte grise.png",
+        width: 1200,
+        height: 630,
+        alt: "Bureau Immatriculation",
+      },
+    ],
   },
 }
 

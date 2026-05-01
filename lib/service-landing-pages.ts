@@ -137,6 +137,34 @@ export const serviceLandingPages = {
     ],
     documents: ["Carte grise etrangere", "Facture ou acte de vente", "Piece d'identite", "Justificatif de domicile", "Certificat de conformite si disponible"],
   },
+  carteGriseFinaleVoitureImportee: {
+    slug: "carte-grise-finale-voiture-importee",
+    title: "Carte grise finale - voiture importée",
+    shortTitle: "Carte grise finale importée",
+    eyebrow: "Immatriculation définitive",
+    description:
+      "Finalisez l'immatriculation française de votre voiture importée après le WW provisoire avec un dossier contrôlé et accompagné.",
+    serviceType: "Carte grise finale - voiture importée",
+    price: "49,95 EUR TTC",
+    image: "/european-car-registration-office-professional.jpg",
+    highlights: ["Voiture importée", "Après WW provisoire", "Dossier vérifié", "Accompagnement complet"],
+    included: [
+      "Contrôle des pièces avant dépôt",
+      "Vérification du quitus fiscal et du certificat de conformité",
+      "Préparation du dossier de carte grise finale",
+      "Suivi de la demande jusqu'à validation",
+    ],
+    documents: [
+      "Pièce d'identité",
+      "Permis de conduire",
+      "Quitus fiscal",
+      "Certificat WW provisoire",
+      "Contrôle technique français de moins de 6 mois",
+      "Assurance",
+      "Justificatif de domicile",
+      "Certificat de conformité",
+    ],
+  },
   leverImmobilisation: {
     slug: "lever-immobilisation",
     title: "Lever d'immobilisation de vehicule",
@@ -211,6 +239,8 @@ export function buildServiceMetadata(config: ServiceLandingPageConfig): Metadata
       title: `${config.shortTitle} | Bureau Immatriculation`,
       description: config.description,
       url,
+      siteName: "Bureau Immatriculation",
+      locale: "fr_FR",
       type: "article",
       images: [
         {
@@ -220,6 +250,12 @@ export function buildServiceMetadata(config: ServiceLandingPageConfig): Metadata
           alt: config.title,
         },
       ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${config.shortTitle} | Bureau Immatriculation`,
+      description: config.description,
+      images: [config.image],
     },
   }
 }

@@ -2,13 +2,14 @@
 
 import React from "react"
 import { Button } from "@/components/ui/button"
-import { Shield, Clock, FileText, CheckCircle, Star, ArrowRight, Users, Award, Phone, Mail, MapPin, TrendingUp, Zap, Globe, HeadphonesIcon, ChevronDown, ChevronUp, Euro, Calendar, Truck, Car, FileCheck, CreditCard, UserCheck, BadgeCheck, Clipboard, Timer, Send, Download, Building2, Scale, Gavel } from "lucide-react"
+import { Shield, Clock, FileText, CheckCircle, ArrowRight, Users, Award, Phone, Mail, MapPin, TrendingUp, Zap, Globe, HeadphonesIcon, ChevronDown, ChevronUp, Euro, Calendar, Truck, Car, FileCheck, CreditCard, UserCheck, BadgeCheck, Clipboard, Timer, Send, Download, Building2, Scale, Gavel } from "lucide-react"
 import Link from "next/link"
 import { motion } from "framer-motion"
 import { useInView } from "framer-motion"
 import { useRef, useState } from "react"
 import { OrderNowButton } from "@/components/order-form-provider"
 import { CarteGriseSimulator } from "@/components/carte-grise-simulator"
+import { TrustpilotReviewsSection } from "@/components/trustpilot-reviews-section"
 
 const fadeInUp = {
   initial: { opacity: 0, y: 60 },
@@ -121,18 +122,7 @@ export default function ClientPage() {
             >
               Carte grise en ligne{" "}
               <span className="bg-gradient-to-r from-white to-white/80 bg-clip-text text-transparent">partout en France</span>
-              <br />
-              <span className="text-3xl lg:text-5xl font-normal text-white/90">Service national agréé SIV pour vos démarches d'immatriculation</span>
             </motion.h1>
-
-            <motion.p
-              className="mx-auto max-w-3xl text-xl lg:text-2xl text-white/80 text-pretty leading-relaxed"
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.6 }}
-            >
-              Bureau Immatriculation vous accompagne pour votre carte grise, changement de titulaire, duplicata, changement d'adresse, véhicule importé et CPI WW. Le service est disponible partout en France, tandis que nos pages par ville renforcent votre recherche locale.
-            </motion.p>
 
             <motion.div
               className="pt-6"
@@ -141,27 +131,6 @@ export default function ClientPage() {
               transition={{ duration: 0.8, delay: 0.8 }}
             >
               <CarteGriseSimulator />
-            </motion.div>
-
-            <motion.div
-              className="flex flex-wrap items-center justify-center gap-8 pt-12"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 1 }}
-            >
-              {[
-                { icon: BadgeCheck, text: "Service agréé", color: "text-green-400" },
-                { icon: Timer, text: "Traitement 24-48h", color: "text-blue-400" },
-                { icon: Shield, text: "Données sécurisées", color: "text-white" },
-              ].map((item, index) => (
-                <div
-                  key={index}
-                  className="flex items-center gap-3 text-white/90 backdrop-blur-sm bg-white/10 px-4 py-2 rounded-full hover:bg-white/20 transition-colors"
-                >
-                  <item.icon className={`h-5 w-5 ${item.color}`} />
-                  <span className="font-medium">{item.text}</span>
-                </div>
-              ))}
             </motion.div>
 
             {/* Hero kept intentionally focused on national positioning */}
@@ -173,34 +142,40 @@ export default function ClientPage() {
         </div>
       </section>
 
-      {/* Statistics Section */}
-      <AnimatedSection className="border-t border-slate-200 bg-slate-50 py-12 text-[#0f4f74]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid rounded-2xl border border-cyan-100 bg-gradient-to-b from-cyan-50 to-white px-6 py-8 shadow-sm md:grid-cols-4 gap-8 text-center">
-            {[
-              { number: 1000, label: "Dossiers traités", suffix: "+" },
-              { number: 98, label: "Taux de satisfaction", suffix: "%" },
-              { number: 24, label: "Délai moyen", suffix: "h" },
-              { number: 10, label: "Années d'expérience", suffix: "+" },
-            ].map((stat, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-                viewport={{ once: true }}
-                className="group"
-              >
-                <div className="text-4xl lg:text-5xl font-bold mb-2 group-hover:scale-110 transition-transform">
-                  <AnimatedCounter end={stat.number} />
-                  {stat.suffix}
-                </div>
-                <div className="text-slate-700 text-lg">{stat.label}</div>
-              </motion.div>
-            ))}
+      <TrustpilotReviewsSection
+        afterReviewsContent={
+          <div className="mx-auto mt-14 max-w-5xl rounded-lg border border-slate-200 bg-white p-6 text-left shadow-sm lg:p-8">
+            <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+              <div className="space-y-4">
+                <h2 className="text-3xl font-bold leading-tight text-slate-950 lg:text-4xl">
+                  Service national agréé SIV pour vos démarches d'immatriculation
+                </h2>
+                <p className="text-lg leading-relaxed text-slate-600">
+                  Bureau Immatriculation vous accompagne pour votre carte grise, changement de titulaire, duplicata, changement d'adresse, véhicule importé et CPI WW. Le service est disponible partout en France, tandis que nos pages par ville renforcent votre recherche locale.
+                </p>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+                {[
+                  { icon: BadgeCheck, text: "Service agréé", color: "text-emerald-600", bg: "bg-emerald-50" },
+                  { icon: Timer, text: "Traitement 24-48h", color: "text-blue-700", bg: "bg-blue-50" },
+                  { icon: Shield, text: "Données sécurisées", color: "text-slate-700", bg: "bg-slate-100" },
+                ].map((item) => (
+                  <div
+                    key={item.text}
+                    className="flex items-center gap-3 rounded-md border border-slate-200 bg-white px-4 py-3 shadow-sm"
+                  >
+                    <span className={`flex h-10 w-10 items-center justify-center rounded-full ${item.bg}`}>
+                      <item.icon className={`h-5 w-5 ${item.color}`} />
+                    </span>
+                    <span className="font-semibold text-slate-800">{item.text}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
-        </div>
-      </AnimatedSection>
+        }
+      />
 
       {/* Pricing transparency section removed; CPI WW Standard moved to Services */}
 
@@ -432,10 +407,46 @@ export default function ClientPage() {
               </div>
             </motion.div>
 
+            {/* Carte grise finale - voiture importee Service */}
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.6 }}
+              viewport={{ once: true }}
+              className="flex flex-col bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
+            >
+              <div className="flex flex-1 flex-col p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-emerald-100 text-emerald-800">
+                    Service Individuel
+                  </span>
+                  <FileCheck className="h-6 w-6 text-emerald-600 group-hover:scale-110 transition-transform duration-300" />
+                </div>
+
+                <h3 className="text-xl font-bold mb-3 group-hover:text-emerald-600 transition-colors duration-300">
+                  Carte grise finale - voiture importée
+                </h3>
+
+                <p className="text-gray-600 mb-4">
+                  Immatriculation définitive après certificat WW provisoire pour votre voiture importée.
+                </p>
+
+                <div className="mt-auto flex items-center justify-between mb-4">
+                  <span className="text-2xl font-bold text-primary">{"49,95\u00a0\u20ac"}</span>
+                  <span className="text-muted-foreground">TTC</span>
+                </div>
+
+                <OrderNowButton className="w-full" serviceType="Carte grise finale - voiture importée">
+                  Commander
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </OrderNowButton>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.7 }}
               viewport={{ once: true }}
               className="flex flex-col bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
             >
@@ -470,7 +481,7 @@ export default function ClientPage() {
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.7 }}
+              transition={{ duration: 0.6, delay: 0.8 }}
               viewport={{ once: true }}
               className="flex flex-col bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
             >
@@ -505,7 +516,7 @@ export default function ClientPage() {
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.8 }}
+              transition={{ duration: 0.6, delay: 0.9 }}
               viewport={{ once: true }}
               className="flex flex-col bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
             >
@@ -540,7 +551,7 @@ export default function ClientPage() {
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.9 }}
+              transition={{ duration: 0.6, delay: 1 }}
               viewport={{ once: true }}
               className="flex flex-col bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
             >
@@ -574,10 +585,12 @@ export default function ClientPage() {
           </div>
 
           <div className="text-center mt-12">
-            <OrderNowButton size="lg" className="bg-primary hover:bg-primary/90" serviceType="Nos services">
-              Voir tous nos services
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </OrderNowButton>
+            <Button asChild size="lg" className="bg-primary hover:bg-primary/90">
+              <Link href="/services">
+                Voir tous nos services
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Link>
+            </Button>
           </div>
         </div>
       </AnimatedSection>
@@ -718,67 +731,6 @@ export default function ClientPage() {
           </motion.div>
         </div>
       </AnimatedSection>
-
-
-
-      <AnimatedSection className="py-32 bg-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-20">
-            <h2 className="text-4xl lg:text-5xl font-bold mb-6">Ils nous font confiance</h2>
-            <p className="text-xl text-muted-foreground">Découvrez les témoignages de nos clients satisfaits</p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              {
-                name: "Marie Dubois",
-                role: "Particulier",
-                content:
-                  "Mon changement de titulaire a été traité rapidement. L'équipe répond vite et le dossier a été pris en charge sans complication.",
-                rating: 5,
-              },
-              {
-                name: "Jean-Pierre Martin",
-                role: "Professionnel auto",
-                content:
-                  "Très bon suivi pour nos dossiers de véhicules importés. Les pièces sont vérifiées en amont et le traitement reste fluide.",
-                rating: 5,
-              },
-              {
-                name: "Sophie Laurent",
-                role: "Importateur",
-                content:
-                  "Interface simple, tarifs clairs et excellent accompagnement. C'est un vrai gain de temps pour les démarches carte grise.",
-                rating: 5,
-              },
-            ].map((testimonial, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-                viewport={{ once: true }}
-              >
-                <div className="card-premium h-full">
-                  <div className="flex mb-6">
-                    {[...Array(testimonial.rating)].map((_, i) => (
-                      <Star key={i} className="h-5 w-5 text-yellow-400 fill-current" />
-                    ))}
-                  </div>
-                  <p className="text-muted-foreground mb-6 italic text-lg leading-relaxed">"{testimonial.content}"</p>
-                  <div className="border-t border-border pt-4">
-                    <p className="font-bold text-lg">{testimonial.name}</p>
-                    <p className="text-muted-foreground">{testimonial.role}</p>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </AnimatedSection>
-
-   
-
       {/* Resources Section */}
       <AnimatedSection className="py-32 bg-gradient-to-br from-blue-50 to-indigo-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
