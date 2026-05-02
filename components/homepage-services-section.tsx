@@ -105,7 +105,7 @@ export function HomepageServicesSection({
 
                         <div className="mt-auto grid gap-2 pt-6">
                           <OrderNowButton
-                            className="w-full"
+                            className="h-12 min-h-12 w-full text-base font-bold leading-none"
                             serviceType={service.serviceType}
                             onClickCapture={() =>
                               trackEvent("service_card_click", { ...eventParams, service: service.normalizedType })
