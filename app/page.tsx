@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 
 import ClientPage from "./client-page"
+import { TrustpilotSummary } from "@/components/trustpilot-reviews-section"
 import { companyConfig, siteUrl } from "@/lib/config/company"
 
 export const metadata: Metadata = {
@@ -45,7 +46,7 @@ export default function HomePage() {
             email: companyConfig.email,
             address: {
               "@type": "PostalAddress",
-              streetAddress: companyConfig.legalAddress.street,
+              streetAddress: companyConfig.legalAddress.line1,
               addressLocality: companyConfig.legalAddress.city,
               postalCode: companyConfig.legalAddress.postalCode,
               addressCountry: "FR",
@@ -61,7 +62,7 @@ export default function HomePage() {
           }),
         }}
       />
-      <ClientPage />
+      <ClientPage trustpilotSummary={<TrustpilotSummary />} />
     </>
   )
 }

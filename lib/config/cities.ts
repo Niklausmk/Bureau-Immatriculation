@@ -11,6 +11,7 @@ export {
   carteGriseCityPageSlugs,
   formatCityLabel,
   getCarteGriseCityPageConfig,
+  getCityFooterAddress,
   getCityDisplayConfig,
   hasVerifiedOffice,
 } from "@/lib/carte-grise-city-page-config"

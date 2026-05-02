@@ -30,8 +30,8 @@ import {
   buildCityPageSchemas,
   BUSINESS_NAME,
   type CarteGriseCityPageConfig,
+  getCityFooterAddress,
   getCityDisplayConfig,
-  hasVerifiedOffice,
 } from "@/lib/carte-grise-city-page-config"
 import { companyConfig, isSivApprovalVerified } from "@/lib/config/company"
 
@@ -68,7 +68,7 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
   const intro = buildCityPageIntro(config)
   const faqs = buildCityPageFaqs(config)
   const schemas = buildCityPageSchemas(config)
-  const hasOffice = hasVerifiedOffice(config)
+  const cityFooterAddress = getCityFooterAddress(config)
   const simulatorAnchorId = `city-simulator-${config.slug}`
   const cityParams = { city: config.slug }
   const trustItems = [
@@ -260,13 +260,13 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
           <section className="rounded-lg border border-slate-200 bg-slate-50 p-6" aria-labelledby="city-office-title">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-700">Contact</p>
             <h2 id="city-office-title" className="mt-3 text-3xl font-black tracking-tight text-slate-950">
-              {hasOffice ? "Adresse de l'entreprise" : "Un service en ligne, sans agence locale annoncée"}
+              {cityFooterAddress ? cityFooterAddress.label : "Un service en ligne, sans agence locale annoncée"}
             </h2>
-            {hasOffice ? (
+            {cityFooterAddress ? (
               <div className="mt-4 space-y-2 text-base leading-7 text-slate-700">
-                <p>{config.office_address}</p>
+                <p>{cityFooterAddress.line1}</p>
                 <p>
-                  {config.office_postal_code} {display.office_city}
+                  {cityFooterAddress.postalCode} {cityFooterAddress.city}
                 </p>
                 <p>Cette adresse est affichée comme information d'entreprise, pas comme guichet administratif local.</p>
               </div>
@@ -345,7 +345,7 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
         </div>
       </AnimatedSection>
 
-      <Footer />
+      <Footer address={cityFooterAddress} />
     </div>
   )
 }

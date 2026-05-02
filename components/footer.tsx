@@ -2,11 +2,12 @@ import Link from "next/link"
 import { Lock, Mail, Phone, Shield } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { companyConfig, getCurrentYear } from "@/lib/config/company"
+import { type AddressConfig, companyConfig, formatAddressWithoutCountry, getCurrentYear } from "@/lib/config/company"
 
-export function Footer({ contactPhone }: { contactPhone?: string }) {
+export function Footer({ contactPhone, address }: { contactPhone?: string; address?: AddressConfig }) {
   const phone = contactPhone || companyConfig.phoneDisplay
   const phoneHref = contactPhone ? `tel:${contactPhone.replace(/[^\d+]/g, "")}` : companyConfig.phoneHref
+  const addressToDisplay = address ?? companyConfig.legalAddress
 
   return (
     <footer className="bg-slate-950 py-20 text-slate-100">
@@ -86,7 +87,7 @@ export function Footer({ contactPhone }: { contactPhone?: string }) {
               </div>
               <p>{companyConfig.hours}</p>
               <p>
-                {companyConfig.legalAddress.label} : {companyConfig.legalAddress.street}, {companyConfig.legalAddress.postalCode} {companyConfig.legalAddress.city}
+                {addressToDisplay.label} : {formatAddressWithoutCountry(addressToDisplay)}
               </p>
             </div>
           </div>

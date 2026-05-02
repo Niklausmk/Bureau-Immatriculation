@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { AnimatedSection } from "@/components/animated-section"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Mail, MapPin, Phone, ShieldCheck } from "lucide-react"
+import { formatCompanyAddress } from "@/lib/config/company"
 
 export const metadata: Metadata = {
   title: "RGPD - Protection des données personnelles",
@@ -119,7 +120,7 @@ export default function Page() {
                   <MapPin className="mt-0.5 h-5 w-5 text-blue-600" />
                   <div>
                     <div className="font-medium text-foreground">Adresse</div>
-                    <div>83 ter rue Ernest Renan, 51100 Reims, France</div>
+                    <div>{formatCompanyAddress()}</div>
                   </div>
                 </div>
               </div>

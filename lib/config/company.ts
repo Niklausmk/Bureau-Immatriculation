@@ -1,5 +1,13 @@
 export const siteUrl = "https://bureau-immatriculation.fr"
 
+export type AddressConfig = {
+  label: string
+  line1: string
+  postalCode: string
+  city: string
+  country: string
+}
+
 export const companyConfig = {
   name: "Bureau Immatriculation",
   legalName: "Bureau Immatriculation",
@@ -10,16 +18,32 @@ export const companyConfig = {
   email: "contact@bureau-immatriculation.fr",
   legalAddress: {
     label: "Adresse de l'entreprise",
-    street: "83 ter rue Ernest Renan",
+    line1: "83 ter rue Ernest Renan",
     postalCode: "51100",
     city: "Reims",
     country: "France",
-  },
+  } satisfies AddressConfig,
   hours: "Horaires : 08:00-20:00, tous les jours",
-  trustpilotProfileUrl:
-    process.env.NEXT_PUBLIC_TRUSTPILOT_PROFILE_URL || "https://fr.trustpilot.com/review/www.bureau-immatriculation.fr",
-  trustpilotFallbackRating: "4,2",
-  trustpilotFallbackReviewCount: 7,
+  trustpilot: {
+    profileUrl:
+      process.env.NEXT_PUBLIC_TRUSTPILOT_PROFILE_URL || "https://fr.trustpilot.com/review/www.bureau-immatriculation.fr",
+    businessUnitId: process.env.TRUSTPILOT_BUSINESS_UNIT_ID,
+    displayMode: "fiveStarReviews",
+    // Trustpilot stats fallback: update this config or connect the official Trustpilot API to keep review count/distribution automatic.
+    fallback: {
+      reviewCount: 7,
+      trustScore: 4.2,
+      starRating: 4.2,
+      starDistribution: {
+        one: 0,
+        two: 0,
+        three: 0,
+        four: 0,
+        five: 7,
+      },
+      source: "config",
+    },
+  },
   legalDisclaimer: "Service privé indépendant, non affilié à l'ANTS.",
   pricingDisclaimer:
     "Nos tarifs correspondent aux frais de prestation Bureau Immatriculation. Selon votre démarche, des taxes et redevances officielles peuvent s'ajouter au coût final du certificat d'immatriculation. Le montant est affiché avant validation.",
@@ -35,6 +59,13 @@ export function getCurrentYear() {
 }
 
 export function formatCompanyAddress() {
-  const { street, postalCode, city, country } = companyConfig.legalAddress
-  return `${street}, ${postalCode} ${city}, ${country}`
+  return formatAddress(companyConfig.legalAddress)
+}
+
+export function formatAddress(address: AddressConfig) {
+  return `${address.line1}, ${address.postalCode} ${address.city}, ${address.country}`
+}
+
+export function formatAddressWithoutCountry(address: AddressConfig) {
+  return `${address.line1}, ${address.postalCode} ${address.city}`
 }

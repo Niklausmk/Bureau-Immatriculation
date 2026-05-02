@@ -114,7 +114,7 @@ export default function RootLayout({
               },
               address: {
                 "@type": "PostalAddress",
-                streetAddress: companyConfig.legalAddress.street,
+                streetAddress: companyConfig.legalAddress.line1,
                 postalCode: companyConfig.legalAddress.postalCode,
                 addressCountry: "FR",
                 addressLocality: companyConfig.legalAddress.city,

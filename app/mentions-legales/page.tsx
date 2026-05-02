@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { AnimatedSection } from "@/components/animated-section"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Phone, Mail, MapPin, MessageCircle } from "lucide-react"
-import { companyConfig } from "@/lib/config/company"
+import { companyConfig, formatCompanyAddress } from "@/lib/config/company"
 
 export const metadata: Metadata = {
   title: "Mentions légales",
@@ -93,7 +93,7 @@ export default function Page() {
                 </div>
                 <div>
                   <div className="font-semibold">Adresse</div>
-                  <div className="text-muted-foreground">83 ter rue Ernest Renan, 51100 Reims, France</div>
+                  <div className="text-muted-foreground">{formatCompanyAddress()}</div>
                 </div>
               </div>
             </div>

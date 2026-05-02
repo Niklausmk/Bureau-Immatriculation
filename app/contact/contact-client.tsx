@@ -57,9 +57,9 @@ export default function ContactClientPage() {
               "email": companyConfig.email,
               "address": {
                 "@type": "PostalAddress",
-                "streetAddress": "83 ter rue Ernest Renan",
-                "addressLocality": "Reims",
-                "postalCode": "51100",
+                "streetAddress": companyConfig.legalAddress.line1,
+                "addressLocality": companyConfig.legalAddress.city,
+                "postalCode": companyConfig.legalAddress.postalCode,
                 "addressCountry": "FR"
               },
               "areaServed": [
@@ -243,12 +243,12 @@ export default function ContactClientPage() {
                             <MapPin className="h-5 w-5 text-white" />
                           </div>
                           <div>
-                            <h3 className="font-semibold text-purple-900">Adresse du dépôt</h3>
-                            <p className="text-purple-700 font-medium">{companyConfig.legalAddress.street}</p>
+                            <h3 className="font-semibold text-purple-900">{companyConfig.legalAddress.label}</h3>
+                            <p className="text-purple-700 font-medium">{companyConfig.legalAddress.line1}</p>
                             <p className="text-purple-700">
                               {companyConfig.legalAddress.postalCode} {companyConfig.legalAddress.city}, {companyConfig.legalAddress.country}
                             </p>
-                            <p className="text-sm text-purple-600">Adresse de l'entreprise</p>
+                            <p className="text-sm text-purple-600">Adresse officielle</p>
                           </div>
                         </div>
                       </div>

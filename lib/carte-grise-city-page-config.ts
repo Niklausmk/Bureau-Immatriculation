@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 
 import cityPageData from "@/lib/carte-grise-city-pages.json"
-import { companyConfig, siteUrl } from "@/lib/config/company"
+import { type AddressConfig, companyConfig, siteUrl } from "@/lib/config/company"
 
 export type CarteGriseCityPageConfig = {
   slug: string
@@ -16,6 +16,7 @@ export type CarteGriseCityPageConfig = {
   office_postal_code?: string
   office_city?: string
   office_phone?: string
+  footerAddress?: AddressConfig
 }
 
 export const BUSINESS_NAME = companyConfig.name
@@ -64,6 +65,12 @@ export function getCityDisplayConfig(config: CarteGriseCityPageConfig): CarteGri
     nearby_towns: config.nearby_towns.map(formatCityLabel),
     target_queries: config.target_queries.map(formatCityLabel),
     office_city: config.office_city ? formatCityLabel(config.office_city) : config.office_city,
+    footerAddress: config.footerAddress
+      ? {
+          ...config.footerAddress,
+          city: formatCityLabel(config.footerAddress.city),
+        }
+      : undefined,
   }
 }
 
@@ -78,6 +85,26 @@ export function hasVerifiedOffice(config: CarteGriseCityPageConfig) {
 
 export function getCarteGriseCityPageConfig(slug: string) {
   return carteGriseCityPageConfigs[slug]
+}
+
+export function getCityFooterAddress(config: CarteGriseCityPageConfig): AddressConfig | undefined {
+  const display = getCityDisplayConfig(config)
+
+  if (display.footerAddress) {
+    return display.footerAddress
+  }
+
+  if (!hasVerifiedOffice(config)) {
+    return undefined
+  }
+
+  return {
+    label: `Adresse à ${display.city}`,
+    line1: config.office_address!,
+    postalCode: config.office_postal_code!,
+    city: display.office_city!,
+    country: "France",
+  }
 }
 
 export function buildCityCanonicalPath(config: CarteGriseCityPageConfig) {
@@ -113,6 +140,7 @@ export function buildCityPageIntro(config: CarteGriseCityPageConfig) {
 
 export function buildCityPageFaqs(config: CarteGriseCityPageConfig) {
   const display = getCityDisplayConfig(config)
+  const cityAddress = getCityFooterAddress(config)
   return [
     {
       question: `Puis-je faire ma carte grise à ${display.city} sans me déplacer ?`,
@@ -140,7 +168,7 @@ export function buildCityPageFaqs(config: CarteGriseCityPageConfig) {
     {
       question: `${BUSINESS_NAME} a-t-il une agence à ${display.city} ?`,
       answer: hasVerifiedOffice(config)
-        ? `Une adresse vérifiée est renseignée comme ${companyConfig.legalAddress.label.toLowerCase()} ou repère professionnel : ${config.office_address}, ${config.office_postal_code} ${display.office_city}. Cette mention ne crée pas de promesse de guichet administratif.`
+        ? `Une adresse vérifiée est renseignée comme repère professionnel : ${cityAddress?.line1}, ${cityAddress?.postalCode} ${cityAddress?.city}. Cette mention ne crée pas de promesse de guichet administratif.`
         : `Non, cette page présente un service privé en ligne accessible depuis ${display.city}. Aucun guichet physique à ${display.city} n'est revendiqué sur cette page.`,
     },
   ]
@@ -210,7 +238,7 @@ export function buildCityPageSchemas(config: CarteGriseCityPageConfig) {
     },
     address: {
       "@type": "PostalAddress",
-      streetAddress: companyConfig.legalAddress.street,
+      streetAddress: companyConfig.legalAddress.line1,
       postalCode: companyConfig.legalAddress.postalCode,
       addressLocality: companyConfig.legalAddress.city,
       addressCountry: "FR",

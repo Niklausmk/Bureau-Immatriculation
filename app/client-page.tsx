@@ -1,5 +1,6 @@
 "use client"
 
+import type { ReactNode } from "react"
 import { ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react"
 
 import { CallbackButton } from "@/components/callback-provider"
@@ -7,9 +8,8 @@ import { CarteGriseSimulator } from "@/components/carte-grise-simulator"
 import { Footer } from "@/components/footer"
 import { HomepageServicesSection } from "@/components/homepage-services-section"
 import { PricingTransparency } from "@/components/pricing-transparency"
-import { TrustpilotSummary } from "@/components/trustpilot-reviews-section"
 import { Button } from "@/components/ui/button"
-import { companyConfig, isSivApprovalVerified } from "@/lib/config/company"
+import { isSivApprovalVerified } from "@/lib/config/company"
 import { trackEvent } from "@/lib/analytics"
 
 const homepageFaqs = [
@@ -45,7 +45,7 @@ const homepageFaqs = [
   },
 ]
 
-export default function ClientPage() {
+export default function ClientPage({ trustpilotSummary }: { trustpilotSummary?: ReactNode }) {
   return (
     <div className="min-h-screen bg-white">
       <section className="relative overflow-hidden bg-slate-950 px-4 pb-16 pt-28 text-white">
@@ -94,7 +94,7 @@ export default function ClientPage() {
                 isSivApprovalVerified ? "Agréé SIV" : "Accompagnement carte grise en ligne",
                 "Traitement 24-48h après dossier complet",
                 "Paiement sécurisé",
-                `${companyConfig.trustpilotFallbackRating}/5 sur Trustpilot`,
+                "Avis clients Trustpilot",
               ].map((item) => (
                 <div key={item} className="flex items-center gap-2 rounded-lg border border-white/15 bg-white/10 px-4 py-3 text-sm font-semibold backdrop-blur">
                   <CheckCircle2 className="h-4 w-4 text-amber-300" />
@@ -103,7 +103,7 @@ export default function ClientPage() {
               ))}
             </div>
 
-            <TrustpilotSummary />
+            {trustpilotSummary}
           </div>
 
           <CarteGriseSimulator anchorId="simulateur" />
