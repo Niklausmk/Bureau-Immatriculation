@@ -88,7 +88,7 @@ export function HomepageServicesSection({
                         whileInView={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.45, delay: index * 0.05 }}
                         viewport={{ once: true }}
-                        className="group flex h-full min-w-[84vw] snap-start flex-col rounded-lg border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg sm:min-w-[68vw] md:min-w-0"
+                        className="group flex min-h-[365px] min-w-[84vw] snap-start flex-col rounded-lg border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg sm:min-w-[68vw] md:min-h-0 md:min-w-0"
                       >
                         <div className="mb-5 flex items-start justify-between gap-4">
                           <div className="rounded-lg bg-blue-50 p-3 text-blue-700">
@@ -103,7 +103,7 @@ export function HomepageServicesSection({
                         <h4 className="text-xl font-bold text-slate-950">{service.title}</h4>
                         <p className="mt-3 flex-1 text-sm leading-6 text-slate-600">{service.description}</p>
 
-                        <div className="mt-6 grid gap-2">
+                        <div className="mt-auto grid gap-2 pt-6">
                           <OrderNowButton
                             className="w-full"
                             serviceType={service.serviceType}
