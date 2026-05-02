@@ -7,7 +7,7 @@ import { CarteGriseSimulator } from "@/components/carte-grise-simulator"
 import { Footer } from "@/components/footer"
 import { HomepageServicesSection } from "@/components/homepage-services-section"
 import { PricingTransparency } from "@/components/pricing-transparency"
-import { TrustpilotReviewsSection } from "@/components/trustpilot-reviews-section"
+import { TrustpilotSummary } from "@/components/trustpilot-reviews-section"
 import { Button } from "@/components/ui/button"
 import { companyConfig, isSivApprovalVerified } from "@/lib/config/company"
 import { trackEvent } from "@/lib/analytics"
@@ -102,13 +102,13 @@ export default function ClientPage() {
                 </div>
               ))}
             </div>
+
+            <TrustpilotSummary />
           </div>
 
           <CarteGriseSimulator anchorId="simulateur" />
         </div>
       </section>
-
-      <TrustpilotReviewsSection />
 
       <section className="bg-white px-4 py-12">
         <div className="mx-auto max-w-5xl">
