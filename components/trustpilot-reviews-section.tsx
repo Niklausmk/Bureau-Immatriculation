@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { Check, ChevronLeft, ChevronRight, Star } from "lucide-react"
+import { Check, ChevronLeft, ChevronRight, ExternalLink, Star } from "lucide-react"
 
 import { companyConfig } from "@/lib/config/company"
 import { trackEvent } from "@/lib/analytics"
@@ -55,17 +55,18 @@ export function TrustpilotSummary({ className = "" }: { className?: string }) {
       target="_blank"
       rel="noopener noreferrer"
       onClick={() => trackEvent("trustpilot_click")}
-      className={`inline-flex flex-wrap items-center gap-3 rounded-lg bg-white px-5 py-4 text-left shadow-sm ring-1 ring-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b67a] ${className}`}
+      className={`inline-flex flex-wrap items-center gap-3 rounded-lg bg-white px-5 py-4 text-left shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b67a] ${className}`}
       aria-label={`${companyConfig.trustpilotFallbackRating}/5 sur Trustpilot, ${companyConfig.trustpilotFallbackReviewCount} avis`}
     >
       <Star className="h-12 w-12 fill-[#00b67a] text-[#00b67a]" />
       <span className="space-y-1">
         <span className="block text-xl font-bold text-slate-950">
-          Très bien sur Trustpilot
+          {companyConfig.trustpilotFallbackRating}/5 sur Trustpilot
         </span>
         <span className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
           <RatingStars rating={4} />
           <span>{companyConfig.trustpilotFallbackReviewCount} avis</span>
+          <ExternalLink className="h-4 w-4" />
         </span>
       </span>
     </a>
