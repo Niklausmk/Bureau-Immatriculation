@@ -1,16 +1,14 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react"
 
 import { CallbackButton } from "@/components/callback-provider"
 import { CarteGriseSimulator } from "@/components/carte-grise-simulator"
+import { ConversionHero } from "@/components/conversion-hero"
 import { Footer } from "@/components/footer"
 import { HomepageServicesSection } from "@/components/homepage-services-section"
 import { PricingTransparency } from "@/components/pricing-transparency"
-import { Button } from "@/components/ui/button"
 import { isSivApprovalVerified } from "@/lib/config/company"
-import { trackEvent } from "@/lib/analytics"
 
 const homepageFaqs = [
   {
@@ -46,69 +44,29 @@ const homepageFaqs = [
 ]
 
 export default function ClientPage({ trustpilotSummary }: { trustpilotSummary?: ReactNode }) {
+  const trustItems = [
+    isSivApprovalVerified ? "Agréé SIV" : "Accompagnement carte grise en ligne",
+    "Traitement 24-48h après dossier complet",
+    "Paiement sécurisé",
+    "Avis clients Trustpilot",
+  ]
+
   return (
     <div className="min-h-screen bg-white">
-      <section className="relative overflow-hidden bg-slate-950 px-4 pb-16 pt-28 text-white">
-        <div
-          className="absolute inset-0 bg-cover bg-center opacity-35"
-          style={{ backgroundImage: "url('/european-car-registration-office-professional.jpg')" }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-blue-950/85 to-blue-800/80" />
-
-        <div className="relative mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
-          <div className="space-y-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm font-semibold backdrop-blur">
-              <ShieldCheck className="h-4 w-4" />
-              Service privé indépendant
-            </div>
-
-            <div className="space-y-5">
-              <h1 className="max-w-4xl text-5xl font-black leading-tight tracking-tight lg:text-7xl">
-                Carte grise en ligne, sans déplacement
-              </h1>
-              <p className="max-w-3xl text-xl leading-8 text-white/85">
-                Service privé pour vos démarches d'immatriculation : changement de titulaire, duplicata, changement d'adresse, véhicule importé et CPI WW. Devis clair avant paiement, accompagnement par téléphone ou WhatsApp.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg" className="bg-amber-300 text-slate-950 hover:bg-amber-200">
-                <a href="#simulateur" onClick={() => trackEvent("homepage_primary_cta_click")}>
-                  Calculer mon tarif
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </a>
-              </Button>
-              <CallbackButton
-                source="homepage_hero"
-                eventName="homepage_secondary_cta_click"
-                size="lg"
-                variant="outline"
-                className="border-white bg-white/10 text-white hover:bg-white hover:text-slate-950"
-              >
-                Parler à un conseiller
-              </CallbackButton>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              {[
-                isSivApprovalVerified ? "Agréé SIV" : "Accompagnement carte grise en ligne",
-                "Traitement 24-48h après dossier complet",
-                "Paiement sécurisé",
-                "Avis clients Trustpilot",
-              ].map((item) => (
-                <div key={item} className="flex items-center gap-2 rounded-lg border border-white/15 bg-white/10 px-4 py-3 text-sm font-semibold backdrop-blur">
-                  <CheckCircle2 className="h-4 w-4 text-amber-300" />
-                  {item}
-                </div>
-              ))}
-            </div>
-
-            {trustpilotSummary}
-          </div>
-
-          <CarteGriseSimulator anchorId="simulateur" />
-        </div>
-      </section>
+      <ConversionHero
+        eyebrow="Service privé indépendant"
+        title="Carte grise en ligne, sans déplacement"
+        subtitle="Service privé pour vos démarches d'immatriculation : changement de titulaire, duplicata, changement d'adresse, véhicule importé et CPI WW. Devis clair avant paiement, accompagnement par téléphone ou WhatsApp."
+        primaryCta="Calculer mon tarif"
+        primaryTargetId="simulateur"
+        primaryEventName="homepage_primary_cta_click"
+        secondaryCta="Parler à un conseiller"
+        secondarySource="homepage_hero"
+        secondaryEventName="homepage_secondary_cta_click"
+        trustItems={trustItems}
+        trustpilotSummary={trustpilotSummary}
+        rightSlot={<CarteGriseSimulator anchorId="simulateur" />}
+      />
 
       <section className="bg-white px-4 py-12">
         <div className="mx-auto max-w-5xl">

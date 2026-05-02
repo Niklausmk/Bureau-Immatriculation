@@ -1,20 +1,17 @@
-import Link from "next/link"
 import {
-  BadgeCheck,
   Calculator,
   CheckCircle2,
   FileText,
   MapPin,
   MessageCircle,
   Phone,
-  ShieldCheck,
-  Timer,
   Upload,
 } from "lucide-react"
 
 import { AnimatedSection } from "@/components/animated-section"
 import { CallbackButton } from "@/components/callback-provider"
 import { CarteGriseSimulator } from "@/components/carte-grise-simulator"
+import { ConversionHero } from "@/components/conversion-hero"
 import { Footer } from "@/components/footer"
 import { HomepageServicesSection } from "@/components/homepage-services-section"
 import { PricingTransparency } from "@/components/pricing-transparency"
@@ -25,13 +22,12 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   buildCityPageFaqs,
-  buildCityPageH1,
   buildCityPageIntro,
   buildCityPageSchemas,
   BUSINESS_NAME,
   type CarteGriseCityPageConfig,
-  getCityFooterAddress,
   getCityDisplayConfig,
+  getCityFooterAddress,
 } from "@/lib/carte-grise-city-page-config"
 import { companyConfig, isSivApprovalVerified } from "@/lib/config/company"
 
@@ -62,26 +58,26 @@ const processSteps = [
   },
 ]
 
+function buildCityHeroSubtitle(config: CarteGriseCityPageConfig) {
+  return buildCityPageIntro(config)
+}
+
 export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfig }) {
   const display = getCityDisplayConfig(config)
-  const h1 = buildCityPageH1(config)
-  const intro = buildCityPageIntro(config)
   const faqs = buildCityPageFaqs(config)
   const schemas = buildCityPageSchemas(config)
   const cityFooterAddress = getCityFooterAddress(config)
   const simulatorAnchorId = `city-simulator-${config.slug}`
   const cityParams = { city: config.slug }
-  const trustItems = [
-    isSivApprovalVerified
-      ? { icon: BadgeCheck, text: "Agréé SIV" }
-      : { icon: BadgeCheck, text: "Dossier vérifié" },
-    { icon: Timer, text: "Traitement 24-48h après dossier complet" },
-    { icon: Phone, text: "Support téléphone & WhatsApp" },
-    { icon: ShieldCheck, text: "Service privé indépendant" },
+  const cityTrustItems = [
+    isSivApprovalVerified ? "Agréé SIV" : "Accompagnement carte grise en ligne",
+    "Traitement 24-48h après dossier complet",
+    "Paiement sécurisé",
+    "Service privé indépendant",
   ]
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-950">
+    <div className="min-h-screen bg-white text-slate-950">
       {schemas.map((schema, index) => (
         <script
           key={`${config.slug}-schema-${index}`}
@@ -90,97 +86,37 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
         />
       ))}
 
-      <section className="bg-white pt-28">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-20">
-          <div className="space-y-7">
-            <Badge className="rounded-full bg-blue-50 px-4 py-2 text-blue-800 hover:bg-blue-50">
-              Carte grise en ligne pour {display.city} et le {display.department_name}
-              {config.department_code ? ` (${config.department_code})` : ""}
-            </Badge>
+      <ConversionHero
+        eyebrow={`Carte grise en ligne ${display.cityNameWithPreposition}`}
+        title={`Carte grise ${display.cityNameWithPreposition}, sans déplacement`}
+        subtitle={buildCityHeroSubtitle(config)}
+        primaryCta={`Calculer mon tarif ${display.cityNameWithPreposition}`}
+        primaryTargetId={simulatorAnchorId}
+        primaryEventName="city_primary_cta_click"
+        primaryEventParams={cityParams}
+        secondaryCta="Être rappelé"
+        secondarySource={`city_${config.slug}_hero`}
+        secondaryEventName="city_callback_cta_click"
+        secondaryEventParams={cityParams}
+        trustItems={cityTrustItems}
+        trustpilotSummary={<TrustpilotSummary />}
+        showWhatsapp
+        whatsappEventName="city_whatsapp_click"
+        whatsappEventParams={cityParams}
+        rightSlot={<CarteGriseSimulator anchorId={simulatorAnchorId} showResultPricingTransparency={false} />}
+      />
 
-            <div className="space-y-5">
-              <h1 className="max-w-4xl text-4xl font-black leading-tight tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
-                {h1}
-              </h1>
-              <p className="max-w-3xl text-lg leading-8 text-slate-700 lg:text-xl">{intro}</p>
-              <p className="max-w-3xl text-sm font-medium leading-6 text-slate-600">{companyConfig.legalDisclaimer}</p>
-            </div>
-
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Button asChild size="lg" className="min-h-12 bg-blue-700 text-white hover:bg-blue-800">
-                <SimulatorShortcutLink
-                  product="carte-grise"
-                  targetId={simulatorAnchorId}
-                  eventName="city_primary_cta_click"
-                  eventParams={cityParams}
-                >
-                  Calculer mon tarif à {display.city}
-                </SimulatorShortcutLink>
-              </Button>
-              <CallbackButton
-                source={`city_${config.slug}_hero`}
-                eventName="city_callback_cta_click"
-                eventParams={cityParams}
-                size="lg"
-                variant="outline"
-                className="min-h-12 border-blue-200 bg-white text-blue-800 hover:bg-blue-50"
-              >
-                Être rappelé
-              </CallbackButton>
-              <TrackedLink
-                href={companyConfig.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                eventName="city_whatsapp_click"
-                eventParams={cityParams}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-green-600 px-5 text-sm font-semibold text-white shadow-sm outline-none transition hover:bg-green-700 focus-visible:ring-2 focus-visible:ring-green-700"
-                aria-label={`Contacter Bureau Immatriculation sur WhatsApp depuis ${display.city}`}
-              >
-                <MessageCircle className="h-4 w-4" />
-                Contact WhatsApp
-              </TrackedLink>
-            </div>
-          </div>
-
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-6 shadow-sm">
-            <div className="grid gap-3">
-              {trustItems.map((item) => (
-                <div key={item.text} className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4">
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-blue-50 text-blue-700">
-                    <item.icon className="h-5 w-5" />
-                  </span>
-                  <span className="font-semibold text-slate-900">{item.text}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
-              {companyConfig.pricingDisclaimer}
-            </div>
-          </div>
+      <section className="bg-white px-4 py-12">
+        <div className="mx-auto max-w-5xl">
+            <PricingTransparency />
         </div>
       </section>
 
-      <AnimatedSection className="bg-slate-50 px-4 py-14">
-        <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.92fr_1.08fr]">
-          <div className="space-y-5">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-700">Devis</p>
-            <h2 className="text-3xl font-black tracking-tight text-slate-950 lg:text-4xl">Calculez votre tarif carte grise à {display.city}</h2>
-            <p className="text-base leading-7 text-slate-700">
-              Le calcul dépend de votre véhicule, du département et de la démarche. Les frais de prestation Bureau Immatriculation
-              sont séparés des taxes et redevances officielles.
-            </p>
-            <PricingTransparency />
-            <TrustpilotSummary className="max-w-xl" />
-          </div>
-          <CarteGriseSimulator anchorId={simulatorAnchorId} />
-        </div>
-      </AnimatedSection>
-
       <HomepageServicesSection
         className="bg-white px-4 py-20"
-        title={`Démarches disponibles à ${display.city}`}
-        description={`Bureau Immatriculation accompagne à distance les habitants de ${display.city} et du ${display.department_name} pour les démarches les plus courantes.`}
+        title={`Démarches disponibles ${display.cityNameWithPreposition}`}
+        description="Choisissez le besoin le plus proche de votre situation. Les frais de prestation sont affichés avant validation."
+        eventParams={cityParams}
       />
 
       <AnimatedSection className="bg-slate-50 px-4 py-16">
@@ -191,7 +127,7 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
               Documents à préparer
             </h2>
             <p className="mt-3 text-base leading-7 text-slate-700">
-              Les pièces exactes varient selon votre situation. Cette liste vous aide à préparer une demande de carte grise depuis {display.city}.
+              Les pièces exactes varient selon votre situation. Cette liste vous aide à préparer une demande de carte grise {display.fromCityLabel}.
             </p>
             <div className="mt-6 grid gap-3">
               {requiredDocuments.map((item) => (
@@ -213,18 +149,18 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
                 const StepIcon = step.icon
 
                 return (
-                <div key={step.title} className="flex gap-4 rounded-lg border border-slate-100 bg-slate-50 p-5">
-                  <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-blue-700 font-black text-white">
-                    {index + 1}
-                  </span>
-                  <div>
-                    <h3 className="flex items-center gap-2 text-lg font-bold text-slate-950">
-                      <StepIcon className="h-4 w-4 text-blue-700" aria-hidden="true" />
-                      {step.title}
-                    </h3>
-                    <p className="mt-1 text-sm leading-6 text-slate-700">{step.text}</p>
+                  <div key={step.title} className="flex gap-4 rounded-lg border border-slate-100 bg-slate-50 p-5">
+                    <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-blue-700 font-black text-white">
+                      {index + 1}
+                    </span>
+                    <div>
+                      <h3 className="flex items-center gap-2 text-lg font-bold text-slate-950">
+                        <StepIcon className="h-4 w-4 text-blue-700" aria-hidden="true" />
+                        {step.title}
+                      </h3>
+                      <p className="mt-1 text-sm leading-6 text-slate-700">{step.text}</p>
+                    </div>
                   </div>
-                </div>
                 )
               })}
             </div>
@@ -240,11 +176,10 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
               <p className="text-sm font-semibold uppercase tracking-[0.2em]">Zones couvertes</p>
             </div>
             <h2 id="city-area-title" className="mt-4 text-3xl font-black tracking-tight text-slate-950">
-              Zones couvertes autour de {display.city}
+              Zones couvertes {display.aroundCityLabel}
             </h2>
             <p className="mt-3 text-base leading-7 text-slate-700">
-              Le service est disponible en ligne pour les usagers de {display.city}
-              {display.nearby_towns.length ? ` et des communes voisines du ${display.department_name}.` : " et des environs."}
+              Le service est disponible en ligne pour les usagers situés {display.cityNameWithPreposition} ou dans des communes voisines {display.departmentSentenceLabel}.
             </p>
             {display.nearby_towns.length ? (
               <div className="mt-6 flex flex-wrap gap-3">
@@ -260,7 +195,7 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
           <section className="rounded-lg border border-slate-200 bg-slate-50 p-6" aria-labelledby="city-office-title">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-700">Contact</p>
             <h2 id="city-office-title" className="mt-3 text-3xl font-black tracking-tight text-slate-950">
-              {cityFooterAddress ? cityFooterAddress.label : "Un service en ligne, sans agence locale annoncée"}
+              {cityFooterAddress ? cityFooterAddress.label : `Service en ligne ${display.cityNameWithPreposition}`}
             </h2>
             {cityFooterAddress ? (
               <div className="mt-4 space-y-2 text-base leading-7 text-slate-700">
@@ -268,12 +203,13 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
                 <p>
                   {cityFooterAddress.postalCode} {cityFooterAddress.city}
                 </p>
-                <p>Cette adresse est affichée comme information d'entreprise, pas comme guichet administratif local.</p>
+                <p>
+                  Cette adresse est affichée comme information de contact locale. Pour votre démarche, vous pouvez aussi être accompagné à distance par téléphone, WhatsApp ou formulaire de rappel.
+                </p>
               </div>
             ) : (
               <p className="mt-4 text-base leading-7 text-slate-700">
-                Cette page ne revendique pas d'agence physique à {display.city}. Bureau Immatriculation accompagne les démarches à distance,
-                avec un contact par téléphone, WhatsApp ou formulaire de rappel.
+                Bureau Immatriculation accompagne les démarches à distance pour les usagers situés {display.cityNameWithPreposition} ou dans les environs.
               </p>
             )}
             <div className="mt-6 flex flex-wrap gap-3">
@@ -292,7 +228,18 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
                 className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-900 outline-none transition hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-blue-700"
               >
                 <Phone className="h-4 w-4" />
-                {companyConfig.phoneDisplay}
+                Appeler
+              </TrackedLink>
+              <TrackedLink
+                href={companyConfig.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                eventName="city_whatsapp_click"
+                eventParams={cityParams}
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-green-600 px-4 text-sm font-semibold text-white outline-none transition hover:bg-green-700 focus-visible:ring-2 focus-visible:ring-green-700"
+              >
+                <MessageCircle className="h-4 w-4" />
+                WhatsApp
               </TrackedLink>
             </div>
           </section>
@@ -304,6 +251,7 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
           <div className="mb-8 max-w-3xl">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-700">FAQ</p>
             <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950">Questions fréquentes carte grise {display.city}</h2>
+            <p className="mt-3 text-base leading-7 text-slate-700">Des réponses claires avant de démarrer votre dossier.</p>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             {faqs.map((item) => (
@@ -316,31 +264,46 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
         </div>
       </AnimatedSection>
 
-      <AnimatedSection className="bg-white px-4 py-16">
-        <div className="mx-auto max-w-7xl rounded-lg bg-blue-700 p-8 text-white lg:p-10">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-100">{BUSINESS_NAME}</p>
-              <h2 className="mt-3 text-3xl font-black tracking-tight">Démarrer votre carte grise à {display.city}</h2>
-              <p className="mt-3 max-w-3xl text-base leading-7 text-blue-50">
-                Calculez votre tarif, préparez vos documents ou demandez à être rappelé par un conseiller.
-              </p>
-            </div>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg" className="bg-white text-blue-800 hover:bg-blue-50">
-                <SimulatorShortcutLink
-                  product="carte-grise"
-                  targetId={simulatorAnchorId}
-                  eventName="city_primary_cta_click"
-                  eventParams={cityParams}
-                >
-                  Calculer mon tarif à {display.city}
-                </SimulatorShortcutLink>
-              </Button>
-              <Button asChild size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white/10 hover:text-white">
-                <Link href="/guide">Voir le guide</Link>
-              </Button>
-            </div>
+      <AnimatedSection className="bg-slate-950 px-4 py-16 text-white">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-200">{BUSINESS_NAME}</p>
+            <h2 className="mt-3 text-3xl font-black">Besoin d'aide avant de démarrer ?</h2>
+            <p className="mt-3 max-w-2xl text-slate-300">
+              Un conseiller Bureau Immatriculation peut vous rappeler pour vérifier la démarche adaptée à votre situation {display.cityNameWithPreposition}, les documents à préparer et les frais applicables.
+            </p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <CallbackButton
+              source={`city_${config.slug}_final`}
+              eventName="city_callback_cta_click"
+              eventParams={cityParams}
+              size="lg"
+              className="bg-amber-300 text-slate-950 hover:bg-amber-200"
+            >
+              Être rappelé
+            </CallbackButton>
+            <Button asChild size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white/10 hover:text-white">
+              <SimulatorShortcutLink
+                product="carte-grise"
+                targetId={simulatorAnchorId}
+                eventName="city_primary_cta_click"
+                eventParams={cityParams}
+              >
+                Calculer mon tarif {display.cityNameWithPreposition}
+              </SimulatorShortcutLink>
+            </Button>
+            <TrackedLink
+              href={companyConfig.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              eventName="city_whatsapp_click"
+              eventParams={cityParams}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-white/20 px-4 text-sm font-semibold text-white outline-none transition hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <MessageCircle className="h-4 w-4" />
+              WhatsApp
+            </TrackedLink>
           </div>
         </div>
       </AnimatedSection>

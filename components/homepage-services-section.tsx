@@ -46,10 +46,12 @@ const icons: Record<string, LucideIcon> = {
 export function HomepageServicesSection({
   className = "py-32 bg-gradient-to-br from-slate-50 to-gray-100",
   description = "Choisissez le besoin le plus proche de votre situation. Les frais de prestation sont affichés avant validation.",
+  eventParams,
   title = "Démarches disponibles",
 }: {
   className?: string
   description?: string
+  eventParams?: Record<string, unknown>
   title?: string
 }) {
   const groups = Object.entries(intentLabels).map(([intent, label]) => ({
@@ -105,7 +107,9 @@ export function HomepageServicesSection({
                           <OrderNowButton
                             className="w-full"
                             serviceType={service.serviceType}
-                            onClickCapture={() => trackEvent("service_card_click", { service: service.normalizedType })}
+                            onClickCapture={() =>
+                              trackEvent("service_card_click", { ...eventParams, service: service.normalizedType })
+                            }
                           >
                             Démarrer
                             <ArrowRight className="ml-2 h-4 w-4" />

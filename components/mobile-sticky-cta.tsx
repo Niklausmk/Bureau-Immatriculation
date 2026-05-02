@@ -1,5 +1,6 @@
 "use client"
 
+import { usePathname } from "next/navigation"
 import { Calculator, MessageCircle, Phone } from "lucide-react"
 
 import { CallbackButton } from "@/components/callback-provider"
@@ -7,12 +8,18 @@ import { companyConfig } from "@/lib/config/company"
 import { trackEvent } from "@/lib/analytics"
 
 export function MobileStickyCta() {
+  const pathname = usePathname()
+  const cityMatch = pathname.match(/^\/carte-grise-(.+)$/)
+  const citySlug = cityMatch?.[1]
+  const eventParams = citySlug ? { city: citySlug } : undefined
+  const simulatorHref = citySlug ? `#city-simulator-${citySlug}` : "/#simulateur"
+
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-3 py-2 shadow-[0_-10px_28px_rgba(15,23,42,0.12)] backdrop-blur md:hidden">
       <div className="grid grid-cols-3 gap-2">
         <a
-          href="/#simulateur"
-          onClick={() => trackEvent("mobile_calculate_click")}
+          href={simulatorHref}
+          onClick={() => trackEvent("mobile_calculate_click", eventParams)}
           className="inline-flex min-h-12 items-center justify-center gap-1 rounded-md bg-blue-700 px-2 text-xs font-bold text-white"
           aria-label="Calculer mon tarif"
         >
@@ -20,8 +27,9 @@ export function MobileStickyCta() {
           Calculer
         </a>
         <CallbackButton
-          source="mobile_sticky"
+          source={citySlug ? `mobile_sticky_${citySlug}` : "mobile_sticky"}
           eventName="mobile_callback_click"
+          eventParams={eventParams}
           className="min-h-12 rounded-md px-2 text-xs font-bold"
         >
           Être rappelé
@@ -30,7 +38,7 @@ export function MobileStickyCta() {
           href={companyConfig.whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => trackEvent("mobile_whatsapp_click")}
+          onClick={() => trackEvent("mobile_whatsapp_click", eventParams)}
           className="inline-flex min-h-12 items-center justify-center gap-1 rounded-md bg-green-600 px-2 text-xs font-bold text-white"
           aria-label="Contacter Bureau Immatriculation sur WhatsApp"
         >
@@ -40,7 +48,7 @@ export function MobileStickyCta() {
       </div>
       <a
         href={companyConfig.phoneHref}
-        onClick={() => trackEvent("mobile_phone_click")}
+        onClick={() => trackEvent("mobile_phone_click", eventParams)}
         className="sr-only"
         aria-label={`Appeler ${companyConfig.name}`}
       >

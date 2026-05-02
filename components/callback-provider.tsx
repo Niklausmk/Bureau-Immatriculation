@@ -96,7 +96,11 @@ export function CallbackProvider({ children }: { children: ReactNode }) {
     <CallbackContext.Provider value={contextValue}>
       {children}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[92vh] overflow-y-auto rounded-lg sm:max-w-xl" aria-describedby="callback-modal-description">
+        <DialogContent
+          showCloseButton={false}
+          className="max-h-[92vh] overflow-y-auto rounded-lg sm:max-w-xl"
+          aria-describedby="callback-modal-description"
+        >
           <button
             ref={closeButtonRef}
             type="button"
