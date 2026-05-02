@@ -6,7 +6,6 @@ import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
 import { Navigation } from "@/components/navigation"
 import { Suspense } from "react"
-import { WhatsAppButton } from "@/components/whatsapp-button"
 import { OrderFormProvider } from "@/components/order-form-provider"
 import { Toaster } from "@/components/ui/toaster"
 import { CallbackProvider } from "@/components/callback-provider"
@@ -135,7 +134,6 @@ export default function RootLayout({
               {children}
             </Suspense>
             <Analytics />
-            <WhatsAppButton />
             <MobileStickyCta />
             <Toaster />
           </CallbackProvider>
