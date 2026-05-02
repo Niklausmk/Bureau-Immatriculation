@@ -297,7 +297,12 @@
       "carte grise Dijon",
       "carte grise Cote-d'Or",
       "changement titulaire Dijon"
-    ]
+    ],
+    "has_physical_office": true,
+    "office_address": "38 Bd Voltaire",
+    "office_postal_code": "21000",
+    "office_city": "Dijon",
+    "office_phone": "+33 7 56 89 89 50"
   },
   "la-rochelle": {
     "slug": "la-rochelle",
@@ -442,7 +447,12 @@
       "carte grise Limoges",
       "carte grise Haute-Vienne",
       "duplicata carte grise Limoges"
-    ]
+    ],
+    "has_physical_office": true,
+    "office_address": "18 Rue Charles Baudelaire",
+    "office_postal_code": "87000",
+    "office_city": "Limoges",
+    "office_phone": "+33 7 56 89 89 50"
   },
   "lyon": {
     "slug": "lyon",
@@ -649,7 +659,12 @@
       "carte grise Orleans",
       "carte grise Loiret",
       "duplicata carte grise Orleans"
-    ]
+    ],
+    "has_physical_office": true,
+    "office_address": "62 Bd Alexandre Martin",
+    "office_postal_code": "45000",
+    "office_city": "Orleans",
+    "office_phone": "+33 7 56 89 89 50"
   },
   "plaisir": {
     "slug": "plaisir",
@@ -970,7 +985,12 @@
       "carte grise Nice",
       "carte grise Alpes-Maritimes",
       "changement titulaire Nice"
-    ]
+    ],
+    "has_physical_office": true,
+    "office_address": "13 Av. Valrose",
+    "office_postal_code": "06100",
+    "office_city": "Nice",
+    "office_phone": "+33 7 56 89 89 50"
   },
   "montpellier": {
     "slug": "montpellier",
@@ -996,7 +1016,12 @@
       "carte grise Montpellier",
       "carte grise Herault",
       "duplicata carte grise Montpellier"
-    ]
+    ],
+    "has_physical_office": true,
+    "office_address": "16 Rue du Pila St Gély",
+    "office_postal_code": "34000",
+    "office_city": "Montpellier",
+    "office_phone": "+33 7 56 89 89 50"
   },
   "grenoble": {
     "slug": "grenoble",
@@ -1022,7 +1047,12 @@
       "carte grise Grenoble",
       "carte grise Isere",
       "changement titulaire Grenoble"
-    ]
+    ],
+    "has_physical_office": true,
+    "office_address": "14 Rue Humbert II",
+    "office_postal_code": "38000",
+    "office_city": "Grenoble",
+    "office_phone": "+33 7 56 89 89 50"
   },
   "toulon": {
     "slug": "toulon",
@@ -1100,7 +1130,12 @@
       "carte grise Nimes",
       "carte grise Gard",
       "duplicata carte grise Nimes"
-    ]
+    ],
+    "has_physical_office": true,
+    "office_address": "12 Rue de la Servie",
+    "office_postal_code": "30000",
+    "office_city": "Nimes",
+    "office_phone": "+33 7 56 89 89 50"
   },
   "saint-etienne": {
     "slug": "saint-etienne",
@@ -1256,7 +1291,12 @@
       "carte grise Aix-en-Provence",
       "carte grise Bouches-du-Rhone",
       "duplicata carte grise Aix-en-Provence"
-    ]
+    ],
+    "has_physical_office": true,
+    "office_address": "6 Bd François et Emile Zola",
+    "office_postal_code": "13100",
+    "office_city": "Aix-en-Provence",
+    "office_phone": "+33 7 56 89 89 50"
   },
   "villeurbanne": {
     "slug": "villeurbanne",
