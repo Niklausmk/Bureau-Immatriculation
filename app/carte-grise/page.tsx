@@ -170,8 +170,8 @@ export default function CarteGrisePage() {
               <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue-700">Prestation</p>
               <h2 className="mt-2 text-3xl font-black text-slate-950">Carte grise / changement de titulaire</h2>
               <p className="mt-3 text-slate-600">
-                Frais de prestation Bureau Immatriculation à partir de{" "}
-                <strong className="text-slate-950">{formatServicePrice(service.amountCents)}</strong>. Les taxes officielles dépendent du véhicule et du département.
+                Frais de prestation Bureau Immatriculation :{" "}
+                <strong className="text-slate-950">{formatServicePrice(service.amountCents)} TTC</strong>. Les taxes officielles dépendent du véhicule et du département.
               </p>
               <div className="mt-5 flex flex-col gap-3 sm:flex-row">
                 <OrderNowButton serviceType={service.serviceType} className="bg-blue-800 hover:bg-blue-900">

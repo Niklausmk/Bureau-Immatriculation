@@ -227,7 +227,7 @@ export function CarteGriseSimulator({
                       <span className="block">{option.label}</span>
                       {option.fixedPrice ? (
                         <span className="mt-1 block text-xs font-semibold text-slate-500">
-                          Dès {formatServicePrice(option.fixedPrice * 100)}
+                          Prix TTC {formatServicePrice(option.fixedPrice * 100)}
                         </span>
                       ) : null}
                     </ChoiceButton>

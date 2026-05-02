@@ -77,7 +77,7 @@ export function HomepageServicesSection({
                 <h3 id={`services-${group.intent}`} className="mb-5 text-2xl font-black text-slate-950">
                   {group.label}
                 </h3>
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 md:mx-0 md:grid md:snap-none md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3">
                   {group.services.map((service, index) => {
                     const Icon = icons[service.normalizedType] || FileText
 
@@ -88,14 +88,14 @@ export function HomepageServicesSection({
                         whileInView={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.45, delay: index * 0.05 }}
                         viewport={{ once: true }}
-                        className="group flex h-full flex-col rounded-lg border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+                        className="group flex h-full min-w-[84vw] snap-start flex-col rounded-lg border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg sm:min-w-[68vw] md:min-w-0"
                       >
                         <div className="mb-5 flex items-start justify-between gap-4">
                           <div className="rounded-lg bg-blue-50 p-3 text-blue-700">
                             <Icon className="h-6 w-6" />
                           </div>
                           <div className="text-right">
-                            <p className="text-xs uppercase tracking-[0.18em] text-slate-500">Dès</p>
+                            <p className="text-xs uppercase tracking-[0.18em] text-slate-500">Prix TTC</p>
                             <p className="text-xl font-black text-primary">{formatServicePrice(service.amountCents)}</p>
                           </div>
                         </div>
