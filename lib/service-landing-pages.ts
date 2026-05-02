@@ -36,7 +36,8 @@ export const serviceLandingPages = {
     ],
     documents: [
       "Carte grise ou justificatif du véhicule",
-      "Acte de vente",
+      "Facture d'achat si le véhicule a été acheté chez un professionnel",
+      "Acte de vente ou certificat de cession si le véhicule a été acheté à un particulier",
       "Pièce d'identité",
       "Permis de conduire",
       "Justificatif de domicile",
@@ -78,7 +79,12 @@ export const serviceLandingPages = {
       "Préparation de la déclaration",
       "Confirmation après traitement",
     ],
-    documents: ["Carte grise", "Certificat de cession", "Pièce d'identité", "Justificatif professionnel si besoin"],
+    documents: [
+      "Carte grise barrée, datée et signée",
+      "Déclaration d'achat Cerfa n°13751",
+      "Pièce d'identité du dirigeant",
+      "Extrait Kbis récent ou avis SIRENE/RNE mentionnant l'activité automobile",
+    ],
   },
   cessionVehicule: {
     slug: "cession-vehicule",
