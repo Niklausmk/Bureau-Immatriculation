@@ -333,7 +333,7 @@ export default function GuideClientPage() {
                   <Alert className="border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50">
                     <BadgeCheck className="h-5 w-5 text-blue-600" />
                     <AlertDescription className="text-blue-800 font-medium">
-                      Bureau Immatriculation est un service privé indépendant, non affilié à l'ANTS. Le montant final est
+                      Bureau Immatriculation est un service privé indépendant. Le montant final est
                       affiché avant validation, avec les frais de prestation séparés des taxes et redevances officielles.
                     </AlertDescription>
                   </Alert>

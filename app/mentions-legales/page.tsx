@@ -37,7 +37,7 @@ export default function Page() {
           e‑mail à <a href={`mailto:${companyConfig.email}`} className="underline">{companyConfig.email}</a>.
         </p>
         <h2 className="text-xl font-semibold mt-6">Éditeur du site</h2>
-        <p>Bureau Immatriculation – Service privé indépendant, non affilié à l’ANTS.</p>
+        <p>Bureau Immatriculation – Service privé indépendant.</p>
         <h2 className="text-xl font-semibold mt-6">Hébergement</h2>
         <p>Hébergement sur infrastructure compatible Next.js/Vercel.</p>
         <h2 className="text-xl font-semibold mt-6">Propriété intellectuelle</h2>

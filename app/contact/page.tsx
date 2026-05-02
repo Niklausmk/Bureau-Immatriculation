@@ -4,10 +4,10 @@ import { companyConfig, siteUrl } from "@/lib/config/company"
 
 export const metadata: Metadata = {
   title: "Contact | Bureau Immatriculation",
-  description: `Contactez ${companyConfig.name} pour vos démarches de carte grise en ligne : ${companyConfig.phoneDisplay}, ${companyConfig.email}. Service privé indépendant, non affilié à l'ANTS.`,
+  description: `Contactez ${companyConfig.name} pour vos démarches de carte grise en ligne : ${companyConfig.phoneDisplay}, ${companyConfig.email}. Service privé indépendant.`,
   openGraph: {
     title: "Contact | Bureau Immatriculation",
-  description: "Contactez Bureau Immatriculation pour vos démarches de carte grise en ligne. Service privé indépendant, non affilié à l'ANTS.",
+  description: "Contactez Bureau Immatriculation pour vos démarches de carte grise en ligne. Service privé indépendant.",
     url: `${siteUrl}/contact`,
     images: [
       {

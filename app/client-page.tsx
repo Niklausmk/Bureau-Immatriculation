@@ -41,7 +41,7 @@ const homepageFaqs = [
   {
     question: "Bureau Immatriculation est-il le site officiel de l'ANTS ?",
     answer:
-      "Non. Bureau Immatriculation est un service privé indépendant, non affilié à l'ANTS. Des frais de prestation peuvent s'ajouter aux taxes et redevances officielles.",
+      "Non. Bureau Immatriculation est un service privé indépendant. Des frais de prestation peuvent s'ajouter aux taxes et redevances officielles.",
   },
 ]
 

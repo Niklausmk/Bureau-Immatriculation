@@ -44,7 +44,7 @@ export const companyConfig = {
       source: "config",
     },
   },
-  legalDisclaimer: "Service privé indépendant, non affilié à l'ANTS.",
+  legalDisclaimer: "Service privé indépendant.",
   pricingDisclaimer:
     "Nos tarifs correspondent aux frais de prestation Bureau Immatriculation. Selon votre démarche, des taxes et redevances officielles peuvent s'ajouter au coût final du certificat d'immatriculation. Le montant est affiché avant validation.",
   pricingHelpPath: "/guide",

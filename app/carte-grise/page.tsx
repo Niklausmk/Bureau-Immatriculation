@@ -201,7 +201,7 @@ export default function CarteGrisePage() {
                       </div>
                     </div>
                     <div className="text-center">
-                      <p className="text-sm text-slate-600 mb-4">Service privé indépendant, non affilié à l'ANTS</p>
+                      <p className="text-sm text-slate-600 mb-4">Service privé indépendant</p>
                       <Button className="w-full bg-green-600 hover:bg-green-700" asChild>
                         <a href={companyConfig.phoneHref}>Appeler maintenant</a>
                       </Button>

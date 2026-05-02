@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Services carte grise en ligne | Bureau Immatriculation",
     description:
-      "Services de carte grise en ligne, changement de titulaire, duplicata, changement d'adresse et CPI WW. Service privé indépendant, non affilié à l'ANTS.",
+      "Services de carte grise en ligne, changement de titulaire, duplicata, changement d'adresse et CPI WW. Service privé indépendant.",
     url: `${siteUrl}/services`,
     images: [
       {
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Services carte grise en ligne | Bureau Immatriculation",
-    description: "Découvrez les services d'immatriculation Bureau Immatriculation. Service privé indépendant, non affilié à l'ANTS.",
+    description: "Découvrez les services d'immatriculation Bureau Immatriculation. Service privé indépendant.",
   },
   alternates: {
     canonical: `${siteUrl}/services`,
@@ -130,7 +130,7 @@ export default function ServicesPage() {
                   <ul className="space-y-2">
                     <li className="flex items-center gap-2">
                       <ArrowRight className="h-4 w-4 text-green-600" />
-                      <span>Service privé indépendant, non affilié à l'ANTS</span>
+                      <span>Service privé indépendant</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <ArrowRight className="h-4 w-4 text-green-600" />
