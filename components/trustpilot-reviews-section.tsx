@@ -73,6 +73,21 @@ export function TrustpilotSummary({ className = "" }: { className?: string }) {
   )
 }
 
+function TrustpilotReviewButton() {
+  return (
+    <a
+      href={companyConfig.trustpilotProfileUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={() => trackEvent("trustpilot_click", { action: "review_button" })}
+      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-blue-700 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
+    >
+      Évaluez-nous sur Trustpilot
+      <ExternalLink className="h-4 w-4" />
+    </a>
+  )
+}
+
 function ReviewCard({ review }: { review: BlooTrueReview }) {
   const initials =
     review.fullName
@@ -195,7 +210,7 @@ export function TrustpilotReviewsSection({ afterReviewsContent }: TrustpilotRevi
         </div>
 
         <div className="mt-10 flex justify-center">
-          <TrustpilotSummary className="max-w-sm" />
+          <TrustpilotReviewButton />
         </div>
 
         {afterReviewsContent}
