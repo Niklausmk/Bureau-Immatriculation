@@ -4,19 +4,26 @@ import { forwardRef, type MouseEvent, type ReactNode } from "react"
 
 import type { SimulatorProduct } from "@/components/carte-grise-simulator"
 import type { CarteGriseDemarche } from "@/lib/carte-grise-simulation"
+import { trackEvent } from "@/lib/analytics"
 
 type SimulatorShortcutLinkProps = {
   children: ReactNode
   className?: string
   demarche?: CarteGriseDemarche
+  eventName?: string
+  eventParams?: Record<string, unknown>
   product?: SimulatorProduct
   targetId: string
 }
 
 export const SimulatorShortcutLink = forwardRef<HTMLAnchorElement, SimulatorShortcutLinkProps>(
-  ({ children, className, demarche, product, targetId }, ref) => {
+  ({ children, className, demarche, eventName, eventParams, product, targetId }, ref) => {
     function handleClick(event: MouseEvent<HTMLAnchorElement>) {
       event.preventDefault()
+
+      if (eventName) {
+        trackEvent(eventName, eventParams)
+      }
 
       if (product) {
         window.dispatchEvent(

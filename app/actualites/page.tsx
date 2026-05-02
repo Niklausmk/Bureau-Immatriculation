@@ -104,13 +104,13 @@ export default function ActualitesPage() {
     },
     {
       id: "certification-iso-9001",
-      title: "Certification ISO 9001 obtenue pour nos services",
+      title: "Notre démarche qualité pour vos dossiers",
       date: "3 Juillet 2024",
       category: "Qualité",
       author: "Direction Qualité",
-      excerpt: "CPI WW Reims obtient la certification ISO 9001, gage de qualité et de professionnalisme de nos services.",
-      content: "Nous sommes fiers d'annoncer l'obtention de la certification ISO 9001 pour l'ensemble de nos services. Cette certification reconnaît la qualité de nos processus...",
-      location: "Reims",
+      excerpt: "Bureau Immatriculation renforce ses contrôles internes pour limiter les erreurs de dossier et mieux accompagner les usagers.",
+      content: "Notre démarche qualité s'appuie sur une vérification des pièces, une information tarifaire plus lisible et un accompagnement par téléphone ou WhatsApp.",
+      location: "Service en ligne",
       icon: <Award className="h-6 w-6" />,
       featured: false
     },

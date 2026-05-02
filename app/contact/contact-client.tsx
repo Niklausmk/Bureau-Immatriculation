@@ -30,6 +30,7 @@ import {
 } from "lucide-react"
 import { Footer } from "@/components/footer"
 import { AnimatedSection } from "@/components/animated-section"
+import { companyConfig } from "@/lib/config/company"
 
 const fadeInUp = {
   initial: { opacity: 0, y: 60 },
@@ -46,14 +47,14 @@ export default function ContactClientPage() {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "ContactPage",
-            "name": "Contact - CPI WW Services",
-            "description": "Contactez CPI WW Services pour vos démarches d'immatriculation automobile",
+            "name": `Contact - ${companyConfig.name}`,
+            "description": `Contactez ${companyConfig.name} pour vos démarches d'immatriculation automobile`,
             "url": "https://bureau-immatriculation.fr/contact",
             "mainEntity": {
               "@type": "Organization",
-              "name": "Bureau-Immatriculation Services",
-              "telephone": "+33 07 56 89 89 50",
-              "email": "contact@bureau-immatriculation.fr",
+              "name": companyConfig.name,
+              "telephone": companyConfig.phoneDisplay,
+              "email": companyConfig.email,
               "address": {
                 "@type": "PostalAddress",
                 "streetAddress": "83 ter rue Ernest Renan",
@@ -82,7 +83,7 @@ export default function ContactClientPage() {
               <div className="text-center max-w-4xl mx-auto">
                 <Badge className="mb-6 bg-white/20 text-white border-white/30 hover:bg-white/30">
                   <BadgeCheck className="w-4 h-4 mr-2" />
-            Service agréé SIV
+            Service privé indépendant
                 </Badge>
                 <h1 className="text-5xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-white to-blue-100 bg-clip-text text-transparent">
                   Contactez-nous
@@ -101,7 +102,7 @@ export default function ContactClientPage() {
                   </div>
                   <div className="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full backdrop-blur-sm">
                     <BadgeCheck className="w-4 h-4" />
-                    <span>Service certifié</span>
+                    <span>Service privé</span>
                   </div>
                 </div>
               </div>
@@ -203,7 +204,7 @@ export default function ContactClientPage() {
                           </div>
                           <div>
                             <h3 className="font-semibold text-blue-900">Téléphone</h3>
-                            <p className="text-blue-700 font-medium">+33 07 56 89 89 50</p>
+                            <p className="text-blue-700 font-medium">{companyConfig.phoneDisplay}</p>
                             <p className="text-sm text-blue-600">Appel gratuit depuis un fixe</p>
                           </div>
                         </div>
@@ -215,12 +216,12 @@ export default function ContactClientPage() {
                           <div>
                             <h3 className="font-semibold text-green-900">WhatsApp</h3>
                             <a 
-                              href="https://wa.me/330756898950" 
+                              href={companyConfig.whatsappUrl} 
                               target="_blank" 
                               rel="noopener noreferrer"
                               className="text-green-700 font-medium hover:text-green-800 transition-colors"
                             >
-                              +33 07 56 89 89 50
+                              {companyConfig.phoneDisplay}
                             </a>
                             <p className="text-sm text-green-600">Réponse rapide via WhatsApp</p>
                           </div>
@@ -232,8 +233,8 @@ export default function ContactClientPage() {
                           </div>
                           <div>
                             <h3 className="font-semibold text-indigo-900">Email</h3>
-                            <p className="text-indigo-700 font-medium">contact@bureau-immatriculation.fr</p>
-                            <p className="text-sm text-indigo-600">Réponse garantie sous 2h</p>
+                            <p className="text-indigo-700 font-medium">{companyConfig.email}</p>
+                            <p className="text-sm text-indigo-600">Réponse dans les meilleurs délais</p>
                           </div>
                         </div>
                         
@@ -243,9 +244,11 @@ export default function ContactClientPage() {
                           </div>
                           <div>
                             <h3 className="font-semibold text-purple-900">Adresse du dépôt</h3>
-                            <p className="text-purple-700 font-medium">83 ter rue Ernest Renan</p>
-                            <p className="text-purple-700">51100 Reims, France</p>
-                            <p className="text-sm text-purple-600">Proche centre-ville de Reims</p>
+                            <p className="text-purple-700 font-medium">{companyConfig.legalAddress.street}</p>
+                            <p className="text-purple-700">
+                              {companyConfig.legalAddress.postalCode} {companyConfig.legalAddress.city}, {companyConfig.legalAddress.country}
+                            </p>
+                            <p className="text-sm text-purple-600">Adresse de l'entreprise</p>
                           </div>
                         </div>
                       </div>
@@ -284,11 +287,11 @@ export default function ContactClientPage() {
                     <CardContent>
                       <div className="space-y-3">
                         <p className="text-orange-800 font-medium flex items-center gap-2">
-                          <Mail className="h-4 w-4" />
-                          contact@bureau-immatriculation.fr
+                        <Mail className="h-4 w-4" />
+                          {companyConfig.email}
                         </p>
                         <p className="text-sm text-orange-700 bg-orange-100 p-3 rounded-lg">
-                          <strong>Réponse garantie sous 4h</strong>, même le week-end pour les cas urgents
+                          Nous vous répondons dans les meilleurs délais, y compris pour les cas urgents.
                         </p>
                       </div>
                     </CardContent>
@@ -306,7 +309,7 @@ export default function ContactClientPage() {
                     Zones d'intervention
                   </CardTitle>
                   <CardDescription className="text-blue-700">
-                    Nous intervenons dans toute la région de Reims et ses environs pour vos démarches Bureau-Immatriculation et immatriculation temporaire
+                    Service en ligne disponible pour les démarches d'immatriculation à Reims et dans les environs, sans promesse de guichet administratif local.
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -361,8 +364,8 @@ export default function ContactClientPage() {
                       </div>
                       <div className="mt-4 p-4 bg-white/60 rounded-lg border border-blue-200">
                         <p className="text-sm text-blue-700 leading-relaxed">
-                          <strong>Service Bureau-Immatriculation de proximité :</strong> Basés à Reims, nous garantissons une intervention rapide 
-                          dans toutes ces communes pour vos démarches d'immatriculation temporaire et certificats provisoires.
+                          <strong>Service Bureau Immatriculation :</strong> les démarches sont préparées à distance pour les usagers de ces communes,
+                          avec un accompagnement par téléphone, email ou WhatsApp.
                         </p>
                       </div>
                     </div>

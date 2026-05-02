@@ -7,43 +7,45 @@ import { Footer } from "@/components/footer"
 import { AnimatedSection } from "@/components/animated-section"
 import { OrderNowButton } from "@/components/order-form-provider"
 import ServicesGrid from "@/components/services-grid"
+import { companyConfig, siteUrl } from "@/lib/config/company"
+import { serviceConfigs } from "@/lib/config/services"
 
 export const metadata: Metadata = {
-  title: "Carte Grise en Ligne - Service Professionnel Agréé | Changement Carte Grise & Duplicata",
+  title: "Carte grise en ligne | Bureau Immatriculation",
   description:
-    "Service carte grise en ligne professionnel agréé SIV. Changement carte grise, duplicata carte grise, première immatriculation, carte grise temporaire. Traitement rapide 24-48h partout en France.",
+    "Démarrez votre carte grise en ligne avec Bureau Immatriculation : changement de titulaire, duplicata, adresse, véhicule importé et CPI WW. Service privé, devis clair avant paiement.",
   openGraph: {
-    title: "Carte Grise en Ligne - Service Professionnel Agréé | Changement & Duplicata Carte Grise",
+    title: "Carte grise en ligne | Bureau Immatriculation",
     description:
-      "Service carte grise en ligne professionnel agréé SIV. Changement carte grise, duplicata carte grise, première immatriculation. Traitement rapide 24-48h partout en France.",
-    url: "https://bureau-immatriculation.fr/carte-grise",
+      "Carte grise en ligne : changement de titulaire, duplicata, adresse, véhicule importé et CPI WW. Service privé, devis clair avant paiement.",
+    url: `${siteUrl}/carte-grise`,
     images: [
       {
         url: "/CPI WW-carte grise.png",
         width: 1200,
         height: 630,
-        alt: "Service Carte Grise Professionnel - Bureau Agréé",
+        alt: "Service carte grise Bureau Immatriculation",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Carte Grise - Service Professionnel Agréé",
-    description: "Service carte grise professionnel agréé SIV. Traitement rapide 24-48h partout en France.",
+    title: "Carte grise en ligne | Bureau Immatriculation",
+    description: "Service privé de carte grise en ligne, devis clair avant paiement.",
   },
   alternates: {
-    canonical: "https://bureau-immatriculation.fr/carte-grise",
+    canonical: `${siteUrl}/carte-grise`,
   },
 }
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
-  name: "Bureau Carte Grise - Service Professionnel",
-  description: "Service carte grise professionnel agréé SIV. Changement propriétaire, duplicata, première immatriculation.",
-  url: "https://bureau-immatriculation.fr/carte-grise",
-  telephone: "+33756898950",
-  openingHours: "Mo-Fr 09:00-18:00",
+  name: `${companyConfig.name} - Carte grise`,
+  description: "Service privé de carte grise en ligne : changement de titulaire, duplicata et démarches d'immatriculation.",
+  url: `${siteUrl}/carte-grise`,
+  telephone: companyConfig.phoneDisplay,
+  openingHours: "Mo-Su 08:00-20:00",
   priceRange: "EUR",
   areaServed: {
     "@type": "Country",
@@ -60,7 +62,7 @@ const jsonLd = {
           name: "Changement Propriétaire Carte Grise",
           description: "Service de changement de propriétaire pour carte grise",
         },
-        price: "39.95",
+        price: String(serviceConfigs["carte-grise"].amountCents / 100),
         priceCurrency: "EUR",
       },
       {
@@ -70,7 +72,7 @@ const jsonLd = {
           name: "Duplicata Carte Grise",
           description: "Remplacement carte grise perdue, volée ou détériorée",
         },
-        price: "63.95",
+        price: String(serviceConfigs["duplicata-carte-grise"].amountCents / 100),
         priceCurrency: "EUR",
       },
     ],
@@ -108,7 +110,7 @@ export default function CarteGrisePage() {
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-16">
               <Badge variant="secondary" className="mb-4 bg-blue-100 text-blue-800 hover:bg-blue-200">
-                Service Agréé SIV
+                Service privé indépendant
               </Badge>
               <h1 className="text-4xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">
                 Carte Grise en Ligne
@@ -124,7 +126,7 @@ export default function CarteGrisePage() {
                 </Badge>
                 <Badge variant="outline" className="text-sm py-2 px-4">
                   <Shield className="h-4 w-4 mr-2" />
-                  Service Agréé
+                  Dossier vérifié
                 </Badge>
                 <Badge variant="outline" className="text-sm py-2 px-4">
                   <MapPin className="h-4 w-4 mr-2" />
@@ -167,7 +169,7 @@ export default function CarteGrisePage() {
                   asChild
                 >
                   <a
-                    href="https://wa.me/+330756898950?text=Bonjour, je souhaite faire ma carte grise en ligne"
+                    href={companyConfig.whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -199,9 +201,9 @@ export default function CarteGrisePage() {
                       </div>
                     </div>
                     <div className="text-center">
-                      <p className="text-sm text-slate-600 mb-4">Service agréé SIV - France entière</p>
+                      <p className="text-sm text-slate-600 mb-4">Service privé indépendant, non affilié à l'ANTS</p>
                       <Button className="w-full bg-green-600 hover:bg-green-700" asChild>
-                        <a href="tel:+330756898950">Appeler maintenant</a>
+                        <a href={companyConfig.phoneHref}>Appeler maintenant</a>
                       </Button>
                       <div className="mt-3">
                         <OrderNowButton className="w-full bg-blue-600 hover:bg-blue-700 text-white" serviceType="Carte Grise">
@@ -221,7 +223,7 @@ export default function CarteGrisePage() {
             <div className="text-center mb-16">
               <h2 className="text-4xl font-bold mb-6">Nos Services Carte Grise</h2>
               <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-                Tous vos besoins en matière de carte grise traités par des professionnels agréés
+                Tous vos besoins en matière de carte grise avec un accompagnement clair à distance
               </p>
             </div>
 
@@ -261,7 +263,7 @@ export default function CarteGrisePage() {
                   icon: <Shield className="h-8 w-8" />,
                   title: "Service Professionnel",
                   description: "Accompagnement complet par des experts",
-                  features: ["Conseil expert", "Suivi dossier", "Garantie", "Support client"],
+                  features: ["Conseil", "Suivi dossier", "Tarif affiché", "Support client"],
                 },
               ].map((service) => (
                 <Card key={service.title} className="hover:shadow-lg transition-all duration-300">
@@ -336,7 +338,7 @@ export default function CarteGrisePage() {
               <div>
                 <Phone className="h-8 w-8 mx-auto mb-4" />
                 <h3 className="font-semibold mb-2">Téléphone</h3>
-                <p className="text-lg">07 56 89 89 50</p>
+                <p className="text-lg">{companyConfig.phoneDisplay}</p>
               </div>
               <div>
                 <Clock className="h-8 w-8 mx-auto mb-4" />
@@ -345,8 +347,8 @@ export default function CarteGrisePage() {
               </div>
               <div>
                 <Shield className="h-8 w-8 mx-auto mb-4" />
-                <h3 className="font-semibold mb-2">Agrément</h3>
-                <p className="text-lg">Agréé SIV</p>
+                <h3 className="font-semibold mb-2">Service</h3>
+                <p className="text-lg">Privé indépendant</p>
               </div>
             </div>
             <Button
@@ -355,7 +357,7 @@ export default function CarteGrisePage() {
               asChild
             >
               <a
-                href="https://wa.me/+330756898950?text=Bonjour, je souhaite faire ma carte grise en ligne"
+                href={companyConfig.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >

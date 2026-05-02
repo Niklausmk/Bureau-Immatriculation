@@ -10,7 +10,7 @@ import Link from "next/link"
 export const metadata: Metadata = {
   title: "Plateforme Digitale - CPI WW Reims | Solution Numérique Immatriculation",
   description:
-    "Découvrez notre plateforme digitale innovante pour l'immatriculation temporaire et la carte grise. Interface moderne, sécurisée et certifiée ISO 9001.",
+    "Découvrez notre plateforme digitale pour l'immatriculation temporaire et la carte grise. Interface moderne, sécurisée et pensée pour le suivi des dossiers.",
   openGraph: {
     title: "Plateforme Digitale - CPI WW Reims | Solution Numérique Immatriculation",
     description:

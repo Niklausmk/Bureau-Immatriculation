@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 
 import cityPageData from "@/lib/carte-grise-city-pages.json"
+import { companyConfig, siteUrl } from "@/lib/config/company"
 
 export type CarteGriseCityPageConfig = {
   slug: string
@@ -17,18 +18,61 @@ export type CarteGriseCityPageConfig = {
   office_phone?: string
 }
 
-export const BUSINESS_NAME = "Bureau Immatriculation"
-export const BUSINESS_URL = "https://bureau-immatriculation.fr"
-export const BUSINESS_EMAIL = "contact@bureau-immatriculation.fr"
+export const BUSINESS_NAME = companyConfig.name
+export const BUSINESS_URL = siteUrl
+export const BUSINESS_EMAIL = companyConfig.email
 
 export const carteGriseCityPageConfigs = cityPageData as Record<string, CarteGriseCityPageConfig>
 
 export const carteGriseCityPageSlugs = Object.keys(carteGriseCityPageConfigs)
 
+const frenchLabelOverrides: Record<string, string> = {
+  "Alpes-de-Haute-Provence": "Alpes-de-Haute-Provence",
+  "Auvergne-Rhone-Alpes": "Auvergne-Rhône-Alpes",
+  "Bouches-du-Rhone": "Bouches-du-Rhône",
+  "Chamalieres": "Chamalières",
+  "Cote-d'Or": "Côte-d'Or",
+  "Decines-Charpieu": "Décines-Charpieu",
+  "Echirolles": "Échirolles",
+  "Ecully": "Écully",
+  "Epernay": "Épernay",
+  "Ile-de-France": "Île-de-France",
+  "La Talaudiere": "La Talaudière",
+  "Marne-la-Vallee": "Marne-la-Vallée",
+  "Nimes": "Nîmes",
+  "Orleans": "Orléans",
+  "Oullins-Pierre-Benite": "Oullins-Pierre-Bénite",
+  "Provence-Alpes-Cote d'Azur": "Provence-Alpes-Côte d'Azur",
+  "Rhone": "Rhône",
+  "Saint-Egreve": "Saint-Égrève",
+  "Saint-Etienne": "Saint-Étienne",
+  "Saint-Martin-d'Heres": "Saint-Martin-d'Hères",
+  "Sainte-Foy-les-Lyon": "Sainte-Foy-lès-Lyon",
+  "Venissieux": "Vénissieux",
+}
+
+export function formatCityLabel(value: string) {
+  return frenchLabelOverrides[value] || value
+}
+
+export function getCityDisplayConfig(config: CarteGriseCityPageConfig): CarteGriseCityPageConfig {
+  return {
+    ...config,
+    city: formatCityLabel(config.city),
+    department_name: formatCityLabel(config.department_name),
+    region: formatCityLabel(config.region),
+    nearby_towns: config.nearby_towns.map(formatCityLabel),
+    target_queries: config.target_queries.map(formatCityLabel),
+    office_city: config.office_city ? formatCityLabel(config.office_city) : config.office_city,
+  }
+}
+
 export function hasVerifiedOffice(config: CarteGriseCityPageConfig) {
   return Boolean(
-    config.has_physical_office ||
-      (config.office_address && config.office_postal_code && config.office_city && config.office_phone),
+    config.has_physical_office &&
+      config.office_address &&
+      config.office_postal_code &&
+      config.office_city
   )
 }
 
@@ -36,56 +80,68 @@ export function getCarteGriseCityPageConfig(slug: string) {
   return carteGriseCityPageConfigs[slug]
 }
 
+export function buildCityCanonicalPath(config: CarteGriseCityPageConfig) {
+  return `/carte-grise-${config.slug}`
+}
+
 export function buildCityPageTitle(config: CarteGriseCityPageConfig) {
-  return `Carte grise ${config.city} en ligne`
+  const city = formatCityLabel(config.city)
+  return `Carte grise ${city} en ligne`
 }
 
 export function buildCityPageDescription(config: CarteGriseCityPageConfig) {
-  return `${config.target_queries[0]} : changement de titulaire, duplicata, certificat provisoire et accompagnement en ligne dans le ${config.department_name} (${config.department_code}).`
+  const city = formatCityLabel(config.city)
+  return `Carte grise à ${city} et dans les environs : changement de titulaire, duplicata, adresse, CPI WW et véhicule importé. Démarche en ligne, accompagnement téléphone et WhatsApp.`
 }
 
 export function buildCityPageH1(config: CarteGriseCityPageConfig) {
-  return `Carte grise ${config.city}`
+  const city = formatCityLabel(config.city)
+  return `Carte grise à ${city} : faites votre démarche en ligne`
+}
+
+export function buildNearbyIntro(config: CarteGriseCityPageConfig) {
+  const city = formatCityLabel(config.city)
+  const department = formatCityLabel(config.department_name)
+  const nearby = config.nearby_towns.slice(0, 4).map(formatCityLabel)
+  if (!nearby.length) return `Vous habitez ${city} ou les environs ?`
+  return `Vous habitez ${city}, ${nearby.join(", ")} ou le département ${department} ?`
 }
 
 export function buildCityPageIntro(config: CarteGriseCityPageConfig) {
-  const officeSentence =
-    hasVerifiedOffice(config) && config.office_city
-      ? ` Une adresse vérifiée sur Google Maps est disponible à ${config.office_city} pour orienter les automobilistes qui souhaitent un repérage local.`
-      : " Le dossier se prépare en ligne et l'accompagnement reste disponible à distance pour tout le secteur."
-
-  return `${BUSINESS_NAME} accompagne les automobilistes de ${config.city}, du ${config.department_name} et de toute la région ${config.region} pour les démarches de carte grise les plus courantes : changement de titulaire, duplicata et certificat provisoire. Vous transmettez vos pièces en ligne, votre dossier est vérifié avant dépôt et vous gardez un suivi clair du début à la fin.${officeSentence}`
+  return `${buildNearbyIntro(config)} ${BUSINESS_NAME} vous accompagne à distance pour votre carte grise, duplicata, changement d'adresse, véhicule importé et CPI WW.`
 }
 
 export function buildCityPageFaqs(config: CarteGriseCityPageConfig) {
-  const nearbyPrimary = config.nearby_towns.slice(0, 6).join(", ")
-  const nearbyExtended = config.nearby_towns.slice(6).join(", ")
-
+  const display = getCityDisplayConfig(config)
   return [
     {
-      question: `Comment faire une carte grise depuis ${config.city} ?`,
-      answer: `Depuis ${config.city}, vous pouvez lancer votre dossier en ligne, envoyer les pièces demandées et faire vérifier la conformité des documents avant traitement. Le service couvre tout le ${config.department_name}.`,
+      question: `Puis-je faire ma carte grise à ${display.city} sans me déplacer ?`,
+      answer: `Oui. La démarche peut être préparée en ligne. ${BUSINESS_NAME} vous accompagne à distance pour constituer votre dossier.`,
     },
     {
-      question: `Quels documents faut-il pour une carte grise à ${config.city} ?`,
-      answer: `Les pièces varient selon la démarche, mais il faut généralement une pièce d'identité, un justificatif de domicile, l'ancienne carte grise, un certificat de cession et, selon le cas, un contrôle technique valide.`,
+      question: `Le service couvre-t-il ${display.city} et les environs ?`,
+      answer: `Oui. Le service est accessible aux habitants de ${display.city}${display.nearby_towns.length ? `, ${display.nearby_towns.slice(0, 6).join(", ")}` : ""} et des communes voisines, selon les informations de votre dossier.`,
     },
     {
-      question: `Avez-vous un bureau carte grise à ${config.city} ?`,
+      question: `Quels documents préparer pour un véhicule acheté d'occasion à ${display.city} ?`,
       answer:
-        hasVerifiedOffice(config) && config.office_address && config.office_postal_code && config.office_city && config.office_phone
-          ? `Oui. Une adresse vérifiée sur Google Maps est disponible au ${config.office_address}, ${config.office_postal_code} ${config.office_city}. Vous pouvez aussi joindre l'équipe au ${config.office_phone}.`
-          : `Le service pour ${config.city} fonctionne principalement en ligne avec un accompagnement à distance et un suivi de dossier clair pour tout le ${config.department_name}.`,
+        "Il faut généralement l'ancienne carte grise, le certificat de cession, une pièce d'identité, un justificatif de domicile, le contrôle technique si applicable et le mandat d'immatriculation.",
     },
     {
-      question: `Intervenez-vous aussi autour de ${config.city} ?`,
-      answer: `Oui, les demandes peuvent aussi être accompagnées pour les automobilistes de ${config.nearby_towns.join(", ")} et des communes voisines du ${config.department_name}.`,
+      question: `Combien coûte une carte grise à ${display.city} ?`,
+      answer:
+        "Le coût dépend du véhicule, de la démarche, du département et des taxes applicables. Les frais de prestation Bureau Immatriculation sont affichés séparément avant validation.",
     },
     {
-      question: "Y a-t-il un service de carte grise autour de moi ?",
-      answer: nearbyExtended
-        ? `Oui. Si vous êtes à ${config.city}, le service couvre ${config.city} même, y compris autour du centre-ville, ainsi que des communes proches comme ${nearbyPrimary} et un rayon plus large incluant ${nearbyExtended}.`
-        : `Oui. Si vous êtes à ${config.city}, le service couvre ${config.city} même, y compris autour du centre-ville, ainsi que des communes proches comme ${nearbyPrimary}.`,
+      question: `Puis-je faire un CPI WW pour un véhicule importé à ${display.city} ?`,
+      answer:
+        "Oui, Bureau Immatriculation peut vous accompagner pour une demande de CPI WW ou une démarche liée à un véhicule importé, sous réserve d'un dossier complet.",
+    },
+    {
+      question: `${BUSINESS_NAME} a-t-il une agence à ${display.city} ?`,
+      answer: hasVerifiedOffice(config)
+        ? `Une adresse vérifiée est renseignée comme ${companyConfig.legalAddress.label.toLowerCase()} ou repère professionnel : ${config.office_address}, ${config.office_postal_code} ${display.office_city}. Cette mention ne crée pas de promesse de guichet administratif.`
+        : `Non, cette page présente un service privé en ligne accessible depuis ${display.city}. Aucun guichet physique à ${display.city} n'est revendiqué sur cette page.`,
     },
   ]
 }
@@ -93,7 +149,7 @@ export function buildCityPageFaqs(config: CarteGriseCityPageConfig) {
 export function buildCityPageMetadata(config: CarteGriseCityPageConfig): Metadata {
   const title = buildCityPageTitle(config)
   const description = buildCityPageDescription(config)
-  const url = `${BUSINESS_URL}/carte-grise-${config.slug}`
+  const url = `${BUSINESS_URL}${buildCityCanonicalPath(config)}`
 
   return {
     title,
@@ -127,55 +183,38 @@ export function buildCityPageMetadata(config: CarteGriseCityPageConfig): Metadat
 }
 
 export function buildCityPageSchemas(config: CarteGriseCityPageConfig) {
-  const pageUrl = `${BUSINESS_URL}/carte-grise-${config.slug}`
+  const pageUrl = `${BUSINESS_URL}${buildCityCanonicalPath(config)}`
   const faqs = buildCityPageFaqs(config)
+  const display = getCityDisplayConfig(config)
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Accueil",
-        item: BUSINESS_URL,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Carte grise",
-        item: `${BUSINESS_URL}/carte-grise`,
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: `Carte grise ${config.city}`,
-        item: pageUrl,
-      },
+      { "@type": "ListItem", position: 1, name: "Accueil", item: BUSINESS_URL },
+      { "@type": "ListItem", position: 2, name: "Carte grise", item: `${BUSINESS_URL}/carte-grise` },
+      { "@type": "ListItem", position: 3, name: `Carte grise ${display.city}`, item: pageUrl },
     ],
   }
 
   const organizationSchema: Record<string, unknown> = {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": "ProfessionalService",
     name: BUSINESS_NAME,
     url: BUSINESS_URL,
     email: BUSINESS_EMAIL,
-    areaServed: `${config.city}, ${config.department_name}, ${config.region}`,
-  }
-
-  if (hasVerifiedOffice(config) && config.office_address && config.office_postal_code && config.office_city) {
-    organizationSchema.address = {
+    telephone: companyConfig.phoneDisplay,
+    areaServed: {
+      "@type": "AdministrativeArea",
+      name: `${display.city}, ${display.department_name}, ${display.region}`,
+    },
+    address: {
       "@type": "PostalAddress",
-      streetAddress: config.office_address,
-      postalCode: config.office_postal_code,
-      addressLocality: config.office_city,
+      streetAddress: companyConfig.legalAddress.street,
+      postalCode: companyConfig.legalAddress.postalCode,
+      addressLocality: companyConfig.legalAddress.city,
       addressCountry: "FR",
-    }
-  }
-
-  if (hasVerifiedOffice(config) && config.office_phone) {
-    organizationSchema.telephone = config.office_phone
+    },
   }
 
   const faqSchema = {

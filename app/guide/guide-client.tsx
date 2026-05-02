@@ -92,7 +92,7 @@ export default function GuideClientPage() {
                   </div>
                   <div className="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full backdrop-blur-sm">
                     <BadgeCheck className="w-4 h-4" />
-                    <span>Service agréé</span>
+                    <span>Service privé</span>
                   </div>
                   <div className="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full backdrop-blur-sm">
                     <HelpCircle className="w-4 h-4" />
@@ -333,8 +333,8 @@ export default function GuideClientPage() {
                   <Alert className="border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50">
                     <BadgeCheck className="h-5 w-5 text-blue-600" />
                     <AlertDescription className="text-blue-800 font-medium">
-                      Notre service est agréé par le Ministère de l'Intérieur sous le numéro SIV  279558. Toutes nos
-                      démarches respectent strictement la réglementation en vigueur.
+                      Bureau Immatriculation est un service privé indépendant, non affilié à l'ANTS. Le montant final est
+                      affiché avant validation, avec les frais de prestation séparés des taxes et redevances officielles.
                     </AlertDescription>
                   </Alert>
                 </CardContent>
@@ -352,7 +352,7 @@ export default function GuideClientPage() {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <OrderNowButton serviceType="CPI WW Standard" className="bg-white text-blue-600 hover:bg-gray-100 shadow-lg hover:shadow-xl transition-all duration-300 px-8 py-3" size="lg">
-                    <span className="flex items-center gap-2">Commander maintenant<ArrowRight className="h-5 w-5" /></span>
+                    <span className="flex items-center gap-2">Démarrer mon dossier<ArrowRight className="h-5 w-5" /></span>
                   </OrderNowButton>
                   <Button
                     asChild

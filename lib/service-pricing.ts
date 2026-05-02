@@ -1,3 +1,5 @@
+import { serviceConfigs } from "@/lib/config/services"
+
 export type NormalizedServiceType =
   | "cpi-ww-standard"
   | "carte-grise"
@@ -17,63 +19,16 @@ export type ServicePricing = {
   amountCents: number
 }
 
-const servicePricingMap: Record<NormalizedServiceType, ServicePricing> = {
-  "cpi-ww-standard": {
-    normalizedType: "cpi-ww-standard",
-    label: "CPI WW Standard",
-    amountCents: 9995,
-  },
-  "carte-grise": {
-    normalizedType: "carte-grise",
-    label: "Carte Grise",
-    amountCents: 3995,
-  },
-  "changement-adresse": {
-    normalizedType: "changement-adresse",
-    label: "Changement d'adresse",
-    amountCents: 1995,
-  },
-  "declaration-achat": {
-    normalizedType: "declaration-achat",
-    label: "Declaration d'achat",
-    amountCents: 1995,
-  },
-  cession: {
-    normalizedType: "cession",
-    label: "Cession de vehicule",
-    amountCents: 1995,
-  },
-  "quitus-fiscal": {
-    normalizedType: "quitus-fiscal",
-    label: "Quitus Fiscal",
-    amountCents: 3995,
-  },
-  "carte-grise-finale-voiture-importee": {
-    normalizedType: "carte-grise-finale-voiture-importee",
-    label: "Carte grise finale - voiture importée",
-    amountCents: 4995,
-  },
-  "lever-immobilisation": {
-    normalizedType: "lever-immobilisation",
-    label: "Lever d'immobilisation",
-    amountCents: 6995,
-  },
-  "duplicata-carte-grise": {
-    normalizedType: "duplicata-carte-grise",
-    label: "Duplicata de carte grise",
-    amountCents: 6395,
-  },
-  "succession-heritage": {
-    normalizedType: "succession-heritage",
-    label: "Succession - heritage",
-    amountCents: 4995,
-  },
-  "transformation-2-5-places": {
-    normalizedType: "transformation-2-5-places",
-    label: "2 places a 5 places",
-    amountCents: 5995,
-  },
-}
+const servicePricingMap = Object.fromEntries(
+  Object.values(serviceConfigs).map((service) => [
+    service.normalizedType,
+    {
+      normalizedType: service.normalizedType,
+      label: service.serviceType,
+      amountCents: service.amountCents,
+    },
+  ])
+) as Record<NormalizedServiceType, ServicePricing>
 
 export function normalizeServiceType(type: string): NormalizedServiceType | null {
   const normalized = normalizeString(type)

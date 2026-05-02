@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Send, UserCheck, Timer, Download, MapPin, Shield, Phone, CheckCircle } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "CPI WW Metz - Immatriculation Temporaire Moselle | Service Agréé SIV",
+  title: "CPI WW Metz - Immatriculation temporaire en ligne",
   description:
     "Service CPI WW à Metz. Immatriculation temporaire pour véhicules importés, certificat provisoire WW, traitement rapide 24-48h en Moselle.",
   openGraph: {
@@ -39,28 +39,15 @@ export const metadata: Metadata = {
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "LocalBusiness",
+  "@type": "Service",
   name: "CPI WW Metz",
   description:
-    "Immatriculation temporaire (CPI WW) à Metz pour véhicules importés, traitement 24-48h, service agréé SIV.",
+    "Immatriculation temporaire (CPI WW) à Metz pour véhicules importés, traitement 24-48h après dossier complet.",
   url: "https://bureau-immatriculation.fr/cpi-ww-metz",
   telephone: "+33 7 56 89 89 50",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "Centre-ville",
-    addressLocality: "Metz",
-    postalCode: "57000",
-    addressRegion: "Grand Est",
-    addressCountry: "FR",
-  },
   areaServed: {
-    "@type": "GeoCircle",
-    geoMidpoint: {
-      "@type": "GeoCoordinates",
-      latitude: 49.119,
-      longitude: 6.175,
-    },
-    geoRadius: "50000",
+    "@type": "AdministrativeArea",
+    name: "Metz et Moselle",
   },
   openingHoursSpecification: [
     {
@@ -84,7 +71,7 @@ export default function CpiWwMetzPage() {
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-12">
               <Badge variant="secondary" className="mb-4 bg-blue-100 text-blue-800 hover:bg-blue-200">
-                Service Agréé SIV - Metz
+                Service en ligne - Metz
               </Badge>
               <h1 className="text-4xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">
                 CPI WW Metz
@@ -168,13 +155,13 @@ export default function CpiWwMetzPage() {
                   <CardTitle className="flex items-center gap-2">
                     <Shield className="h-6 w-6 text-green-600" /> Pourquoi nous choisir
                   </CardTitle>
-                  <CardDescription>Service officiel CPI WW</CardDescription>
+                  <CardDescription>Service privé indépendant</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <ul className="space-y-2 text-sm text-gray-700">
                     <li className="flex items-start gap-3">
                       <CheckCircle className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" />
-                      Agréé SIV, traitement sécurisé
+                      Dossier vérifié, traitement sécurisé
                     </li>
                     <li className="flex items-start gap-3">
                       <CheckCircle className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" />
@@ -198,7 +185,7 @@ export default function CpiWwMetzPage() {
                 <CardContent>
                   <div className="space-y-3 text-center">
                     <p className="text-lg text-blue-600 font-bold">07 56 89 89 50</p>
-                    <p className="text-sm text-slate-600">Service agréé SIV</p>
+                    <p className="text-sm text-slate-600">Service privé indépendant</p>
                     <Button className="w-full bg-blue-600 hover:bg-blue-700" asChild>
                       <a href="tel:+330756898950">Appeler</a>
                     </Button>

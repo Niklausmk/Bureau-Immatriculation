@@ -2,61 +2,56 @@ import type { Metadata } from "next"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { CheckCircle, Clock, FileText, MapPin, Phone, Star, ArrowRight, Car, Building, Users, Shield, Euro, Truck, CreditCard, UserCheck, BadgeCheck, Clipboard, Timer, Send, Download } from "lucide-react"
+import { FileText, Phone, ArrowRight, Users, Shield, UserCheck, Timer, Send, Download } from "lucide-react"
 import { Footer } from "@/components/footer"
-import { OrderNowButton } from "@/components/order-form-provider"
 import { AnimatedSection } from "@/components/animated-section"
 import Link from "next/link"
 import ServicesGrid from "@/components/services-grid"
+import { companyConfig, siteUrl } from "@/lib/config/company"
 
 export const metadata: Metadata = {
-  title: "Nos Services Carte Grise - CPI WW Reims | Immatriculation Temporaire & Carte Grise en Ligne",
+  title: "Services carte grise en ligne | Bureau Immatriculation",
   description:
-    "Services complets de carte grise en ligne, immatriculation temporaire, changement carte grise, duplicata carte grise et certificat provisoire. Service agréé SIV dans la Marne.",
+    "Services de carte grise en ligne : changement de titulaire, duplicata, changement d'adresse, CPI WW, véhicule importé et quitus fiscal. Devis clair avant paiement.",
   openGraph: {
-    title: "Nos Services Carte Grise - CPI WW Reims | Carte Grise en Ligne & Immatriculation Temporaire",
+    title: "Services carte grise en ligne | Bureau Immatriculation",
     description:
-      "Services complets de carte grise en ligne, changement carte grise, duplicata carte grise et immatriculation temporaire. Service agréé SIV dans la Marne.",
-    url: "https://bureau-immatriculation.fr/services",
+      "Services de carte grise en ligne, changement de titulaire, duplicata, changement d'adresse et CPI WW. Service privé indépendant, non affilié à l'ANTS.",
+    url: `${siteUrl}/services`,
     images: [
       {
         url: "/CPI WW-carte grise.png",
         width: 1200,
         height: 630,
-        alt: "Services CPI WW Reims - Immatriculation Temporaire et Carte Grise",
+        alt: "Services Bureau Immatriculation",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Nos Services - CPI WW Reims",
-    description: "Découvrez tous nos services d'immatriculation temporaire et carte grise. Service agréé SIV dans la Marne.",
+    title: "Services carte grise en ligne | Bureau Immatriculation",
+    description: "Découvrez les services d'immatriculation Bureau Immatriculation. Service privé indépendant, non affilié à l'ANTS.",
   },
   alternates: {
-    canonical: "https://bureau-immatriculation.fr/services",
+    canonical: `${siteUrl}/services`,
   },
 }
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Service",
-  "name": "Services CPI WW Reims",
-  "description": "Services complets d'immatriculation temporaire, carte grise et démarches administratives automobiles",
-  "url": "https://bureau-immatriculation.fr/services",
+  "name": "Services Bureau Immatriculation",
+  "description": "Services de carte grise, démarches d'immatriculation et accompagnement automobile en ligne",
+  "url": `${siteUrl}/services`,
   "provider": {
     "@type": "Organization",
-    "name": "Bureau Immatriculation",
-    "telephone": "+33756898950"
+    "name": companyConfig.name,
+    "telephone": companyConfig.phoneDisplay
   },
-  "serviceType": "Immatriculation temporaire et services automobiles",
+  "serviceType": "Carte grise et démarches d'immatriculation",
   "areaServed": {
-    "@type": "GeoCircle",
-    "geoMidpoint": {
-      "@type": "GeoCoordinates",
-      "latitude": 49.2583,
-      "longitude": 4.0317
-    },
-    "geoRadius": "50000"
+    "@type": "Country",
+    "name": "France"
   }
 }
 
@@ -74,13 +69,13 @@ export default function ServicesPage() {
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-16">
               <Badge variant="secondary" className="mb-4 bg-blue-100 text-blue-800 hover:bg-blue-200">
-                Service Agréé SIV
+                Service privé indépendant
               </Badge>
               <h1 className="text-4xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">
                 Nos Services
               </h1>
               <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-                CPI WW Reims vous accompagne dans toutes vos démarches d'immatriculation temporaire et de carte grise avec un service professionnel et certifié.
+                Bureau Immatriculation vous accompagne dans vos démarches de carte grise avec un devis clair avant paiement et un support téléphone ou WhatsApp.
               </p>
             </div>
           </div>
@@ -128,22 +123,22 @@ export default function ServicesPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Shield className="h-5 w-5 text-green-600" />
-                    Garanties & Assurances
+                    Clarté & accompagnement
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <ul className="space-y-2">
                     <li className="flex items-center gap-2">
                       <ArrowRight className="h-4 w-4 text-green-600" />
-                      <span>Service certifié ISO 9001</span>
+                      <span>Service privé indépendant, non affilié à l'ANTS</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <ArrowRight className="h-4 w-4 text-green-600" />
-                      <span>Garantie délais</span>
+                      <span>Délais dépendants d'un dossier complet</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <ArrowRight className="h-4 w-4 text-green-600" />
-                      <span>Remboursement si échec</span>
+                      <span>Montant affiché avant validation</span>
                     </li>
                   </ul>
                 </CardContent>

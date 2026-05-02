@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "CPI WW Châlons-en-Champagne - Immatriculation Temporaire Marne | Service Agréé",
+  title: "CPI WW Châlons-en-Champagne - Immatriculation temporaire en ligne",
   description: "Service CPI WW à Châlons-en-Champagne. Immatriculation temporaire rapide pour véhicules importés. Intervention dans toute la Marne depuis Châlons-en-Champagne.",
   openGraph: {
     title: "CPI WW Châlons-en-Champagne - Immatriculation Temporaire",

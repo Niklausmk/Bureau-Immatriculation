@@ -6,9 +6,12 @@ import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
 import { Navigation } from "@/components/navigation"
 import { Suspense } from "react"
-import { WhatsAppButton } from "@/components/whatsapp-button";
-import { OrderFormProvider } from "@/components/order-form-provider";
-import { Toaster } from "@/components/ui/toaster";
+import { WhatsAppButton } from "@/components/whatsapp-button"
+import { OrderFormProvider } from "@/components/order-form-provider"
+import { Toaster } from "@/components/ui/toaster"
+import { CallbackProvider } from "@/components/callback-provider"
+import { MobileStickyCta } from "@/components/mobile-sticky-cta"
+import { companyConfig } from "@/lib/config/company"
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://bureau-immatriculation.fr"),
@@ -17,7 +20,7 @@ export const metadata: Metadata = {
     template: "%s | Bureau Immatriculation",
   },
   description:
-    "Service national de carte grise en ligne : changement de titulaire, duplicata, changement d'adresse, véhicule importé et CPI WW partout en France.",
+    "Démarrez votre carte grise en ligne avec Bureau Immatriculation : changement de titulaire, duplicata, adresse, véhicule importé et CPI WW. Service privé, devis clair avant paiement.",
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
@@ -42,7 +45,7 @@ export const metadata: Metadata = {
     siteName: "Bureau Immatriculation",
     title: "Carte grise en ligne | Bureau Immatriculation",
     description:
-      "Service national de carte grise en ligne, véhicule importé et immatriculation temporaire partout en France.",
+      "Service privé de carte grise en ligne, véhicule importé et immatriculation temporaire partout en France.",
     images: [
       {
         url: "/CPI WW-carte grise.png",
@@ -55,7 +58,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Carte grise en ligne | Bureau Immatriculation",
-    description: "Service national de carte grise en ligne, véhicule importé et CPI WW partout en France.",
+    description: "Service privé de carte grise en ligne, véhicule importé et CPI WW partout en France.",
     images: ["/CPI WW-carte grise.png"],
   },
   robots: {
@@ -100,37 +103,42 @@ export default function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "Organization",
-              name: "Bureau Immatriculation",
-              description: "Service national de carte grise en ligne, véhicules importés et immatriculation temporaire.",
+              name: companyConfig.name,
+              description: "Service privé de carte grise en ligne, véhicules importés et immatriculation temporaire.",
               url: "https://bureau-immatriculation.fr",
               logo: "https://bureau-immatriculation.fr/logo.png",
               contactPoint: {
                 "@type": "ContactPoint",
-                telephone: "+33 07 56 89 89 50",
+                telephone: companyConfig.phoneDisplay,
                 contactType: "service client",
                 availableLanguage: "fr",
               },
               address: {
                 "@type": "PostalAddress",
-                streetAddress: "83 ter rue Ernest Renan",
-                postalCode: "51100",
+                streetAddress: companyConfig.legalAddress.street,
+                postalCode: companyConfig.legalAddress.postalCode,
                 addressCountry: "FR",
-                addressLocality: "Reims",
+                addressLocality: companyConfig.legalAddress.city,
               },
-              email: "contact@bureau-immatriculation.fr",
+              email: companyConfig.email,
+              areaServed: "France",
+              slogan: companyConfig.legalDisclaimer,
             }),
           }}
         />
       </head>
       <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable}`}>
         <OrderFormProvider>
-          <Suspense fallback={<div>Chargement...</div>}>
-            <Navigation />
-            {children}
-          </Suspense>
-          <Analytics />
-          <WhatsAppButton />
-          <Toaster />
+          <CallbackProvider>
+            <Suspense fallback={<div>Chargement...</div>}>
+              <Navigation />
+              {children}
+            </Suspense>
+            <Analytics />
+            <WhatsAppButton />
+            <MobileStickyCta />
+            <Toaster />
+          </CallbackProvider>
         </OrderFormProvider>
       </body>
     </html>

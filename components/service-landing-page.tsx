@@ -8,8 +8,15 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Footer } from "@/components/footer"
 import { OrderNowButton } from "@/components/order-form-provider"
+import { PricingTransparency } from "@/components/pricing-transparency"
+import { serviceConfigs, formatServicePrice } from "@/lib/config/services"
+import { normalizeServiceType } from "@/lib/service-pricing"
+import { companyConfig } from "@/lib/config/company"
 
 export function ServiceLandingPage({ config }: { config: ServiceLandingPageConfig }) {
+  const normalizedType = normalizeServiceType(config.serviceType)
+  const sharedService = normalizedType ? serviceConfigs[normalizedType] : null
+  const displayPrice = sharedService ? `${formatServicePrice(sharedService.amountCents)} TTC` : config.price
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -19,12 +26,12 @@ export function ServiceLandingPage({ config }: { config: ServiceLandingPageConfi
     provider: {
       "@type": "Organization",
       name: "Bureau Immatriculation",
-      telephone: "+33756898950",
+      telephone: companyConfig.phoneDisplay,
     },
     offers: {
       "@type": "Offer",
       priceCurrency: "EUR",
-      description: config.price,
+      description: displayPrice,
     },
   }
 
@@ -71,7 +78,7 @@ export function ServiceLandingPage({ config }: { config: ServiceLandingPageConfi
                 <ShieldCheck className="h-7 w-7 text-blue-700" />
                 <div>
                   <h2 className="text-2xl font-bold text-slate-950">Ce service comprend</h2>
-                  <p className="text-sm text-slate-600">{config.price}</p>
+                  <p className="text-sm text-slate-600">{displayPrice}</p>
                 </div>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -84,6 +91,7 @@ export function ServiceLandingPage({ config }: { config: ServiceLandingPageConfi
                   </Card>
                 ))}
               </div>
+              <PricingTransparency className="mt-6" />
             </div>
 
             <Card className="rounded-lg">

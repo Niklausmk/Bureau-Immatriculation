@@ -1,13 +1,14 @@
 import type { Metadata } from "next"
 import ContactClientPage from "./contact-client"
+import { companyConfig, siteUrl } from "@/lib/config/company"
 
 export const metadata: Metadata = {
-  title: "Contact Bureau Carte Grise Reims - Service Client Carte Grise & Mentions Légales",
-  description: "Contactez notre bureau carte grise Reims pour vos démarches carte grise en ligne : +33 07 56 89 89 50, contact@bureau-immatriculation.fr. Service agréé SIV. Changement carte grise, duplicata carte grise.",
+  title: "Contact | Bureau Immatriculation",
+  description: `Contactez ${companyConfig.name} pour vos démarches de carte grise en ligne : ${companyConfig.phoneDisplay}, ${companyConfig.email}. Service privé indépendant, non affilié à l'ANTS.`,
   openGraph: {
-    title: "Contact Bureau Carte Grise Reims - Service Client Carte Grise & Mentions Légales",
-  description: "Contactez notre bureau carte grise Reims pour vos démarches carte grise en ligne. Service agréé SIV. Réponse sous 2h ouvrées.",
-    url: "https://bureau-immatriculation.fr/contact",
+    title: "Contact | Bureau Immatriculation",
+  description: "Contactez Bureau Immatriculation pour vos démarches de carte grise en ligne. Service privé indépendant, non affilié à l'ANTS.",
+    url: `${siteUrl}/contact`,
     images: [
       {
         url: "/european-car-registration-office-professional.jpg",
@@ -19,11 +20,11 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Contact Bureau Carte Grise Reims - Service Client",
-    description: "Contactez notre bureau carte grise Reims. Réponse sous 2h ouvrées.",
+    title: "Contact | Bureau Immatriculation",
+    description: "Contactez Bureau Immatriculation pour vos démarches de carte grise en ligne.",
   },
   alternates: {
-    canonical: "https://bureau-immatriculation.fr/contact",
+    canonical: `${siteUrl}/contact`,
   },
 }
 

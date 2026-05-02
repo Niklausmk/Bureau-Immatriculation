@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import BreadcrumbSchema from "../../components/breadcrumb-schema"
 
 export const metadata: Metadata = {
-  title: "CPI WW Witry-lès-Reims - Immatriculation Temporaire Rapide | Service Agréé Marne",
+  title: "CPI WW Witry-lès-Reims - Immatriculation temporaire en ligne",
   description:
     "Service professionnel CPI WW à Witry-lès-Reims. Immatriculation temporaire pour véhicules importés dans la Marne. Intervention rapide à Witry-lès-Reims, Cernay-lès-Reims, Bétheny, Taissy.",
   openGraph: {

@@ -40,7 +40,7 @@ export type CarteGriseCtteBodyCode = {
   label: string
 }
 
-export const CARTE_GRISE_SERVICE_FEE = 39.95
+export const CARTE_GRISE_SERVICE_FEE = serviceConfigs["carte-grise"].amountCents / 100
 export const CARTE_GRISE_MANAGEMENT_TAX = 11
 export const CARTE_GRISE_DELIVERY_FEE = 2.76
 export const CARTE_GRISE_VP_COEFFICIENT = {
@@ -433,3 +433,4 @@ export const carteGriseCtteBodyCodes: CarteGriseCtteBodyCode[] = [
   { id: "camion-ba", label: "Carrosserie camion (BA)" },
   { id: "other", label: "Autre" },
 ]
+import { serviceConfigs } from "@/lib/config/services"

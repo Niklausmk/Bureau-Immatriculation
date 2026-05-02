@@ -3,9 +3,11 @@
 import { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Button } from "@/components/ui/button"
 import { Menu, X, Shield, Phone, Award } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { CallbackButton } from "@/components/callback-provider"
+import { companyConfig } from "@/lib/config/company"
+import { trackEvent } from "@/lib/analytics"
 
 const navItems = [
   { href: "/", label: "Accueil" },
@@ -33,7 +35,7 @@ export function Navigation() {
                 <Shield className="h-7 w-7" />
               </div>
               <div>
-                <div className="font-bold text-xl text-foreground">Bureau-Immatriculation</div>
+                <div className="font-bold text-xl text-foreground">Bureau Immatriculation</div>
                 <div className="text-xs text-muted-foreground flex items-center gap-1">
                   <Award className="h-3 w-3" />
                   
@@ -55,13 +57,21 @@ export function Navigation() {
                   {item.label}
                 </Link>
               ))}
-              <div className="flex items-center space-x-2 text-sm text-muted-foreground bg-muted px-3 py-2 rounded-lg">
+              <a
+                href={companyConfig.phoneHref}
+                onClick={() => trackEvent("phone_click", { source: "header" })}
+                className="flex items-center space-x-2 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
                 <Phone className="h-4 w-4" />
-                <span className="font-medium">+33 07 56 89 89 50</span>
-              </div>
-              <Button asChild className="bg-primary hover:bg-primary/90 shadow-sm">
-                <Link href="/services">Commander maintenant</Link>
-              </Button>
+                <span className="font-medium">{companyConfig.phoneDisplay}</span>
+              </a>
+              <CallbackButton
+                source="header"
+                eventName="header_callback_cta_click"
+                className="bg-primary shadow-sm hover:bg-primary/90"
+              >
+                Être rappelé
+              </CallbackButton>
             </div>
 
             {/* Mobile menu button */}
@@ -94,14 +104,22 @@ export function Navigation() {
                   {item.label}
                 </Link>
               ))}
-              <div className="px-3 py-3 text-sm text-muted-foreground flex items-center space-x-2 bg-muted rounded-lg">
+              <a
+                href={companyConfig.phoneHref}
+                onClick={() => trackEvent("phone_click", { source: "mobile_header" })}
+                className="flex items-center space-x-2 rounded-lg bg-muted px-3 py-3 text-sm text-muted-foreground"
+              >
                 <Phone className="h-4 w-4" />
-                <span className="font-medium">+33 07 56 89 89 50</span>
-              </div>
+                <span className="font-medium">{companyConfig.phoneDisplay}</span>
+              </a>
               <div className="px-3 py-2">
-                <Button asChild className="w-full bg-primary hover:bg-primary/90">
-                  <Link href="/services">Commander maintenant</Link>
-                </Button>
+                <CallbackButton
+                  source="mobile_header"
+                  eventName="header_callback_cta_click"
+                  className="w-full bg-primary hover:bg-primary/90"
+                >
+                  Être rappelé
+                </CallbackButton>
               </div>
             </div>
           </div>

@@ -122,7 +122,7 @@ export default function NouvelleReglementation2024Page() {
                 </p>
                 
                 <p>
-                  CPI WW Reims, en tant que service agréé SIV, vous accompagne dans la compréhension 
+                  Bureau Immatriculation, en tant que service privé indépendant, vous accompagne dans la compréhension 
                   et l'application de ces nouvelles dispositions pour faciliter vos démarches 
                   d'immatriculation temporaire dans la Marne.
                 </p>

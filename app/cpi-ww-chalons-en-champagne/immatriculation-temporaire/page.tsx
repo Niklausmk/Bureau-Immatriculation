@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import BreadcrumbSchema from "../../../components/breadcrumb-schema"
 
 export const metadata: Metadata = {
-  title: "CPI WW Châlons-en-Champagne - Immatriculation Temporaire | Service Agréé Marne",
+  title: "CPI WW Châlons-en-Champagne - Immatriculation temporaire en ligne",
   description:
     "Service professionnel CPI WW à Châlons-en-Champagne. Immatriculation temporaire rapide pour véhicules importés. Intervention depuis Châlons dans toute la Marne (Sarry, Saint-Memmie, Compertrix, Fagnières).",
   openGraph: {

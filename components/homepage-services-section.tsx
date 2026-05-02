@@ -1,206 +1,126 @@
 "use client"
 
+import Link from "next/link"
 import { motion } from "framer-motion"
 import {
   ArrowRight,
   Car,
-  Clipboard,
   FileCheck,
   FileText,
   Gavel,
+  Home,
   MapPin,
   Scale,
   UserCheck,
-  Users,
   type LucideIcon,
 } from "lucide-react"
 
 import { AnimatedSection } from "@/components/animated-section"
 import { OrderNowButton } from "@/components/order-form-provider"
+import { Button } from "@/components/ui/button"
+import { serviceConfigList, formatServicePrice, type ServiceIntent } from "@/lib/config/services"
+import { trackEvent } from "@/lib/analytics"
 
-type ServiceCardConfig = {
-  title: string
-  description: string
-  price: string
-  priceSuffix?: string
-  badgeClassName: string
-  icon: LucideIcon
-  iconClassName: string
-  serviceType: string
-  delay?: number
+const intentLabels: Record<ServiceIntent, string> = {
+  achat: "J'achète un véhicule",
+  perte: "J'ai perdu ma carte grise",
+  demenagement: "Je déménage",
+  import: "J'importe un véhicule",
+  autre: "Autres démarches",
 }
 
-const serviceCards: ServiceCardConfig[] = [
-  {
-    title: "Carte Grise",
-    description: "Changement de titulaire, duplicata, changement d'adresse et autres d\u00e9marches carte grise pour tous types de v\u00e9hicules.",
-    price: "39,95\u00a0\u20ac",
-    priceSuffix: "TTC",
-    badgeClassName: "bg-blue-100 text-blue-800",
-    icon: Car,
-    iconClassName: "text-blue-600",
-    serviceType: "Carte grise",
-  },
-  {
-    title: "CPI WW Standard",
-    description: "Certificat provisoire d'immatriculation (WW) pour v\u00e9hicules import\u00e9s. Traitement 24-48h.",
-    price: "99,95\u00a0\u20ac",
-    priceSuffix: "TTC",
-    badgeClassName: "bg-green-100 text-green-800",
-    icon: FileText,
-    iconClassName: "text-green-600",
-    serviceType: "CPI WW Standard",
-  },
-  {
-    title: "Changement d'adresse",
-    description: "Mise \u00e0 jour de votre adresse sur votre carte grise.",
-    price: "19,95\u00a0\u20ac",
-    priceSuffix: "TTC",
-    badgeClassName: "bg-purple-100 text-purple-800",
-    icon: MapPin,
-    iconClassName: "text-purple-600",
-    serviceType: "Changement d'adresse",
-    delay: 0.2,
-  },
-  {
-    title: "D\u00e9claration d'achat",
-    description: "D\u00e9claration officielle d'achat de v\u00e9hicule.",
-    price: "19,95\u00a0\u20ac",
-    priceSuffix: "TTC",
-    badgeClassName: "bg-orange-100 text-orange-800",
-    icon: Clipboard,
-    iconClassName: "text-orange-600",
-    serviceType: "D\u00e9claration d'achat",
-    delay: 0.3,
-  },
-  {
-    title: "Cessions de v\u00e9hicule",
-    description: "Formalit\u00e9s de cession pour la vente de votre v\u00e9hicule.",
-    price: "19,95\u00a0\u20ac",
-    priceSuffix: "TTC",
-    badgeClassName: "bg-teal-100 text-teal-800",
-    icon: UserCheck,
-    iconClassName: "text-teal-600",
-    serviceType: "Cession",
-    delay: 0.4,
-  },
-  {
-    title: "Quitus Fiscal",
-    description: "Obtention du Quitus Fiscal pour v\u00e9hicule import\u00e9.",
-    price: "39,95\u00a0\u20ac",
-    priceSuffix: "TTC",
-    badgeClassName: "bg-amber-100 text-amber-800",
-    icon: FileCheck,
-    iconClassName: "text-amber-600",
-    serviceType: "Quitus Fiscal",
-    delay: 0.5,
-  },
-  {
-    title: "Carte grise finale - voiture import\u00e9e",
-    description: "Immatriculation d\u00e9finitive apr\u00e8s certificat WW provisoire pour votre voiture import\u00e9e.",
-    price: "49,95\u00a0\u20ac",
-    priceSuffix: "TTC",
-    badgeClassName: "bg-emerald-100 text-emerald-800",
-    icon: FileCheck,
-    iconClassName: "text-emerald-600",
-    serviceType: "Carte grise finale - voiture import\u00e9e",
-    delay: 0.6,
-  },
-  {
-    title: "Lever d'immobilisation",
-    description: "D\u00e9marche pour faire lever l'immobilisation administrative de votre v\u00e9hicule.",
-    price: "69,95\u00a0\u20ac",
-    priceSuffix: "TTC",
-    badgeClassName: "bg-rose-100 text-rose-800",
-    icon: Gavel,
-    iconClassName: "text-rose-600",
-    serviceType: "Lever d'immobilisation",
-    delay: 0.7,
-  },
-  {
-    title: "Duplicata de carte grise",
-    description: "Remplacement de votre carte grise en cas de perte, vol ou d\u00e9t\u00e9rioration.",
-    price: "63,95\u00a0\u20ac",
-    priceSuffix: "TTC",
-    badgeClassName: "bg-cyan-100 text-cyan-800",
-    icon: FileText,
-    iconClassName: "text-cyan-600",
-    serviceType: "Duplicata de carte grise",
-    delay: 0.8,
-  },
-  {
-    title: "Succession - h\u00e9ritage",
-    description: "Mise \u00e0 jour de la carte grise apr\u00e8s succession ou h\u00e9ritage du v\u00e9hicule.",
-    price: "49,95\u00a0\u20ac",
-    priceSuffix: "TTC",
-    badgeClassName: "bg-pink-100 text-pink-800",
-    icon: Scale,
-    iconClassName: "text-pink-600",
-    serviceType: "Succession - h\u00e9ritage",
-    delay: 0.9,
-  },
-  {
-    title: "2 places \u00e0 5 places",
-    description: "Transformation du nombre de places assises et mise a jour de la carte grise apres modification du vehicule.",
-    price: "59,95\u00a0\u20ac",
-    priceSuffix: "TTC",
-    badgeClassName: "bg-indigo-100 text-indigo-800",
-    icon: Users,
-    iconClassName: "text-indigo-600",
-    serviceType: "2 places \u00e0 5 places",
-    delay: 1,
-  },
-]
+const icons: Record<string, LucideIcon> = {
+  "carte-grise": Car,
+  "duplicata-carte-grise": FileText,
+  "changement-adresse": MapPin,
+  "cpi-ww-standard": FileCheck,
+  "quitus-fiscal": FileCheck,
+  "carte-grise-finale-voiture-importee": FileCheck,
+  "declaration-achat": UserCheck,
+  cession: UserCheck,
+  "lever-immobilisation": Gavel,
+  "succession-heritage": Scale,
+  "transformation-2-5-places": Home,
+}
 
 export function HomepageServicesSection({
   className = "py-32 bg-gradient-to-br from-slate-50 to-gray-100",
+  description = "Choisissez le besoin le plus proche de votre situation. Les frais de prestation sont affichés avant validation.",
+  title = "Démarches disponibles",
 }: {
   className?: string
+  description?: string
+  title?: string
 }) {
+  const groups = Object.entries(intentLabels).map(([intent, label]) => ({
+    intent: intent as ServiceIntent,
+    label,
+    services: serviceConfigList.filter((service) => service.intent === intent),
+  }))
+
   return (
     <AnimatedSection className={className}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-20 text-center">
-          <h2 className="mb-6 text-4xl font-bold lg:text-5xl">Nos Services</h2>
+        <div className="mb-12 text-center">
+          <h2 className="mb-4 text-4xl font-bold lg:text-5xl">{title}</h2>
           <p className="mx-auto max-w-3xl text-xl leading-relaxed text-muted-foreground">
-            {"D\u00e9couvrez notre gamme compl\u00e8te de services d'immatriculation et de carte grise"}
+            {description}
           </p>
         </div>
 
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {serviceCards.map((service) => (
-            <motion.div
-              key={service.title}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: service.delay ?? 0 }}
-              viewport={{ once: true }}
-              className="group flex flex-col overflow-hidden rounded-xl bg-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
-            >
-              <div className="flex flex-1 flex-col p-6">
-                <div className="mb-4 mt-auto flex items-center justify-between">
-                  <span className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium ${service.badgeClassName}`}>
-                    Service Individuel
-                  </span>
-                  <service.icon className={`h-6 w-6 transition-transform duration-300 group-hover:scale-110 ${service.iconClassName}`} />
+        <div className="space-y-12">
+          {groups.map((group) =>
+            group.services.length ? (
+              <section key={group.intent} aria-labelledby={`services-${group.intent}`}>
+                <h3 id={`services-${group.intent}`} className="mb-5 text-2xl font-black text-slate-950">
+                  {group.label}
+                </h3>
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {group.services.map((service, index) => {
+                    const Icon = icons[service.normalizedType] || FileText
+
+                    return (
+                      <motion.article
+                        key={service.normalizedType}
+                        initial={{ opacity: 0, y: 24 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.45, delay: index * 0.05 }}
+                        viewport={{ once: true }}
+                        className="group flex h-full flex-col rounded-lg border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+                      >
+                        <div className="mb-5 flex items-start justify-between gap-4">
+                          <div className="rounded-lg bg-blue-50 p-3 text-blue-700">
+                            <Icon className="h-6 w-6" />
+                          </div>
+                          <div className="text-right">
+                            <p className="text-xs uppercase tracking-[0.18em] text-slate-500">Dès</p>
+                            <p className="text-xl font-black text-primary">{formatServicePrice(service.amountCents)}</p>
+                          </div>
+                        </div>
+
+                        <h4 className="text-xl font-bold text-slate-950">{service.title}</h4>
+                        <p className="mt-3 flex-1 text-sm leading-6 text-slate-600">{service.description}</p>
+
+                        <div className="mt-6 grid gap-2">
+                          <OrderNowButton
+                            className="w-full"
+                            serviceType={service.serviceType}
+                            onClickCapture={() => trackEvent("service_card_click", { service: service.normalizedType })}
+                          >
+                            Démarrer
+                            <ArrowRight className="ml-2 h-4 w-4" />
+                          </OrderNowButton>
+                          <Button asChild variant="link" className="h-auto justify-start p-0 text-sm">
+                            <Link href={service.documentsPath}>Voir les documents</Link>
+                          </Button>
+                        </div>
+                      </motion.article>
+                    )
+                  })}
                 </div>
-
-                <h3 className="mb-3 text-xl font-bold transition-colors duration-300">{service.title}</h3>
-
-                <p className="mb-4 text-gray-600">{service.description}</p>
-
-                <div className="mb-4 flex items-center justify-between">
-                  <span className="text-2xl font-bold text-primary">{service.price}</span>
-                  {service.priceSuffix ? <span className="text-muted-foreground">{service.priceSuffix}</span> : null}
-                </div>
-
-                <OrderNowButton className="w-full" serviceType={service.serviceType}>
-                  Commander
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </OrderNowButton>
-              </div>
-            </motion.div>
-          ))}
+              </section>
+            ) : null
+          )}
         </div>
       </div>
     </AnimatedSection>

@@ -139,11 +139,11 @@ export default function ImmatriculationTemporairePage() {
               <Card className="border-green-200">
                 <CardHeader className="text-center">
                   <Shield className="h-12 w-12 text-green-600 mx-auto mb-4" />
-                  <CardTitle className="text-green-900">Service Agréé</CardTitle>
+                  <CardTitle className="text-green-900">Service privé</CardTitle>
                 </CardHeader>
                 <CardContent className="text-center">
-                  <p className="text-2xl font-bold text-green-600 mb-2">Agréé SIV</p>
-                  <p className="text-gray-600">Habilitation officielle</p>
+                  <p className="text-2xl font-bold text-green-600 mb-2">Indépendant</p>
+                  <p className="text-gray-600">Non affilié à l'ANTS</p>
                 </CardContent>
               </Card>
 

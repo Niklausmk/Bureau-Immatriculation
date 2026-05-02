@@ -4,8 +4,8 @@ import { OrderNowButton } from "@/components/order-form-provider"
 import ServicesGrid from "@/components/services-grid"
 
 export const metadata: Metadata = {
-  title: "Certificat Provisoire d'Immatriculation - CPI WW Reims Marne | Expert Agréé",
-  description: "Obtenez votre certificat provisoire d'immatriculation CPI WW à Reims et dans la Marne. Service expert agréé SIV pour véhicules importés. Démarches simplifiées.",
+  title: "Certificat Provisoire d'Immatriculation - CPI WW | Bureau Immatriculation",
+  description: "Obtenez votre certificat provisoire d'immatriculation CPI WW. Service privé pour véhicules importés, démarches simplifiées et devis clair avant paiement.",
   openGraph: {
     title: "Certificat Provisoire d'Immatriculation - CPI WW Reims",
     description: "Service expert pour certificat provisoire d'immatriculation CPI WW à Reims et dans la Marne. Démarches simplifiées.",
@@ -34,14 +34,8 @@ export default function CertificatProvisoirePage() {
     "name": "Certificat Provisoire d'Immatriculation CPI WW",
     "description": "Service expert pour l'obtention de certificat provisoire d'immatriculation CPI WW",
     "provider": {
-      "@type": "LocalBusiness",
+      "@type": "Organization",
       "name": "Bureau Immatriculation",
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Reims",
-        "addressRegion": "Marne",
-        "addressCountry": "FR"
-      }
     },
     "areaServed": [
       "Reims",
@@ -83,7 +77,7 @@ export default function CertificatProvisoirePage() {
               à Reims et dans la Marne. Démarches administratives simplifiées.
             </p>
             <div className="flex flex-wrap justify-center gap-4 mb-8">
-              <span className="bg-green-100 text-green-800 px-4 py-2 rounded-full">Expert Agréé SIV</span>
+              <span className="bg-green-100 text-green-800 px-4 py-2 rounded-full">Dossier vérifié</span>
               <span className="bg-blue-100 text-blue-800 px-4 py-2 rounded-full">Démarches Simplifiées</span>
               <span className="bg-purple-100 text-purple-800 px-4 py-2 rounded-full">Service Reims Marne</span>
             </div>
@@ -193,7 +187,7 @@ export default function CertificatProvisoirePage() {
                   <span className="text-2xl">🎯</span>
                 </div>
                 <h3 className="font-semibold mb-2">Expertise</h3>
-                <p className="text-gray-600 text-sm">Professionnels agréés SIV</p>
+                <p className="text-gray-600 text-sm">Accompagnement spécialisé</p>
               </div>
               <div className="text-center">
                 <div className="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -236,8 +230,8 @@ export default function CertificatProvisoirePage() {
                 <p className="text-lg">Reims, Marne, Champagne-Ardenne</p>
               </div>
               <div>
-                <h3 className="font-semibold mb-2">Agrément</h3>
-              <p className="text-lg">Agréé SIV</p>
+                <h3 className="font-semibold mb-2">Service</h3>
+              <p className="text-lg">Privé indépendant</p>
               </div>
             </div>
           </div>

@@ -1133,17 +1133,19 @@ export function OrderNowButton({
   className,
   size,
   variant,
+  onClickCapture,
 }: {
   serviceType: string
   children?: ReactNode
   className?: string
   size?: ComponentProps<typeof Button>["size"]
   variant?: ComponentProps<typeof Button>["variant"]
+  onClickCapture?: ComponentProps<typeof Button>["onClickCapture"]
 }) {
   const { openOrderForm } = useOrderForm()
 
   return (
-    <Button className={className} size={size} variant={variant} onClick={() => openOrderForm(serviceType)}>
+    <Button className={className} size={size} variant={variant} onClickCapture={onClickCapture} onClick={() => openOrderForm(serviceType)}>
       {children ?? "Commander"}
     </Button>
   )
