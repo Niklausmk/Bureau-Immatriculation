@@ -62,7 +62,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     const payload = await req.json().catch(() => null)
 
     if (!payload || typeof payload !== "object") {
-      return NextResponse.json({ error: "Requete invalide." }, { status: 400 })
+      return NextResponse.json({ error: "Requête invalide." }, { status: 400 })
     }
     const patch = payload as Record<string, unknown>
 
@@ -214,7 +214,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     return NextResponse.json({ success: true })
   } catch (error) {
     const status = typeof (error as { status?: number })?.status === "number" ? (error as { status: number }).status : 500
-    const message = error instanceof Error ? error.message : "Impossible de mettre a jour la commande."
+    const message = error instanceof Error ? error.message : "Impossible de mettre à jour la commande."
     return NextResponse.json({ error: message }, { status })
   }
 }

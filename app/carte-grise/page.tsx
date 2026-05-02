@@ -1,14 +1,17 @@
 import type { Metadata } from "next"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { CheckCircle, Clock, FileText, MapPin, Phone, ArrowRight, Car, Building, Users, Shield } from "lucide-react"
+import Link from "next/link"
+import { ArrowRight, CheckCircle2, FileText, HelpCircle, ShieldCheck } from "lucide-react"
+
+import { CarteGriseSimulator } from "@/components/carte-grise-simulator"
+import { ConversionHero } from "@/components/conversion-hero"
 import { Footer } from "@/components/footer"
-import { AnimatedSection } from "@/components/animated-section"
+import { PricingTransparency } from "@/components/pricing-transparency"
+import { TrustpilotSummary } from "@/components/trustpilot-reviews-section"
+import { CallbackButton } from "@/components/callback-provider"
 import { OrderNowButton } from "@/components/order-form-provider"
-import ServicesGrid from "@/components/services-grid"
+import { Button } from "@/components/ui/button"
 import { companyConfig, siteUrl } from "@/lib/config/company"
-import { serviceConfigs } from "@/lib/config/services"
+import { formatServicePrice, serviceConfigs } from "@/lib/config/services"
 
 export const metadata: Metadata = {
   title: "Carte grise en ligne | Bureau Immatriculation",
@@ -21,7 +24,7 @@ export const metadata: Metadata = {
     url: `${siteUrl}/carte-grise`,
     images: [
       {
-        url: "/CPI WW-carte grise.png",
+        url: "/european-car-registration-office-professional.jpg",
         width: 1200,
         height: 630,
         alt: "Service carte grise Bureau Immatriculation",
@@ -38,336 +41,243 @@ export const metadata: Metadata = {
   },
 }
 
+const faqItems = [
+  {
+    question: "Comment faire une carte grise en ligne ?",
+    answer:
+      "Vous choisissez votre démarche, renseignez les informations nécessaires, puis transmettez vos documents. Bureau Immatriculation vérifie votre dossier et vous accompagne jusqu'à la finalisation.",
+  },
+  {
+    question: "Quels documents faut-il pour un changement de titulaire ?",
+    answer:
+      "Les documents varient selon votre situation, mais il faut généralement l'ancienne carte grise, un justificatif d'identité, un justificatif de domicile, le certificat de cession et le contrôle technique si le véhicule est concerné.",
+  },
+  {
+    question: "Combien de temps prend le traitement ?",
+    answer:
+      "Le traitement peut démarrer après réception d'un dossier complet. Les délais dépendent de la démarche, des documents transmis et des délais administratifs.",
+  },
+  {
+    question: "Bureau Immatriculation est-il le site officiel de l'ANTS ?",
+    answer:
+      "Non. Bureau Immatriculation est un service privé indépendant. Des frais de prestation peuvent s'ajouter aux taxes et redevances officielles.",
+  },
+]
+
+const documents = [
+  "Pièce d'identité en cours de validité",
+  "Justificatif de domicile récent",
+  "Ancienne carte grise barrée, datée et signée",
+  "Certificat de cession",
+  "Contrôle technique valide si le véhicule est concerné",
+  "Mandat d'immatriculation lorsque la démarche le nécessite",
+]
+
+const processSteps = [
+  {
+    title: "Simulez le prix",
+    text: "Sélectionnez votre démarche et renseignez les informations utiles pour obtenir une estimation claire.",
+  },
+  {
+    title: "Envoyez vos documents",
+    text: "Le formulaire vous guide vers les pièces à transmettre selon votre situation.",
+  },
+  {
+    title: "Suivez votre dossier",
+    text: "Un dossier complet permet de lancer le traitement dans de bonnes conditions.",
+  },
+]
+
+const service = serviceConfigs["carte-grise"]
+
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  name: `${companyConfig.name} - Carte grise`,
-  description: "Service privé de carte grise en ligne : changement de titulaire, duplicata et démarches d'immatriculation.",
-  url: `${siteUrl}/carte-grise`,
-  telephone: companyConfig.phoneDisplay,
-  openingHours: "Mo-Su 08:00-20:00",
-  priceRange: "EUR",
+  "@type": "Service",
+  name: "Carte grise en ligne",
+  provider: {
+    "@type": "Organization",
+    name: companyConfig.name,
+    url: siteUrl,
+  },
+  serviceType: "Démarches de certificat d'immatriculation",
   areaServed: {
     "@type": "Country",
     name: "France",
   },
-  hasOfferCatalog: {
-    "@type": "OfferCatalog",
-    name: "Services Carte Grise",
-    itemListElement: [
-      {
-        "@type": "Offer",
-        itemOffered: {
-          "@type": "Service",
-          name: "Changement Propriétaire Carte Grise",
-          description: "Service de changement de propriétaire pour carte grise",
-        },
-        price: String(serviceConfigs["carte-grise"].amountCents / 100),
-        priceCurrency: "EUR",
-      },
-      {
-        "@type": "Offer",
-        itemOffered: {
-          "@type": "Service",
-          name: "Duplicata Carte Grise",
-          description: "Remplacement carte grise perdue, volée ou détériorée",
-        },
-        price: String(serviceConfigs["duplicata-carte-grise"].amountCents / 100),
-        priceCurrency: "EUR",
-      },
-    ],
+  offers: {
+    "@type": "Offer",
+    price: String(service.amountCents / 100),
+    priceCurrency: "EUR",
+    url: `${siteUrl}/carte-grise`,
   },
 }
-
-const nationalCoverage = [
-  {
-    title: "Grandes Villes",
-    color: "text-blue-600",
-    badges: ["Paris", "Lyon", "Marseille", "Toulouse", "Lille", "Nantes"],
-  },
-  {
-    title: "Toutes Les Régions",
-    color: "text-green-600",
-    badges: ["Île-de-France", "Grand Est", "Normandie", "Occitanie", "Nouvelle-Aquitaine"],
-  },
-  {
-    title: "Traitement 100% À Distance",
-    color: "text-purple-600",
-    badges: ["Pièces en ligne", "Suivi dossier", "Assistance WhatsApp", "Support téléphonique", "Traitement rapide"],
-  },
-]
 
 export default function CarteGrisePage() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: faqItems.map((item) => ({
+              "@type": "Question",
+              name: item.question,
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: item.answer,
+              },
+            })),
+          }),
+        }}
       />
 
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
-        <AnimatedSection className="pt-24 pb-16 px-4">
-          <div className="max-w-7xl mx-auto">
-            <div className="text-center mb-16">
-              <Badge variant="secondary" className="mb-4 bg-blue-100 text-blue-800 hover:bg-blue-200">
-                Service privé indépendant
-              </Badge>
-              <h1 className="text-4xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">
-                Carte Grise en Ligne
-              </h1>
-              <p className="text-xl lg:text-2xl text-muted-foreground max-w-4xl mx-auto leading-relaxed">
-                Service professionnel de carte grise partout en France.
-                Démarches rapides, tarifs transparents et accompagnement expert à distance.
-              </p>
-              <div className="flex flex-wrap justify-center gap-4 mt-8">
-                <Badge variant="outline" className="text-sm py-2 px-4">
-                  <Clock className="h-4 w-4 mr-2" />
-                  Traitement 24-48h
-                </Badge>
-                <Badge variant="outline" className="text-sm py-2 px-4">
-                  <Shield className="h-4 w-4 mr-2" />
-                  Dossier vérifié
-                </Badge>
-                <Badge variant="outline" className="text-sm py-2 px-4">
-                  <MapPin className="h-4 w-4 mr-2" />
-                  Partout en France
-                </Badge>
-              </div>
+      <main className="min-h-screen bg-slate-50">
+        <ConversionHero
+          eyebrow="Service privé indépendant"
+          title="Carte grise en ligne, sans déplacement"
+          subtitle="Bureau Immatriculation vous accompagne à distance pour votre changement de titulaire, duplicata, changement d'adresse, véhicule importé et CPI WW. Devis clair avant paiement, support par téléphone ou WhatsApp."
+          primaryCta="Simuler le prix"
+          primaryTargetId="simulateur"
+          primaryEventName="service_carte_grise_primary_cta_click"
+          secondaryCta="Être rappelé"
+          secondarySource="carte_grise_hero"
+          secondaryEventName="service_carte_grise_callback_click"
+          trustItems={[
+            "Accompagnement carte grise en ligne",
+            "Traitement 24-48h après dossier complet",
+            "Paiement sécurisé",
+            "Service privé indépendant",
+          ]}
+          trustpilotSummary={<TrustpilotSummary />}
+          showWhatsapp
+          whatsappEventName="service_carte_grise_whatsapp_click"
+          rightSlot={
+            <div id="simulateur" className="scroll-mt-28">
+              <CarteGriseSimulator
+                showResultPricingTransparency={false}
+              />
             </div>
+          }
+        />
 
-            <div className="grid lg:grid-cols-2 gap-12 items-center">
-              <div className="space-y-8">
-                <div className="space-y-6">
-                  <h2 className="text-3xl font-bold text-slate-800">
-                    Vos démarches carte grise partout en France
-                  </h2>
-                  <p className="text-lg text-slate-600 leading-relaxed">
-                    Bureau Immatriculation vous accompagne dans toutes vos démarches de carte grise en ligne.
-                    Service professionnel, rapide et sécurisé pour les particuliers comme pour les professionnels,
-                    quel que soit votre département.
-                  </p>
-                  <ul className="space-y-4">
-                    {[
-                      "Première immatriculation",
-                      "Changement de propriétaire",
-                      "Changement d'adresse",
-                      "Duplicata carte grise",
-                      "Modification véhicule",
-                      "Import véhicule étranger",
-                    ].map((service) => (
-                      <li key={service} className="flex items-center gap-3">
-                        <CheckCircle className="h-5 w-5 text-green-600 flex-shrink-0" />
-                        <span className="text-slate-700">{service}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <Button
-                  className="w-full lg:w-auto bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 text-lg"
-                  size="lg"
-                  asChild
-                >
-                  <a
-                    href={companyConfig.whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Phone className="mr-2 h-5 w-5" />
-                    Contactez-nous maintenant
-                    <ArrowRight className="ml-2 h-5 w-5" />
-                  </a>
+        <section className="px-4 py-12">
+          <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
+            <PricingTransparency />
+            <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue-700">Prestation</p>
+              <h2 className="mt-2 text-3xl font-black text-slate-950">Carte grise / changement de titulaire</h2>
+              <p className="mt-3 text-slate-600">
+                Frais de prestation Bureau Immatriculation à partir de{" "}
+                <strong className="text-slate-950">{formatServicePrice(service.amountCents)}</strong>. Les taxes officielles dépendent du véhicule et du département.
+              </p>
+              <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                <OrderNowButton serviceType={service.serviceType} className="bg-blue-800 hover:bg-blue-900">
+                  Démarrer mon dossier
+                </OrderNowButton>
+                <Button asChild variant="outline">
+                  <Link href="/guide">Voir les prix par département</Link>
                 </Button>
               </div>
-
-              <div className="relative">
-                <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-2xl">
-                  <CardHeader className="text-center pb-8">
-                    <div className="bg-blue-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Car className="h-10 w-10 text-blue-600" />
-                    </div>
-                    <CardTitle className="text-2xl">Service Carte Grise</CardTitle>
-                    <CardDescription className="text-base">Toutes démarches d'immatriculation</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-6">
-                    <div className="grid grid-cols-2 gap-4 text-center">
-                      <div className="bg-green-50 p-4 rounded-lg">
-                        <div className="text-2xl font-bold text-green-600">24-48h</div>
-                        <div className="text-sm text-green-700">Délai moyen</div>
-                      </div>
-                      <div className="bg-blue-50 p-4 rounded-lg">
-                        <div className="text-2xl font-bold text-blue-600">100%</div>
-                        <div className="text-sm text-blue-700">Sécurisé</div>
-                      </div>
-                    </div>
-                    <div className="text-center">
-                      <p className="text-sm text-slate-600 mb-4">Service privé indépendant</p>
-                      <Button className="w-full bg-green-600 hover:bg-green-700" asChild>
-                        <a href={companyConfig.phoneHref}>Appeler maintenant</a>
-                      </Button>
-                      <div className="mt-3">
-                        <OrderNowButton className="w-full bg-blue-600 hover:bg-blue-700 text-white" serviceType="Carte Grise">
-                          Commander
-                        </OrderNowButton>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
             </div>
           </div>
-        </AnimatedSection>
+        </section>
 
-        <AnimatedSection className="py-20 bg-white">
-          <div className="max-w-7xl mx-auto px-4">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl font-bold mb-6">Nos Services Carte Grise</h2>
-              <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-                Tous vos besoins en matière de carte grise avec un accompagnement clair à distance
+        <section className="bg-white px-4 py-14">
+          <div className="mx-auto max-w-7xl">
+            <div className="max-w-3xl">
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue-700">Documents</p>
+              <h2 className="mt-2 text-3xl font-black text-slate-950">Documents à préparer</h2>
+              <p className="mt-3 text-slate-600">
+                La liste exacte dépend de votre situation. Ces pièces couvrent les cas les plus fréquents pour une carte grise en ligne.
               </p>
             </div>
-
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {[
-                {
-                  icon: <Car className="h-8 w-8" />,
-                  title: "Première Immatriculation",
-                  description: "Immatriculation de véhicules neufs ou importés",
-                  features: ["Véhicules neufs", "Import étranger", "Contrôle technique", "Certificat de conformité"],
-                },
-                {
-                  icon: <Users className="h-8 w-8" />,
-                  title: "Changement Propriétaire",
-                  description: "Transfert de propriété rapide et sécurisé",
-                  features: ["Vente véhicule", "Achat occasion", "Succession", "Donation"],
-                },
-                {
-                  icon: <MapPin className="h-8 w-8" />,
-                  title: "Changement Adresse",
-                  description: "Mise à jour de votre adresse sur la carte grise",
-                  features: ["Déménagement", "Gratuit en ligne", "Rapide", "Obligatoire"],
-                },
-                {
-                  icon: <FileText className="h-8 w-8" />,
-                  title: "Duplicata Carte Grise",
-                  description: "Remplacement en cas de perte, vol ou détérioration",
-                  features: ["Perte", "Vol", "Détérioration", "Nouveau format"],
-                },
-                {
-                  icon: <Building className="h-8 w-8" />,
-                  title: "Modification Véhicule",
-                  description: "Changement des caractéristiques du véhicule",
-                  features: ["Transformation", "Changement couleur", "Modification technique", "Mise à jour"],
-                },
-                {
-                  icon: <Shield className="h-8 w-8" />,
-                  title: "Service Professionnel",
-                  description: "Accompagnement complet par des experts",
-                  features: ["Conseil", "Suivi dossier", "Tarif affiché", "Support client"],
-                },
-              ].map((service) => (
-                <Card key={service.title} className="hover:shadow-lg transition-all duration-300">
-                  <CardHeader>
-                    <div className="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mb-4">
-                      <div className="text-blue-600">{service.icon}</div>
-                    </div>
-                    <CardTitle className="text-xl">{service.title}</CardTitle>
-                    <CardDescription>{service.description}</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <ul className="space-y-2">
-                      {service.features.map((feature) => (
-                        <li key={feature} className="flex items-center gap-2 text-sm">
-                          <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
-                          <span>{feature}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </CardContent>
-                </Card>
+            <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {documents.map((document) => (
+                <div key={document} className="flex items-start gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
+                  <FileText className="mt-0.5 h-5 w-5 shrink-0 text-blue-800" />
+                  <span className="text-sm font-semibold text-slate-800">{document}</span>
+                </div>
               ))}
             </div>
           </div>
-        </AnimatedSection>
+        </section>
 
-        <AnimatedSection className="py-16 px-4">
-          <div className="max-w-7xl mx-auto">
-            <h2 className="text-3xl font-bold text-center mb-12">Offres disponibles</h2>
-            <ServicesGrid />
-          </div>
-        </AnimatedSection>
-
-        <AnimatedSection className="py-20 bg-gradient-to-br from-slate-50 to-blue-50">
-          <div className="max-w-7xl mx-auto px-4">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl font-bold mb-6">Service Disponible Dans Toute La France</h2>
-              <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-                Vos formalités carte grise peuvent être traitées à distance, partout en France métropolitaine.
-              </p>
+        <section className="px-4 py-14">
+          <div className="mx-auto max-w-7xl">
+            <div className="max-w-3xl">
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue-700">Étapes</p>
+              <h2 className="mt-2 text-3xl font-black text-slate-950">Comment ça marche</h2>
             </div>
-
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {nationalCoverage.map((section) => (
-                <Card key={section.title} className="text-center hover:shadow-lg transition-all duration-300">
-                  <CardHeader>
-                    <MapPin className={`h-12 w-12 mx-auto mb-4 ${section.color}`} />
-                    <CardTitle className="text-xl">{section.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-2">
-                      {section.badges.map((item) => (
-                        <Badge key={item} variant="secondary" className="m-1">
-                          {item}
-                        </Badge>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
+            <div className="mt-8 grid gap-5 md:grid-cols-3">
+              {processSteps.map((step, index) => (
+                <article key={step.title} className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-300 text-lg font-black text-slate-950">
+                    {index + 1}
+                  </div>
+                  <h3 className="mt-5 text-xl font-black text-slate-950">{step.title}</h3>
+                  <p className="mt-3 text-sm leading-7 text-slate-600">{step.text}</p>
+                </article>
               ))}
             </div>
           </div>
-        </AnimatedSection>
+        </section>
 
-        <AnimatedSection className="py-20 bg-blue-600 text-white">
-          <div className="max-w-4xl mx-auto px-4 text-center">
-            <h2 className="text-4xl font-bold mb-6">Besoin d'une Carte Grise En Ligne ?</h2>
-            <p className="text-xl mb-8 opacity-90">
-              Contactez notre équipe d'experts pour lancer votre dossier partout en France
-            </p>
-            <div className="grid md:grid-cols-3 gap-8 mb-12">
+        <section className="bg-white px-4 py-14">
+          <div className="mx-auto max-w-7xl">
+            <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
               <div>
-                <Phone className="h-8 w-8 mx-auto mb-4" />
-                <h3 className="font-semibold mb-2">Téléphone</h3>
-                <p className="text-lg">{companyConfig.phoneDisplay}</p>
+                <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue-700">FAQ</p>
+                <h2 className="mt-2 text-3xl font-black text-slate-950">Questions fréquentes</h2>
+                <p className="mt-3 text-slate-600">Des réponses claires avant de démarrer votre dossier.</p>
               </div>
-              <div>
-                <Clock className="h-8 w-8 mx-auto mb-4" />
-                <h3 className="font-semibold mb-2">Délai</h3>
-                <p className="text-lg">24-48h</p>
-              </div>
-              <div>
-                <Shield className="h-8 w-8 mx-auto mb-4" />
-                <h3 className="font-semibold mb-2">Service</h3>
-                <p className="text-lg">Privé indépendant</p>
+              <div className="space-y-4">
+                {faqItems.map((item) => (
+                  <article key={item.question} className="rounded-lg border border-slate-200 bg-slate-50 p-5">
+                    <div className="flex items-start gap-3">
+                      <HelpCircle className="mt-1 h-5 w-5 shrink-0 text-blue-800" />
+                      <div>
+                        <h3 className="font-black text-slate-950">{item.question}</h3>
+                        <p className="mt-2 text-sm leading-7 text-slate-600">{item.answer}</p>
+                      </div>
+                    </div>
+                  </article>
+                ))}
               </div>
             </div>
-            <Button
-              size="lg"
-              className="bg-white text-blue-600 hover:bg-gray-100 px-8 py-4 text-lg"
-              asChild
-            >
-              <a
-                href={companyConfig.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Demander un devis gratuit
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </a>
-            </Button>
           </div>
-        </AnimatedSection>
-      </div>
+        </section>
+
+        <section className="px-4 py-14">
+          <div className="mx-auto max-w-7xl rounded-2xl bg-blue-950 p-8 text-white sm:p-10">
+            <div className="grid gap-7 lg:grid-cols-[1fr_auto] lg:items-center">
+              <div>
+                <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-bold">
+                  <ShieldCheck className="h-4 w-4 text-amber-300" />
+                  Accompagnement à distance
+                </div>
+                <h2 className="text-3xl font-black">Besoin d'aide avant de démarrer ?</h2>
+                <p className="mt-3 max-w-3xl text-blue-100">
+                  Un conseiller Bureau Immatriculation peut vous rappeler pour vérifier la démarche adaptée, les documents à préparer et les frais applicables.
+                </p>
+              </div>
+              <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
+                <CallbackButton source="carte_grise_final" eventName="service_carte_grise_final_callback_click" className="bg-amber-300 text-slate-950 hover:bg-amber-200">
+                  Être rappelé
+                </CallbackButton>
+                <Button asChild variant="outline" className="border-white/40 bg-transparent text-white hover:bg-white hover:text-slate-950">
+                  <Link href="#simulateur">
+                    Simuler le prix
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
 
       <Footer />
     </>

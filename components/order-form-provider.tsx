@@ -53,6 +53,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
   const [simulationSummary, setSimulationSummary] = useState("")
   const [hostedByThirdParty, setHostedByThirdParty] = useState<"" | "oui" | "non">("")
   const [vehicleBoughtFromProfessional, setVehicleBoughtFromProfessional] = useState<"" | "oui" | "non">("")
+  const [isAutomotiveProfessional, setIsAutomotiveProfessional] = useState<"" | "oui" | "non">("")
   const [selectedFiles, setSelectedFiles] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
   const [uploadProgress, setUploadProgress] = useState(0)
@@ -68,6 +69,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     setSimulationSummary("")
     setHostedByThirdParty("")
     setVehicleBoughtFromProfessional("")
+    setIsAutomotiveProfessional("")
     setSelectedFiles({})
   }, [])
 
@@ -75,6 +77,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     setSelectedFiles({})
     setHostedByThirdParty("")
     setVehicleBoughtFromProfessional("")
+    setIsAutomotiveProfessional("")
 
     if (typeof config === "string") {
       setServiceType(config)
@@ -88,12 +91,13 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     setOpen(true)
   }, [])
 
-  function normalizeServiceType(type: string): "cpi-ww" | "duplicata-carte-grise" | "succession-heritage" | "transformation-2-5-places" | "carte-grise-finale-voiture-importee" | "carte-grise" | "cession" | "kbis" | "changement-adresse" | "quitus-fiscal" | "lever-immobilisation" | "autre" {
+  function normalizeServiceType(type: string): "cpi-ww" | "duplicata-carte-grise" | "succession-heritage" | "transformation-2-5-places" | "carte-grise-finale-voiture-importee" | "carte-grise" | "cession" | "kbis" | "changement-adresse" | "quitus-fiscal" | "lever-immobilisation" | "declaration-achat" | "autre" {
     const t = (type || "").toLowerCase()
     if (t.includes("cpi") && t.includes("ww")) return "cpi-ww"
     if (t.includes("immobilisation")) return "lever-immobilisation"
     if (t.includes("duplicata")) return "duplicata-carte-grise"
     if (t.includes("2 places") && t.includes("5 places")) return "transformation-2-5-places"
+    if ((t.includes("declaration") || t.includes("déclaration")) && t.includes("achat")) return "declaration-achat"
     if (t.includes("succession") || t.includes("heritage") || t.includes("héritage")) return "succession-heritage"
     if (t.includes("succession") || t.includes("heritage") || t.includes("héritage")) return "carte-grise"
     if (t.includes("carte grise finale") || (t.includes("voiture import") && t.includes("finale"))) return "carte-grise-finale-voiture-importee"
@@ -105,7 +109,10 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     return "autre"
   }
 
-  const isCarteGriseOrder = normalizeServiceType(serviceType) === "carte-grise"
+  const normalizedOrderType = normalizeServiceType(serviceType)
+  const isCarteGriseOrder = normalizedOrderType === "carte-grise"
+  const isCpiWwOrder = normalizedOrderType === "cpi-ww"
+  const isDeclarationAchatOrder = normalizedOrderType === "declaration-achat"
 
   const docsByService = useMemo<DocumentDefinition[]>(() => {
     const hostingDocuments = [
@@ -140,6 +147,18 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       ]
     }
 
+    const withAutomotiveProfessionalDocument = (documents: DocumentDefinition[]) => {
+      if (isAutomotiveProfessional !== "oui") return documents
+
+      return [
+        ...documents,
+        {
+          name: "justificatif_professionnel_automobile",
+          label: "Extrait Kbis récent ou avis SIRENE/RNE mentionnant l'activité automobile",
+        },
+      ]
+    }
+
     const common = [
       { name: "permis_recto", label: "Permis (recto)" },
       { name: "permis_verso", label: "Permis (verso)" },
@@ -147,7 +166,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       { name: "identite_verso", label: "Pièce d'identité (verso)" },
       { name: "justificatif_domicile", label: "Justificatif de domicile (<6 mois)" },
       { name: "assurance", label: "Assurance" },
-      { name: "controle_technique", label: "Controle technique" },
+      { name: "controle_technique", label: "Contrôle technique" },
       { name: "acte_de_vente", label: "Acte de vente" },
     ]
 
@@ -158,9 +177,19 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       { name: "identite_verso", label: "Pièce d'identité du vendeur (verso)" },
     ]
 
+    const declarationAchat = [
+      { name: "carte_grise", label: "Carte grise barrée, datée et signée" },
+      { name: "cerfa_declaration_achat", label: "Déclaration d'achat Cerfa n°13751" },
+      { name: "identite_recto", label: "Pièce d'identité du dirigeant (recto)" },
+      { name: "identite_verso", label: "Pièce d'identité du dirigeant (verso)" },
+      { name: "justificatif_domicile", label: "Justificatif de domicile ou siège social (<6 mois)" },
+    ]
+
     const cpiWw = [
       { name: "carte_grise", label: "Carte grise (deux volets)" },
-      { name: "acte_de_vente", label: "Acte de vente" },
+      vehicleBoughtFromProfessional === "oui"
+        ? { name: "facture_achat", label: "Facture d'achat" }
+        : { name: "acte_de_vente", label: "Acte de vente" },
       { name: "permis_recto", label: "Permis (recto)" },
       { name: "permis_verso", label: "Permis (verso)" },
       { name: "identite_recto", label: "Pièce d'identité (recto)" },
@@ -176,7 +205,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       { name: "identite_verso", label: "Pièce d'identité (verso)" },
       { name: "justificatif_domicile", label: "Justificatif de domicile (<6 mois)" },
       { name: "assurance", label: "Assurance" },
-      { name: "controle_technique", label: "Controle technique" },
+      { name: "controle_technique", label: "Contrôle technique" },
       { name: "acte_de_vente", label: "Acte de vente" },
     ]
 
@@ -184,7 +213,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       { name: "identite_recto", label: "Pièce d'identité (recto)" },
       { name: "identite_verso", label: "Pièce d'identité (verso)" },
       { name: "carte_grise_ou_depot_plainte", label: "Carte grise ou dépôt de plainte" },
-      { name: "controle_technique", label: "Controle technique (< 2 ans)" },
+      { name: "controle_technique", label: "Contrôle technique (< 2 ans)" },
       { name: "justificatif_domicile", label: "Justificatif de domicile (<6 mois)" },
     ]
 
@@ -196,7 +225,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       { name: "identite_verso", label: "Pièce d'identité (verso)" },
       { name: "justificatif_domicile", label: "Justificatif de domicile (<6 mois)" },
       { name: "assurance", label: "Assurance" },
-      { name: "controle_technique", label: "Controle technique" },
+      { name: "controle_technique", label: "Contrôle technique" },
       { name: "acte_de_vente", label: "Acte de vente" },
       { name: "acte_notarial", label: "Acte notarial" },
       { name: "acte_deces_titulaire", label: "Acte de décès du titulaire" },
@@ -204,14 +233,14 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
 
     const transformationDeuxPlacesCinqPlaces = [
       { name: "carte_grise", label: "Carte grise" },
-      { name: "identite_recto", label: "Piece d'identite (recto)" },
-      { name: "identite_verso", label: "Piece d'identite (verso)" },
+      { name: "identite_recto", label: "Pièce d'identité (recto)" },
+      { name: "identite_verso", label: "Pièce d'identité (verso)" },
       { name: "justificatif_domicile", label: "Justificatif de domicile (<6 mois)" },
       { name: "cerfa_13750", label: "Cerfa 13750" },
-      { name: "controle_technique", label: "Controle technique" },
-      { name: "attestation_conformite_transformateur", label: "Attestation de conformite du transformateur" },
-      { name: "proces_verbal_rti", label: "Proces-verbal RTI" },
-      { name: "bulletins_pesee", label: "Bulletins de pesee" },
+      { name: "controle_technique", label: "Contrôle technique" },
+      { name: "attestation_conformite_transformateur", label: "Attestation de conformité du transformateur" },
+      { name: "proces_verbal_rti", label: "Procès-verbal RTI" },
+      { name: "bulletins_pesee", label: "Bulletins de pesée" },
     ]
 
     const kbis = [
@@ -235,7 +264,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       { name: "permis_recto", label: "Permis (recto)" },
       { name: "permis_verso", label: "Permis (verso)" },
       { name: "justificatif_domicile", label: "Justificatif de domicile (<6 mois)" },
-      { name: "certificat_conformite", label: "Certificat de conformite" },
+      { name: "certificat_conformite", label: "Certificat de conformité" },
       { name: "acte_de_vente", label: "Acte de vente" },
       { name: "assurance", label: "Assurance" },
     ]
@@ -261,6 +290,8 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     switch (normalizeServiceType(serviceType)) {
       case "cession":
         return withHostingDocuments(cession)
+      case "declaration-achat":
+        return withHostingDocuments(withAutomotiveProfessionalDocument(declarationAchat))
       case "cpi-ww":
         return withHostingDocuments(cpiWw)
       case "duplicata-carte-grise":
@@ -284,7 +315,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       default:
         return withHostingDocuments(common)
     }
-  }, [serviceType, hostedByThirdParty, vehicleBoughtFromProfessional])
+  }, [serviceType, hostedByThirdParty, vehicleBoughtFromProfessional, isAutomotiveProfessional])
 
   function getDocumentMeta(doc: DocumentDefinition): DocumentMeta {
     if (doc.name.includes("permis")) {
@@ -311,23 +342,29 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     if (doc.name.includes("recepisse") || doc.name.includes("declaration_achat")) {
       return { icon: ReceiptText, hint: "Document remis par le professionnel" }
     }
+    if (doc.name.includes("facture")) {
+      return { icon: ReceiptText, hint: "Achat chez un professionnel" }
+    }
+    if (doc.name.includes("professionnel_automobile")) {
+      return { icon: FileCheck2, hint: "Kbis récent ou justificatif équivalent" }
+    }
     if (doc.name.includes("conformite")) {
       return { icon: FileCheck2, hint: "Document constructeur" }
     }
     if (doc.name.includes("cerfa")) {
-      return { icon: ReceiptText, hint: "Changement des caracteristiques techniques" }
+      return { icon: ReceiptText, hint: "Changement des caractéristiques techniques" }
     }
     if (doc.name.includes("rti")) {
-      return { icon: FileCheck2, hint: "Delivre par la DREAL" }
+      return { icon: FileCheck2, hint: "Délivré par la DREAL" }
     }
     if (doc.name.includes("transformateur")) {
       return { icon: FileCheck2, hint: "Homologation / transformation" }
     }
     if (doc.name.includes("pesee")) {
-      return { icon: ReceiptText, hint: "Vehicule a vide, reservoirs pleins" }
+      return { icon: ReceiptText, hint: "Véhicule à vide, réservoirs pleins" }
     }
     if (doc.name.includes("sieges") || doc.name.includes("ceintures")) {
-      return { icon: BadgeCheck, hint: "Sieges et ceintures homologues" }
+      return { icon: BadgeCheck, hint: "Sièges et ceintures homologués" }
     }
     if (doc.name.includes("depot_plainte")) {
       return { icon: ReceiptText, hint: "Carte grise ou dépôt de plainte" }
@@ -469,10 +506,25 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
   function handleVehicleBoughtFromProfessionalChange(value: "oui" | "non") {
     setVehicleBoughtFromProfessional(value)
 
+    setSelectedFiles((current) => {
+      const next = { ...current }
+      if (value === "non") {
+        delete next.recepisse_declaration_achat
+        delete next.facture_achat
+      } else {
+        delete next.acte_de_vente
+      }
+      return next
+    })
+  }
+
+  function handleAutomotiveProfessionalChange(value: "oui" | "non") {
+    setIsAutomotiveProfessional(value)
+
     if (value === "non") {
       setSelectedFiles((current) => {
         const next = { ...current }
-        delete next.recepisse_declaration_achat
+        delete next.justificatif_professionnel_automobile
         return next
       })
     }
@@ -514,7 +566,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       }
 
       xhr.onabort = () => {
-        reject(new Error("L'envoi a ete interrompu."))
+        reject(new Error("L'envoi a été interrompu."))
       }
 
       xhr.send(formData)
@@ -535,10 +587,19 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       return
     }
 
-    if (isCarteGriseOrder && !vehicleBoughtFromProfessional) {
+    if ((isCarteGriseOrder || isCpiWwOrder) && !vehicleBoughtFromProfessional) {
       toast({
         title: "Information manquante",
         description: "Merci d'indiquer si vous avez acheté le véhicule chez un professionnel.",
+        variant: "destructive",
+      })
+      return
+    }
+
+    if (isDeclarationAchatOrder && !isAutomotiveProfessional) {
+      toast({
+        title: "Information manquante",
+        description: "Merci d'indiquer si vous êtes un professionnel de l'automobile.",
         variant: "destructive",
       })
       return
@@ -590,12 +651,19 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     if (serviceType) formData.set("service_type", serviceType)
     const notes = String(formData.get("notes") || "").trim()
     const hostingNote = `Hébergé chez un tiers: ${hostedByThirdParty === "oui" ? "Oui" : "Non"}`
-    const professionalPurchaseNote = isCarteGriseOrder
+    const professionalPurchaseNote = isCarteGriseOrder || isCpiWwOrder
       ? `Véhicule acheté chez un professionnel: ${vehicleBoughtFromProfessional === "oui" ? "Oui" : "Non"}`
+      : ""
+    const automotiveProfessionalNote = isDeclarationAchatOrder
+      ? `Professionnel de l'automobile: ${isAutomotiveProfessional === "oui" ? "Oui" : "Non"}`
       : ""
     formData.set("heberge_tiers", hostedByThirdParty)
     formData.set("achat_professionnel", vehicleBoughtFromProfessional)
-    formData.set("notes", [notes, hostingNote, professionalPurchaseNote, simulationSummary].filter(Boolean).join("\n\n"))
+    formData.set("professionnel_auto", isAutomotiveProfessional)
+    formData.set(
+      "notes",
+      [notes, hostingNote, professionalPurchaseNote, automotiveProfessionalNote, simulationSummary].filter(Boolean).join("\n\n")
+    )
 
     setLoading(true)
     setUploadProgress(0)
@@ -618,7 +686,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       }
 
       if (!json?.orderId) {
-        throw new Error("La commande a ete creee, mais son identifiant est introuvable.")
+        throw new Error("La commande a été créée, mais son identifiant est introuvable.")
       }
 
       setSubmissionStage("checkout")
@@ -632,7 +700,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       const checkoutJson = checkoutContentType.includes("application/json") ? await checkoutRes.json().catch(() => ({})) : null
 
       if (!checkoutRes.ok) {
-        throw new Error(checkoutJson?.error || "Vos documents ont ete envoyes, mais la redirection vers le paiement a echoue.")
+        throw new Error(checkoutJson?.error || "Vos documents ont été envoyés, mais la redirection vers le paiement a échoué.")
       }
 
       if (checkoutJson?.checkoutUrl) {
@@ -680,7 +748,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                   <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">{simulationSummary}</pre>
                   {isCarteGriseOrder ? (
                     <p className="mt-3 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-[#11438e]">
-                      A payer maintenant: uniquement les frais de service Bureau Immatriculation. Les taxes officielles estimees seront reglees plus tard par virement apres validation du dossier.
+                      À payer maintenant: uniquement les frais de service Bureau Immatriculation. Les taxes officielles estimées seront réglées plus tard par virement après validation du dossier.
                     </p>
                   ) : null}
                 </div>
@@ -769,48 +837,23 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                       </FormField>
                     </div>
 
-                    <FormField label="Êtes-vous hébergé chez un tiers ?" htmlFor="heberge_tiers_oui">
-                      <div className="grid grid-cols-2 gap-3">
-                        <label
-                          htmlFor="heberge_tiers_non"
-                          className={[
-                            "flex h-12 cursor-pointer items-center justify-center rounded-xl border px-4 text-sm font-bold transition",
-                            hostedByThirdParty === "non"
-                              ? "border-[#11438e] bg-[#e7eeff] text-[#11438e]"
-                              : "border-transparent bg-[#f0edec] text-slate-600 hover:bg-[#e8e4e3]",
-                          ].join(" ")}
+                    <FormField label="Êtes-vous hébergé chez un tiers ?">
+                      <input id="heberge_tiers" type="hidden" name="heberge_tiers" value={hostedByThirdParty} />
+                      <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Êtes-vous hébergé chez un tiers ?">
+                        <BinaryChoiceButton
+                          selected={hostedByThirdParty === "non"}
+                          onClick={() => handleHostedByThirdPartyChange("non")}
+                          ariaLabel="Non, je ne suis pas hébergé chez un tiers"
                         >
-                          <input
-                            id="heberge_tiers_non"
-                            name="heberge_tiers"
-                            type="radio"
-                            value="non"
-                            checked={hostedByThirdParty === "non"}
-                            onChange={() => handleHostedByThirdPartyChange("non")}
-                            className="sr-only"
-                          />
                           Non
-                        </label>
-                        <label
-                          htmlFor="heberge_tiers_oui"
-                          className={[
-                            "flex h-12 cursor-pointer items-center justify-center rounded-xl border px-4 text-sm font-bold transition",
-                            hostedByThirdParty === "oui"
-                              ? "border-[#11438e] bg-[#e7eeff] text-[#11438e]"
-                              : "border-transparent bg-[#f0edec] text-slate-600 hover:bg-[#e8e4e3]",
-                          ].join(" ")}
+                        </BinaryChoiceButton>
+                        <BinaryChoiceButton
+                          selected={hostedByThirdParty === "oui"}
+                          onClick={() => handleHostedByThirdPartyChange("oui")}
+                          ariaLabel="Oui, je suis hébergé chez un tiers"
                         >
-                          <input
-                            id="heberge_tiers_oui"
-                            name="heberge_tiers"
-                            type="radio"
-                            value="oui"
-                            checked={hostedByThirdParty === "oui"}
-                            onChange={() => handleHostedByThirdPartyChange("oui")}
-                            className="sr-only"
-                          />
                           Oui
-                        </label>
+                        </BinaryChoiceButton>
                       </div>
                       {hostedByThirdParty === "oui" ? (
                         <p className="text-[11px] leading-5 text-slate-500">
@@ -819,55 +862,63 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                       ) : null}
                     </FormField>
 
-                    {isCarteGriseOrder ? (
-                      <FormField label="Avez-vous acheté le véhicule chez un professionnel ?" htmlFor="achat_professionnel_oui">
-                        <div className="grid grid-cols-2 gap-3">
-                          <label
-                            htmlFor="achat_professionnel_non"
-                            className={[
-                              "flex h-12 cursor-pointer items-center justify-center rounded-xl border px-4 text-sm font-bold transition",
-                              vehicleBoughtFromProfessional === "non"
-                                ? "border-[#11438e] bg-[#e7eeff] text-[#11438e]"
-                                : "border-transparent bg-[#f0edec] text-slate-600 hover:bg-[#e8e4e3]",
-                            ].join(" ")}
+                    {(isCarteGriseOrder || isCpiWwOrder) ? (
+                      <FormField label="Avez-vous acheté le véhicule chez un professionnel ?">
+                        <input id="achat_professionnel" type="hidden" name="achat_professionnel" value={vehicleBoughtFromProfessional} />
+                        <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Avez-vous acheté le véhicule chez un professionnel ?">
+                          <BinaryChoiceButton
+                            selected={vehicleBoughtFromProfessional === "non"}
+                            onClick={() => handleVehicleBoughtFromProfessionalChange("non")}
+                            ariaLabel="Non, je n'ai pas acheté le véhicule chez un professionnel"
                           >
-                            <input
-                              id="achat_professionnel_non"
-                              name="achat_professionnel"
-                              type="radio"
-                              value="non"
-                              checked={vehicleBoughtFromProfessional === "non"}
-                              onChange={() => handleVehicleBoughtFromProfessionalChange("non")}
-                              className="sr-only"
-                            />
                             Non
-                          </label>
-                          <label
-                            htmlFor="achat_professionnel_oui"
-                            className={[
-                              "flex h-12 cursor-pointer items-center justify-center rounded-xl border px-4 text-sm font-bold transition",
-                              vehicleBoughtFromProfessional === "oui"
-                                ? "border-[#11438e] bg-[#e7eeff] text-[#11438e]"
-                                : "border-transparent bg-[#f0edec] text-slate-600 hover:bg-[#e8e4e3]",
-                            ].join(" ")}
+                          </BinaryChoiceButton>
+                          <BinaryChoiceButton
+                            selected={vehicleBoughtFromProfessional === "oui"}
+                            onClick={() => handleVehicleBoughtFromProfessionalChange("oui")}
+                            ariaLabel="Oui, j'ai acheté le véhicule chez un professionnel"
                           >
-                            <input
-                              id="achat_professionnel_oui"
-                              name="achat_professionnel"
-                              type="radio"
-                              value="oui"
-                              checked={vehicleBoughtFromProfessional === "oui"}
-                              onChange={() => handleVehicleBoughtFromProfessionalChange("oui")}
-                              className="sr-only"
-                            />
                             Oui
-                          </label>
+                          </BinaryChoiceButton>
                         </div>
                         {vehicleBoughtFromProfessional === "oui" ? (
                           <p className="text-[11px] leading-5 text-slate-500">
-                            Ajoutez aussi le récépissé de déclaration d'achat remis par le professionnel.
+                            {isCpiWwOrder
+                              ? "Ajoutez la facture d'achat remise par le professionnel à la place de l'acte de vente."
+                              : "Ajoutez aussi le récépissé de déclaration d'achat remis par le professionnel."}
                           </p>
                         ) : null}
+                      </FormField>
+                    ) : null}
+
+                    {isDeclarationAchatOrder ? (
+                      <FormField label="Êtes-vous un professionnel de l'automobile ?">
+                        <input id="professionnel_auto" type="hidden" name="professionnel_auto" value={isAutomotiveProfessional} />
+                        <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Êtes-vous un professionnel de l'automobile ?">
+                          <BinaryChoiceButton
+                            selected={isAutomotiveProfessional === "non"}
+                            onClick={() => handleAutomotiveProfessionalChange("non")}
+                            ariaLabel="Non, je ne suis pas un professionnel de l'automobile"
+                          >
+                            Non
+                          </BinaryChoiceButton>
+                          <BinaryChoiceButton
+                            selected={isAutomotiveProfessional === "oui"}
+                            onClick={() => handleAutomotiveProfessionalChange("oui")}
+                            ariaLabel="Oui, je suis un professionnel de l'automobile"
+                          >
+                            Oui
+                          </BinaryChoiceButton>
+                        </div>
+                        {isAutomotiveProfessional === "oui" ? (
+                          <p className="text-[11px] leading-5 text-slate-500">
+                            Ajoutez un extrait Kbis récent, ou un avis SIRENE/RNE équivalent si votre statut ne relève pas du RCS, avec une activité automobile identifiable.
+                          </p>
+                        ) : (
+                          <p className="text-[11px] leading-5 text-slate-500">
+                            La déclaration d'achat est une démarche destinée aux professionnels de l'automobile.
+                          </p>
+                        )}
                       </FormField>
                     ) : null}
 
@@ -1018,11 +1069,11 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                     <CreditCard className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-[#11438e]">Paiement securise par Stripe</p>
+                    <p className="text-sm font-bold text-[#11438e]">Paiement sécurisé par Stripe</p>
                     <p className="text-[11px] text-slate-500">
                       {isCarteGriseOrder
-                        ? "Carte grise: paiement en ligne de nos frais de service uniquement. Les taxes seront reglees plus tard par virement."
-                        : "Vos informations de paiement sont chiffrees et traitees en toute securite."}
+                        ? "Carte grise: paiement en ligne de nos frais de service uniquement. Les taxes seront réglées plus tard par virement."
+                        : "Vos informations de paiement sont chiffrées et traitées en toute sécurité."}
                     </p>
                   </div>
                 </div>
@@ -1044,7 +1095,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                   >
                     {loading
                       ? submissionStage === "checkout"
-                        ? "Preparation du paiement..."
+                        ? "Préparation du paiement..."
                         : `Envoi ${uploadProgress}%`
                       : "Envoyer la commande"}
                   </Button>
@@ -1108,7 +1159,7 @@ function FormField({
   children,
 }: {
   label: string
-  htmlFor: string
+  htmlFor?: string
   children: ReactNode
 }) {
   return (
@@ -1118,6 +1169,36 @@ function FormField({
       </Label>
       {children}
     </div>
+  )
+}
+
+function BinaryChoiceButton({
+  selected,
+  onClick,
+  ariaLabel,
+  children,
+}: {
+  selected: boolean
+  onClick: () => void
+  ariaLabel: string
+  children: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      aria-label={ariaLabel}
+      onClick={onClick}
+      className={[
+        "flex h-12 items-center justify-center rounded-xl border px-4 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#11438e] focus-visible:ring-offset-2",
+        selected
+          ? "border-[#11438e] bg-[#e7eeff] text-[#11438e]"
+          : "border-transparent bg-[#f0edec] text-slate-600 hover:bg-[#e8e4e3]",
+      ].join(" ")}
+    >
+      {children}
+    </button>
   )
 }
 

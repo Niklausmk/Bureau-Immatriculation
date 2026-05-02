@@ -20,11 +20,11 @@ export function MobileStickyCta() {
         <a
           href={simulatorHref}
           onClick={() => trackEvent("mobile_calculate_click", eventParams)}
-          className="inline-flex min-h-12 items-center justify-center gap-1 rounded-md bg-blue-700 px-2 text-xs font-bold text-white"
-          aria-label="Calculer mon tarif"
+          className="inline-flex min-h-12 items-center justify-center gap-1 rounded-md bg-blue-700 px-2 text-xs font-bold leading-tight text-white"
+          aria-label="Simuler le prix"
         >
-          <Calculator className="h-4 w-4" />
-          Calculer
+          <Calculator className="h-4 w-4 shrink-0" />
+          <span>Simuler le prix</span>
         </a>
         <CallbackButton
           source={citySlug ? `mobile_sticky_${citySlug}` : "mobile_sticky"}

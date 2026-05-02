@@ -39,11 +39,11 @@ export function validateSelectedUploadFile(file: File) {
   }
 
   if (!isSupportedUploadExtension(file.name)) {
-    return `Formats acceptes: ${ORDER_UPLOAD_FORMATS_LABEL}.`
+    return `Formats acceptés: ${ORDER_UPLOAD_FORMATS_LABEL}.`
   }
 
   if (file.type && !isSupportedUploadMimeType(file.type)) {
-    return `Le format detecte n'est pas pris en charge. Formats acceptes: ${ORDER_UPLOAD_FORMATS_LABEL}.`
+    return `Le format détecté n'est pas pris en charge. Formats acceptés: ${ORDER_UPLOAD_FORMATS_LABEL}.`
   }
 
   return null

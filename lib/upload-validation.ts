@@ -26,7 +26,7 @@ export async function validateStoredUpload({
   const bytes = await readStoredFile(filePath)
   const inferredMimeType = inferMimeTypeFromBytes(bytes)
   if (!inferredMimeType) {
-    throw new Error(`Le document "${originalName}" est corrompu ou dans un format non pris en charge. Formats acceptes: ${ORDER_UPLOAD_FORMATS_LABEL}.`)
+    throw new Error(`Le document "${originalName}" est corrompu ou dans un format non pris en charge. Formats acceptés: ${ORDER_UPLOAD_FORMATS_LABEL}.`)
   }
 
   const extension = getUploadFileExtension(originalName)
@@ -35,7 +35,7 @@ export async function validateStoredUpload({
   }
 
   if (!extensionMatchesMimeType(extension, inferredMimeType)) {
-    throw new Error(`Le document "${originalName}" ne correspond pas a son format reel. Formats acceptes: ${ORDER_UPLOAD_FORMATS_LABEL}.`)
+    throw new Error(`Le document "${originalName}" ne correspond pas à son format réel. Formats acceptés: ${ORDER_UPLOAD_FORMATS_LABEL}.`)
   }
 
   return {

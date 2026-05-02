@@ -38,13 +38,13 @@ export async function POST(req: Request) {
 async function parseOrderRequest(req: Request, orderId: string) {
   const contentType = req.headers.get("content-type") || ""
   if (!contentType.toLowerCase().includes("multipart/form-data")) {
-    const error = new Error("Type de requete invalide pour l'envoi des documents.")
+    const error = new Error("Type de requête invalide pour l'envoi des documents.")
     ;(error as Error & { status?: number }).status = 400
     throw error
   }
 
   if (!req.body) {
-    const error = new Error("Corps de requete vide.")
+    const error = new Error("Corps de requête vide.")
     ;(error as Error & { status?: number }).status = 400
     throw error
   }

@@ -43,11 +43,11 @@ export function AdminOrderStatusSelect({ orderId, status }: AdminOrderStatusSele
       const json = await response.json().catch(() => ({}))
 
       if (!response.ok) {
-        throw new Error(json?.error || "Impossible de mettre a jour le statut.")
+        throw new Error(json?.error || "Impossible de mettre à jour le statut.")
       }
 
       toast({
-        title: "Statut mis a jour",
+        title: "Statut mis à jour",
         description: `La commande est maintenant ${ORDER_STATUS_LABELS[normalizedStatus].toLowerCase()}.`,
       })
       startRefreshing(() => {
@@ -56,7 +56,7 @@ export function AdminOrderStatusSelect({ orderId, status }: AdminOrderStatusSele
     } catch (error) {
       setValue(previousStatus)
       toast({
-        title: "Mise a jour impossible",
+        title: "Mise à jour impossible",
         description: error instanceof Error ? error.message : "Veuillez reessayer.",
         variant: "destructive",
       })

@@ -57,19 +57,19 @@ const regionTaxOverrides = [
     regionCode: 11,
     effectiveDate: "2026-03-01",
     horsePowerTax: 68.95,
-    reason: "Majoration Ile-de-France a partir du 1 mars 2026",
+    reason: "Majoration Île-de-France à partir du 1 mars 2026",
   },
   {
     regionCode: 75,
     effectiveDate: "2026-03-01",
     horsePowerTax: 58,
-    reason: "Hausse Nouvelle-Aquitaine a partir du 1 mars 2026",
+    reason: "Hausse Nouvelle-Aquitaine à partir du 1 mars 2026",
   },
   {
     regionCode: 22,
     effectiveDate: "2026-04-01",
     horsePowerTax: 43,
-    reason: "Hausse Hauts-de-France a partir du 1 avril 2026",
+    reason: "Hausse Hauts-de-France à partir du 1 avril 2026",
   },
 ] as const
 
@@ -79,22 +79,22 @@ export function calculateCarteGriseEstimate(
 ): CarteGriseSimulationResult {
   const department = carteGriseDepartments.find((item) => item.code === input.departmentCode)
   if (!department) {
-    throw new Error("Departement introuvable.")
+    throw new Error("Département introuvable.")
   }
 
-  const regionTax = getRegionTax(department.regionCode, asOfDate)
+  const regionTax = getCarteGriseRegionTax(department.regionCode, asOfDate)
   if (!regionTax) {
-    throw new Error("Taxe regionale introuvable.")
+    throw new Error("Taxe régionale introuvable.")
   }
 
   const energy = carteGriseEnergies.find((item) => item.id === input.energyId)
   if (!energy) {
-    throw new Error("Energie introuvable.")
+    throw new Error("Énergie introuvable.")
   }
 
   const vehicleType = carteGriseVehicleTypes.find((item) => item.id === input.vehicleTypeId)
   if (!vehicleType) {
-    throw new Error("Type de vehicule introuvable.")
+    throw new Error("Type de véhicule introuvable.")
   }
 
   const hasFixedOfficialTaxes = vehicleType.fixedOfficialTaxes !== undefined
@@ -103,7 +103,7 @@ export function calculateCarteGriseEstimate(
 
   if (!hasFixedOfficialTaxes) {
     if (!Number.isFinite(fiscalHorsepower) || fiscalHorsepower <= 0) {
-      throw new Error("La puissance fiscale doit etre superieure a 0.")
+      throw new Error("La puissance fiscale doit être supérieure à 0.")
     }
 
     normalizedHorsepower = Math.trunc(fiscalHorsepower)
@@ -121,7 +121,7 @@ export function calculateCarteGriseEstimate(
     tourismeMalusApplies &&
     (!Number.isFinite(normalizedCo2Rate) || normalizedCo2Rate === undefined || normalizedCo2Rate < 0)
   ) {
-    throw new Error("Le taux CO2 en g/km est requis pour un vehicule neuf.")
+    throw new Error("Le taux CO2 en g/km est requis pour un véhicule neuf.")
   }
 
   const reducedRegionalTaxApplied =
@@ -159,8 +159,8 @@ export function calculateCarteGriseEstimate(
   const labels = {
     demarche:
       input.demarche === "new-france"
-        ? "Vehicule neuf achete en France"
-        : "Vehicule d'occasion achete en France",
+        ? "Véhicule neuf acheté en France"
+        : "Véhicule d'occasion acheté en France",
     department: department.label,
     region: department.regionName,
     vehicleType: vehicleType.label,
@@ -171,16 +171,16 @@ export function calculateCarteGriseEstimate(
     input.demarche === "new-france"
       ? tourismeMalusApplies || vehicleType.supportsWeightTax
         ? "Estimation incluant le malus CO2 si applicable, hors taxe au poids."
-        : "Estimation hors taxe au poids et hors cas particuliers non geres par le simulateur."
+        : "Estimation hors taxe au poids et hors cas particuliers non gérés par le simulateur."
       : undefined
 
   const summaryLines = [
     "Simulation carte grise homepage",
-    `Demarche: ${labels.demarche}`,
-    `Departement: ${labels.department}`,
-    `Region: ${labels.region}`,
-    `Type de vehicule: ${labels.vehicleType}`,
-    `Energie: ${labels.energy}`,
+    `Démarche: ${labels.demarche}`,
+    `Département: ${labels.department}`,
+    `Région: ${labels.region}`,
+    `Type de véhicule: ${labels.vehicleType}`,
+    `Énergie: ${labels.energy}`,
   ]
 
   if (normalizedHorsepower !== null) {
@@ -196,7 +196,7 @@ export function calculateCarteGriseEstimate(
   }
 
   if (reducedRegionalTaxApplied) {
-    summaryLines.push("Reduction taxe regionale: vehicule de plus de 10 ans")
+    summaryLines.push("Réduction taxe régionale: véhicule de plus de 10 ans")
   }
 
   if (co2MalusAmount > 0) {
@@ -210,8 +210,8 @@ export function calculateCarteGriseEstimate(
   summaryLines.push(`Taxes officielles: ${formatter.format(officialTaxes)}`)
   summaryLines.push(`Frais de service: ${formatter.format(serviceFee)}`)
   summaryLines.push(`Total estime: ${formatter.format(total)}`)
-  summaryLines.push(`Montant a payer en ligne: ${formatter.format(serviceFee)}`)
-  summaryLines.push(`Taxes officielles a regler plus tard par virement: ${formatter.format(officialTaxes)}`)
+  summaryLines.push(`Montant à payer en ligne: ${formatter.format(serviceFee)}`)
+  summaryLines.push(`Taxes officielles à régler plus tard par virement: ${formatter.format(officialTaxes)}`)
 
   if (disclaimer) {
     summaryLines.push(disclaimer)
@@ -239,7 +239,7 @@ export function formatEuro(value: number) {
   return formatter.format(value)
 }
 
-function getRegionTax(regionCode: number, asOfDate: Date) {
+export function getCarteGriseRegionTax(regionCode: number, asOfDate: Date) {
   const baseTax = carteGriseRegionalTaxes[String(regionCode)]
   if (!baseTax) {
     return null
@@ -282,7 +282,7 @@ function shouldApplyCo2Malus(
 }
 
 function getZeroEmissionRegionalTaxReductionRate(
-  regionTax: NonNullable<ReturnType<typeof getRegionTax>>,
+  regionTax: NonNullable<ReturnType<typeof getCarteGriseRegionTax>>,
   energy: (typeof carteGriseEnergies)[number],
 ) {
   if (!energy.isZeroEmission) {

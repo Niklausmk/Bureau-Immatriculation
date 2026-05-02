@@ -98,7 +98,7 @@ export function ServiceLandingPage({ config }: { config: ServiceLandingPageConfi
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-xl">
                   <FileText className="h-5 w-5 text-blue-700" />
-                  Documents a preparer
+                  Documents à préparer
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -125,9 +125,9 @@ export function ServiceLandingPage({ config }: { config: ServiceLandingPageConfi
             <h2 className="text-2xl font-bold text-slate-950">Deroulement</h2>
             <div className="mt-8 grid gap-6 md:grid-cols-3">
               {[
-                ["1", "Vous envoyez les pieces", "Le formulaire vous guide vers les documents utiles pour ce service."],
-                ["2", "Nous verifions le dossier", "Les elements sont controles avant traitement pour limiter les blocages."],
-                ["3", "Vous suivez la demande", "Vous recevez les informations importantes par email apres paiement."],
+                ["1", "Vous envoyez les pièces", "Le formulaire vous guide vers les documents utiles pour ce service."],
+                ["2", "Nous vérifions le dossier", "Les éléments sont contrôlés avant traitement pour limiter les blocages."],
+                ["3", "Vous suivez la demande", "Vous recevez les informations importantes par email après paiement."],
               ].map(([step, title, text]) => (
                 <div key={step} className="rounded-lg border p-5">
                   <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-950 text-sm font-bold text-white">{step}</div>

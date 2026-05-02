@@ -23,11 +23,11 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
-      { url: '/CPI WW-carte grise.png', type: 'image/png', sizes: '32x32' },
+      { url: '/favicon.png', type: 'image/png', sizes: '32x32' },
       { url: '/icon-192x192.png', type: 'image/png', sizes: '192x192' },
       { url: '/icon-512x512.png', type: 'image/png', sizes: '512x512' },
     ],
-    apple: '/CPI WW-carte grise.png',
+    apple: '/icon-192x192.png',
   },
   authors: [{ name: "Bureau Immatriculation" }],
   creator: "Bureau Immatriculation",

@@ -23,7 +23,10 @@ export type DocKey =
   | "assurance"
   | "controle_technique"
   | "acte_de_vente"
+  | "facture_achat"
   | "recepisse_declaration_achat"
+  | "cerfa_declaration_achat"
+  | "justificatif_professionnel_automobile"
   | "acte_notarial"
   | "acte_deces_titulaire"
   | "cerfa_13750"
@@ -49,7 +52,10 @@ const docLabels: Record<DocKey, string> = {
   assurance: "Attestation d'assurance",
   controle_technique: "Contrôle technique",
   acte_de_vente: "Acte de vente",
+  facture_achat: "Facture d'achat",
   recepisse_declaration_achat: "Récépissé de déclaration d'achat",
+  cerfa_declaration_achat: "Déclaration d'achat Cerfa n°13751",
+  justificatif_professionnel_automobile: "Extrait Kbis ou justificatif d'activité automobile",
   acte_notarial: "Acte notarial",
   acte_deces_titulaire: "Acte de décès du titulaire",
   cerfa_13750: "Cerfa 13750",
@@ -371,7 +377,7 @@ export async function createCheckoutSessionForExistingOrder(orderId: string) {
           product_data: {
             name: order.service_type || "Commande",
             description: isCarteGriseOrder
-              ? `Frais de service TTC ${formatAmountForDisplay(order.amount_total)} - taxes officielles a regler plus tard par virement`
+              ? `Frais de service TTC ${formatAmountForDisplay(order.amount_total)} - taxes officielles à régler plus tard par virement`
               : `Tarif TTC ${formatAmountForDisplay(order.amount_total)}`,
           },
         },
@@ -991,24 +997,24 @@ export async function sendPendingOrderPaymentReminder(orderId: string) {
           <div style="padding:28px;">
             <p style="margin:0 0 14px;font-size:16px;line-height:1.7;">Bonjour ${escapeEmailHtml(order.full_name)},</p>
             <p style="margin:0 0 14px;font-size:16px;line-height:1.7;">
-              Votre demande pour <strong>${escapeEmailHtml(serviceLabel)}</strong> est bien enregistree, mais le paiement n'a pas encore ete finalise.
+              Votre demande pour <strong>${escapeEmailHtml(serviceLabel)}</strong> est bien enregistrée, mais le paiement n'a pas encore été finalisé.
             </p>
             <p style="margin:0 0 20px;font-size:16px;line-height:1.7;">
-              Vous pouvez finaliser le paiement securise en ligne via Stripe avec le lien ci-dessous.
+              Vous pouvez finaliser le paiement sécurisé en ligne via Stripe avec le lien ci-dessous.
             </p>
             <div style="margin:22px 0;padding:18px 20px;border-radius:18px;background:#f3f7ff;border:1px solid #dbe7ff;">
-              <div style="font-size:13px;color:#60738f;">Reference dossier</div>
+              <div style="font-size:13px;color:#60738f;">Référence dossier</div>
               <div style="margin-top:6px;font-size:20px;font-weight:800;color:#0d2f6f;">#${escapeEmailHtml(order.id)}</div>
-              <div style="margin-top:12px;font-size:13px;color:#60738f;">Montant a regler</div>
+              <div style="margin-top:12px;font-size:13px;color:#60738f;">Montant à régler</div>
               <div style="margin-top:6px;font-size:20px;font-weight:800;color:#0d2f6f;">${escapeEmailHtml(amount)}</div>
               ${
                 isCarteGriseOrder
-                  ? `<p style="margin:12px 0 0;font-size:13px;line-height:1.6;color:#60738f;">Pour une carte grise, ce paiement correspond aux frais de service Bureau Immatriculation. Les taxes officielles seront reglees plus tard par virement apres validation du dossier.</p>`
+                  ? `<p style="margin:12px 0 0;font-size:13px;line-height:1.6;color:#60738f;">Pour une carte grise, ce paiement correspond aux frais de service Bureau Immatriculation. Les taxes officielles seront réglées plus tard par virement après validation du dossier.</p>`
                   : ""
               }
             </div>
             <p style="margin:0 0 24px;font-size:15px;line-height:1.7;color:#42526e;">
-              Si vous avez deja finalise le paiement entre-temps, vous pouvez ignorer cet email.
+              Si vous avez déjà finalisé le paiement entre-temps, vous pouvez ignorer cet email.
             </p>
             <table role="presentation" cellspacing="0" cellpadding="0">
               <tr>
@@ -1020,7 +1026,7 @@ export async function sendPendingOrderPaymentReminder(orderId: string) {
               </tr>
             </table>
             <p style="margin:24px 0 0;font-size:14px;line-height:1.7;color:#60738f;">
-              Besoin d'aide ? Contactez-nous a ${escapeEmailHtml(notifyEmail)} ou au ${escapeEmailHtml(supportPhone)}.
+              Besoin d'aide ? Contactez-nous à ${escapeEmailHtml(notifyEmail)} ou au ${escapeEmailHtml(supportPhone)}.
             </p>
             <p style="margin:10px 0 0;font-size:14px;line-height:1.7;color:#60738f;">
               Site: ${escapeEmailHtml(siteUrl)}
@@ -1035,16 +1041,16 @@ export async function sendPendingOrderPaymentReminder(orderId: string) {
     "",
     `Bonjour ${order.full_name},`,
     "",
-    `Votre demande pour ${serviceLabel} est bien enregistree, mais le paiement n'a pas encore ete finalise.`,
-    `Reference dossier: ${order.id}`,
-    `Montant a regler: ${amount}`,
+    `Votre demande pour ${serviceLabel} est bien enregistrée, mais le paiement n'a pas encore été finalisé.`,
+    `Référence dossier: ${order.id}`,
+    `Montant à régler: ${amount}`,
     isCarteGriseOrder
-      ? "Pour une carte grise, ce paiement correspond aux frais de service Bureau Immatriculation. Les taxes officielles seront reglees plus tard par virement apres validation du dossier."
+      ? "Pour une carte grise, ce paiement correspond aux frais de service Bureau Immatriculation. Les taxes officielles seront réglées plus tard par virement après validation du dossier."
       : "",
     "",
     `Finaliser le paiement: ${checkoutUrl}`,
     "",
-    "Si vous avez deja finalise le paiement entre-temps, vous pouvez ignorer cet email.",
+    "Si vous avez déjà finalisé le paiement entre-temps, vous pouvez ignorer cet email.",
     `Contact: ${notifyEmail} - ${supportPhone}`,
   ]
     .filter(Boolean)
@@ -1094,7 +1100,7 @@ async function sendPendingOrderInternalNotification(order: PendingInternalNotifi
           </div>
           <div style="padding:28px;">
             <p style="margin:0 0 14px;font-size:16px;line-height:1.7;">
-              Une nouvelle commande a ete enregistree sur le site il y a plus de 15 minutes, mais le paiement Stripe n'est pas encore confirme.
+              Une nouvelle commande a été enregistrée sur le site il y a plus de 15 minutes, mais le paiement Stripe n'est pas encore confirmé.
             </p>
             <div style="margin:22px 0;padding:18px 20px;border-radius:18px;background:#fff8ec;border:1px solid #f1d19f;">
               <div style="font-size:13px;color:#8a5a00;">Statut</div>
@@ -1103,18 +1109,18 @@ async function sendPendingOrderInternalNotification(order: PendingInternalNotifi
               <div style="margin-top:6px;font-size:20px;font-weight:800;color:#8a5a00;">${escapeEmailHtml(amount)}</div>
               ${
                 isCarteGriseOrder
-                  ? `<p style="margin:12px 0 0;font-size:13px;line-height:1.6;color:#8a5a00;">Carte grise: ce montant correspond aux frais de service Bureau Immatriculation; les taxes officielles seront reglees plus tard par virement.</p>`
+                  ? `<p style="margin:12px 0 0;font-size:13px;line-height:1.6;color:#8a5a00;">Carte grise: ce montant correspond aux frais de service Bureau Immatriculation; les taxes officielles seront réglées plus tard par virement.</p>`
                   : ""
               }
             </div>
             <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:22px;border-collapse:collapse;">
-              ${renderPendingNotificationRow("Reference", `#${order.orderId}`)}
+              ${renderPendingNotificationRow("Référence", `#${order.orderId}`)}
               ${renderPendingNotificationRow("Service", serviceLabel)}
               ${renderPendingNotificationRow("Client", order.full_name)}
               ${renderPendingNotificationRow("Email", order.email)}
-              ${renderPendingNotificationRow("Telephone", order.phone || "Non renseigne")}
-              ${renderPendingNotificationRow("Ville", [order.postal_code, order.city].filter(Boolean).join(" ") || "Non renseignee")}
-              ${renderPendingNotificationRow("Documents recus", String(order.documentCount))}
+              ${renderPendingNotificationRow("Téléphone", order.phone || "Non renseigné")}
+              ${renderPendingNotificationRow("Ville", [order.postal_code, order.city].filter(Boolean).join(" ") || "Non renseignée")}
+              ${renderPendingNotificationRow("Documents reçus", String(order.documentCount))}
               ${renderPendingNotificationRow(
                 "Date",
                 order.submittedAt.toLocaleString("fr-FR", {
@@ -1139,7 +1145,7 @@ async function sendPendingOrderInternalNotification(order: PendingInternalNotifi
               </tr>
             </table>
             <p style="margin:24px 0 0;font-size:14px;line-height:1.7;color:#60738f;">
-              Si le client finalise le paiement ensuite, une notification de paiement confirme sera envoyee separement.
+              Si le client finalise le paiement ensuite, une notification de paiement confirmé sera envoyée séparément.
             </p>
             <p style="margin:10px 0 0;font-size:14px;line-height:1.7;color:#60738f;">
               Contact support: ${escapeEmailHtml(notifyEmail)} - ${escapeEmailHtml(supportPhone)}
@@ -1152,24 +1158,24 @@ async function sendPendingOrderInternalNotification(order: PendingInternalNotifi
   const text = [
     `${brandName}`,
     "",
-    "Commande toujours en attente de paiement apres 15 minutes.",
+    "Commande toujours en attente de paiement après 15 minutes.",
     "",
-    `Reference: ${order.orderId}`,
+    `Référence: ${order.orderId}`,
     `Service: ${serviceLabel}`,
     `Client: ${order.full_name}`,
     `Email: ${order.email}`,
-    `Telephone: ${order.phone || "Non renseigne"}`,
-    `Ville: ${[order.postal_code, order.city].filter(Boolean).join(" ") || "Non renseignee"}`,
-    `Documents recus: ${order.documentCount}`,
+    `Téléphone: ${order.phone || "Non renseigné"}`,
+    `Ville: ${[order.postal_code, order.city].filter(Boolean).join(" ") || "Non renseignée"}`,
+    `Documents reçus: ${order.documentCount}`,
     `Montant Stripe attendu: ${amount}`,
     isCarteGriseOrder
-      ? "Carte grise: ce montant correspond aux frais de service Bureau Immatriculation; les taxes officielles seront reglees plus tard par virement."
+      ? "Carte grise: ce montant correspond aux frais de service Bureau Immatriculation; les taxes officielles seront réglées plus tard par virement."
       : "",
     order.notes ? `Notes client:\n${order.notes}` : "",
     "",
     `Admin: ${adminUrl}`,
     "",
-    "Si le client finalise le paiement ensuite, une notification de paiement confirme sera envoyee separement.",
+    "Si le client finalise le paiement ensuite, une notification de paiement confirmé sera envoyée séparément.",
   ]
     .filter(Boolean)
     .join("\n")

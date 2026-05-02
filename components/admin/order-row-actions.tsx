@@ -52,10 +52,10 @@ export function AdminOrderRowActions({
       }
 
       toast({
-        title: "Email envoye",
+        title: "Email envoyé",
         description: json?.savedToSent
-          ? `La relance a ete envoyee a ${json?.email || customerEmail} et copiee dans ${json.sentMailbox || "Envoyes"}.`
-          : `La relance a ete envoyee a ${json?.email || customerEmail}. Copie Envoyes non confirmee.`,
+          ? `La relance a été envoyée à ${json?.email || customerEmail} et copiée dans ${json.sentMailbox || "Envoyés"}.`
+          : `La relance a été envoyée à ${json?.email || customerEmail}. Copie Envoyés non confirmée.`,
       })
       refreshAdmin()
     } catch (error) {
@@ -93,7 +93,7 @@ export function AdminOrderRowActions({
 
       toast({
         title: "Commande supprimee",
-        description: "La commande et ses documents associes ont ete supprimes.",
+        description: "La commande et ses documents associés ont été supprimés.",
       })
       refreshAdmin()
     } catch (error) {

@@ -19,8 +19,8 @@ export async function POST(_: Request, { params }: { params: { id: string } }) {
       actorEmail: admin.email,
       type: "pending_payment_email_sent",
       message: result.savedToSent
-        ? `Email de relance paiement envoye a ${result.email} et copie dans ${result.sentMailbox}.`
-        : `Email de relance paiement envoye a ${result.email}. Copie Envoyes Hostinger non confirmee.`,
+        ? `Email de relance paiement envoyé à ${result.email} et copié dans ${result.sentMailbox}.`
+        : `Email de relance paiement envoyé à ${result.email}. Copie Envoyés Hostinger non confirmée.`,
       metadata: {
         checkoutUrl: result.checkoutUrl,
         savedToSent: result.savedToSent,
