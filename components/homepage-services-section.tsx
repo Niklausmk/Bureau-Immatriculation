@@ -54,9 +54,9 @@ export function HomepageServicesSection({
   eventParams?: Record<string, unknown>
   title?: string
 }) {
-  const groups = Object.entries(intentLabels).map(([intent, label]) => ({
-    intent: intent as ServiceIntent,
-    label,
+  const groups = (["achat", "import", "perte", "demenagement", "autre"] as ServiceIntent[]).map((intent) => ({
+    intent,
+    label: intentLabels[intent],
     services: serviceConfigList.filter((service) => service.intent === intent),
   }))
 
