@@ -4,6 +4,8 @@ import ClientPage from "./client-page"
 import { TrustpilotSummary } from "@/components/trustpilot-reviews-section"
 import { companyConfig, siteUrl } from "@/lib/config/company"
 
+export const revalidate = 60 * 60
+
 export const metadata: Metadata = {
   title: "Carte grise en ligne | Bureau Immatriculation",
   description:

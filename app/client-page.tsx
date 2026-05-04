@@ -65,14 +65,13 @@ export default function ClientPage({ trustpilotSummary }: { trustpilotSummary?: 
         secondaryEventName="homepage_secondary_cta_click"
         trustItems={trustItems}
         trustpilotSummary={trustpilotSummary}
-        rightSlot={<CarteGriseSimulator anchorId="simulateur" />}
+        rightSlot={
+          <div className="space-y-4">
+            <CarteGriseSimulator anchorId="simulateur" />
+            <PricingTransparency />
+          </div>
+        }
       />
-
-      <section className="bg-white px-4 py-12">
-        <div className="mx-auto max-w-5xl">
-          <PricingTransparency />
-        </div>
-      </section>
 
       <HomepageServicesSection className="bg-slate-50 py-20" />
 

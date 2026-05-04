@@ -25,21 +25,22 @@ export const companyConfig = {
   } satisfies AddressConfig,
   hours: "Horaires : 08:00-20:00, tous les jours",
   trustpilot: {
+    domain: process.env.TRUSTPILOT_DOMAIN || "www.bureau-immatriculation.fr",
     profileUrl:
       process.env.NEXT_PUBLIC_TRUSTPILOT_PROFILE_URL || "https://fr.trustpilot.com/review/www.bureau-immatriculation.fr",
     businessUnitId: process.env.TRUSTPILOT_BUSINESS_UNIT_ID,
     displayMode: "fiveStarReviews",
-    // Trustpilot stats fallback: update this config or connect the official Trustpilot API to keep review count/distribution automatic.
+    // Last-resort display fallback. The Trustpilot API is used when TRUSTPILOT_API_KEY is configured.
     fallback: {
-      reviewCount: 7,
-      trustScore: 4.2,
-      starRating: 4.2,
+      reviewCount: 21,
+      trustScore: 5,
+      starRating: 5,
       starDistribution: {
         one: 0,
         two: 0,
         three: 0,
         four: 0,
-        five: 7,
+        five: 21,
       },
       source: "config",
     },

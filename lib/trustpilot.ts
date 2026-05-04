@@ -23,6 +23,7 @@ export type TrustpilotDisplayContent = {
 }
 
 type TrustpilotBusinessUnitResponse = {
+  id?: string
   numberOfReviews?: {
     total?: number
     oneStar?: number
@@ -38,9 +39,69 @@ type TrustpilotBusinessUnitResponse = {
 }
 
 const reviewCountFormatter = new Intl.NumberFormat("fr-FR")
+const trustpilotRevalidateSeconds = 60 * 60
 
 function numberOrUndefined(value: unknown) {
   return typeof value === "number" && Number.isFinite(value) ? value : undefined
+}
+
+function toStats(data: TrustpilotBusinessUnitResponse): TrustpilotStats {
+  const reviews = data.numberOfReviews
+
+  return {
+    reviewCount: numberOrUndefined(reviews?.total),
+    trustScore: numberOrUndefined(data.score?.trustScore),
+    starRating: numberOrUndefined(data.score?.stars),
+    starDistribution: reviews
+      ? {
+          one: numberOrUndefined(reviews.oneStar) ?? 0,
+          two: numberOrUndefined(reviews.twoStars) ?? 0,
+          three: numberOrUndefined(reviews.threeStars) ?? 0,
+          four: numberOrUndefined(reviews.fourStars) ?? 0,
+          five: numberOrUndefined(reviews.fiveStars) ?? 0,
+        }
+      : undefined,
+    profileUrl: companyConfig.trustpilot.profileUrl,
+    source: "api",
+    updatedAt: new Date().toISOString(),
+  }
+}
+
+async function fetchTrustpilotBusinessUnitById(businessUnitId: string, apiKey: string) {
+  const response = await fetch(`https://api.trustpilot.com/v1/business-units/${businessUnitId}`, {
+    headers: {
+      apikey: apiKey,
+    },
+    next: {
+      revalidate: trustpilotRevalidateSeconds,
+    },
+  })
+
+  if (!response.ok) {
+    return null
+  }
+
+  return (await response.json()) as TrustpilotBusinessUnitResponse
+}
+
+async function findTrustpilotBusinessUnit(apiKey: string) {
+  const url = new URL("https://api.trustpilot.com/v1/business-units/find")
+  url.searchParams.set("name", companyConfig.trustpilot.domain)
+
+  const response = await fetch(url, {
+    headers: {
+      apikey: apiKey,
+    },
+    next: {
+      revalidate: trustpilotRevalidateSeconds,
+    },
+  })
+
+  if (!response.ok) {
+    return null
+  }
+
+  return (await response.json()) as TrustpilotBusinessUnitResponse
 }
 
 export function getConfiguredTrustpilotStats(): TrustpilotStats {
@@ -56,44 +117,16 @@ export async function getTrustpilotStats(): Promise<TrustpilotStats> {
   const businessUnitId = companyConfig.trustpilot.businessUnitId
   const apiKey = process.env.TRUSTPILOT_API_KEY
 
-  if (!businessUnitId || !apiKey) {
+  if (!apiKey) {
     return fallback
   }
 
   try {
-    const response = await fetch(`https://api.trustpilot.com/v1/business-units/${businessUnitId}`, {
-      headers: {
-        apikey: apiKey,
-      },
-      next: {
-        revalidate: 60 * 60 * 12,
-      },
-    })
+    const data = businessUnitId
+      ? await fetchTrustpilotBusinessUnitById(businessUnitId, apiKey)
+      : await findTrustpilotBusinessUnit(apiKey)
 
-    if (!response.ok) {
-      return fallback
-    }
-
-    const data = (await response.json()) as TrustpilotBusinessUnitResponse
-    const reviews = data.numberOfReviews
-
-    return {
-      reviewCount: numberOrUndefined(reviews?.total),
-      trustScore: numberOrUndefined(data.score?.trustScore),
-      starRating: numberOrUndefined(data.score?.stars),
-      starDistribution: reviews
-        ? {
-            one: numberOrUndefined(reviews.oneStar) ?? 0,
-            two: numberOrUndefined(reviews.twoStars) ?? 0,
-            three: numberOrUndefined(reviews.threeStars) ?? 0,
-            four: numberOrUndefined(reviews.fourStars) ?? 0,
-            five: numberOrUndefined(reviews.fiveStars) ?? 0,
-          }
-        : undefined,
-      profileUrl: companyConfig.trustpilot.profileUrl,
-      source: "api",
-      updatedAt: new Date().toISOString(),
-    }
+    return data ? toStats(data) : fallback
   } catch {
     return fallback
   }

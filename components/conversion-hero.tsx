@@ -124,14 +124,12 @@ export function ConversionHero({
             ))}
           </div>
 
-          {trustpilotSummary && !rightSlot ? <div className="flex justify-center">{trustpilotSummary}</div> : null}
+          {trustpilotSummary ? (
+            <div className={rightSlot ? "max-w-[560px]" : "flex justify-center"}>{trustpilotSummary}</div>
+          ) : null}
         </div>
 
         {rightSlot}
-
-        {trustpilotSummary && rightSlot ? (
-          <div className="lg:col-span-2 lg:flex lg:justify-center">{trustpilotSummary}</div>
-        ) : null}
       </div>
     </section>
   )

@@ -19,72 +19,107 @@ import {
   calculateCarteGriseEstimate,
   formatEuro,
 } from "@/lib/carte-grise-simulation"
-import { formatServicePrice, serviceConfigs } from "@/lib/config/services"
 import { trackEvent } from "@/lib/analytics"
+import { formatServicePrice, serviceConfigs } from "@/lib/config/services"
+import type { NormalizedServiceType } from "@/lib/service-pricing"
 
-export type FixedPriceService =
-  | "cpi-ww"
-  | "changement-adresse"
-  | "declaration-achat"
-  | "cession"
-  | "quitus-fiscal"
-  | "carte-grise-finale-voiture-importee"
-  | "lever-immobilisation"
-  | "duplicata-carte-grise"
-  | "succession-heritage"
-  | "transformation-2-5-places"
-
-export type SimulatorProduct = "carte-grise" | FixedPriceService
-type PrimaryProductChoice = SimulatorProduct | "autre"
+export type FixedPriceService = Exclude<NormalizedServiceType, "carte-grise">
+export type SimulatorProduct = NormalizedServiceType
 export type SimulatorSelection = { targetId?: string; product: SimulatorProduct; demarche?: CarteGriseDemarche }
+
+type SimulatorJourney = "achat" | "import" | "perte" | "demenagement" | "vente" | "autre"
 
 type ProductOption = {
   value: SimulatorProduct
   label: string
   serviceType: string
+  description: string
   fixedPrice?: number
+  priceLabel?: string
 }
 
-type OtherGroupOption = {
-  value: "autre"
+type JourneyOption = {
+  value: SimulatorJourney
   label: string
+  description: string
 }
 
-const mainProductOptions: ProductOption[] = [
-  { value: "carte-grise", label: "Carte grise / changement de titulaire", serviceType: serviceConfigs["carte-grise"].serviceType },
-  { value: "duplicata-carte-grise", label: "Duplicata", serviceType: serviceConfigs["duplicata-carte-grise"].serviceType, fixedPrice: serviceConfigs["duplicata-carte-grise"].amountCents / 100 },
-  { value: "changement-adresse", label: "Changement d'adresse", serviceType: serviceConfigs["changement-adresse"].serviceType, fixedPrice: serviceConfigs["changement-adresse"].amountCents / 100 },
-  { value: "cpi-ww", label: "CPI WW / véhicule importé", serviceType: serviceConfigs["cpi-ww-standard"].serviceType, fixedPrice: serviceConfigs["cpi-ww-standard"].amountCents / 100 },
-  { value: "quitus-fiscal", label: "Quitus fiscal", serviceType: serviceConfigs["quitus-fiscal"].serviceType, fixedPrice: serviceConfigs["quitus-fiscal"].amountCents / 100 },
-]
-
-const otherProductOptions: ProductOption[] = [
+const journeyOptions: JourneyOption[] = [
   {
-    value: "lever-immobilisation",
-    label: serviceConfigs["lever-immobilisation"].shortTitle,
-    serviceType: serviceConfigs["lever-immobilisation"].serviceType,
-    fixedPrice: serviceConfigs["lever-immobilisation"].amountCents / 100,
+    value: "achat",
+    label: "J'achète un véhicule",
+    description: "Changement de titulaire, carte grise ou achat professionnel.",
   },
   {
-    value: "succession-heritage",
-    label: serviceConfigs["succession-heritage"].shortTitle,
-    serviceType: serviceConfigs["succession-heritage"].serviceType,
-    fixedPrice: serviceConfigs["succession-heritage"].amountCents / 100,
+    value: "import",
+    label: "J'importe un véhicule",
+    description: "CPI WW, quitus fiscal ou carte grise finale importée.",
   },
   {
-    value: "transformation-2-5-places",
-    label: serviceConfigs["transformation-2-5-places"].shortTitle,
-    serviceType: serviceConfigs["transformation-2-5-places"].serviceType,
-    fixedPrice: serviceConfigs["transformation-2-5-places"].amountCents / 100,
+    value: "vente",
+    label: "Je vends / je cède",
+    description: "Cession ou déclaration d'achat pour professionnels auto.",
+  },
+  {
+    value: "perte",
+    label: "Perte, vol ou détérioration",
+    description: "Demande de duplicata de carte grise.",
+  },
+  {
+    value: "demenagement",
+    label: "Je change d'adresse",
+    description: "Mise à jour de l'adresse sur la carte grise.",
+  },
+  {
+    value: "autre",
+    label: "Autre situation",
+    description: "Succession, immobilisation ou transformation du véhicule.",
   },
 ]
 
-const primaryProductOptions: Array<ProductOption | OtherGroupOption> = [
-  ...mainProductOptions,
-  { value: "autre", label: "Autre démarche" },
+const serviceOptionKeys: SimulatorProduct[] = [
+  "carte-grise",
+  "declaration-achat",
+  "cession",
+  "cpi-ww-standard",
+  "quitus-fiscal",
+  "carte-grise-finale-voiture-importee",
+  "duplicata-carte-grise",
+  "changement-adresse",
+  "lever-immobilisation",
+  "succession-heritage",
+  "transformation-2-5-places",
 ]
 
-const productOptions: ProductOption[] = [...mainProductOptions, ...otherProductOptions]
+const serviceJourneys: Record<SimulatorProduct, SimulatorJourney[]> = {
+  "carte-grise": ["achat"],
+  "declaration-achat": ["achat", "vente"],
+  cession: ["vente"],
+  "cpi-ww-standard": ["import"],
+  "quitus-fiscal": ["import"],
+  "carte-grise-finale-voiture-importee": ["import"],
+  "duplicata-carte-grise": ["perte"],
+  "changement-adresse": ["demenagement"],
+  "lever-immobilisation": ["autre"],
+  "succession-heritage": ["autre"],
+  "transformation-2-5-places": ["autre"],
+}
+
+const productOptions: ProductOption[] = serviceOptionKeys.map((key) => {
+  const config = serviceConfigs[key]
+
+  return {
+    value: key,
+    label: config.title,
+    serviceType: config.serviceType,
+    description: config.description,
+    fixedPrice: key === "carte-grise" ? undefined : config.amountCents / 100,
+    priceLabel:
+      key === "carte-grise-finale-voiture-importee"
+        ? `${formatServicePrice(config.amountCents)} + estimation selon taxes`
+        : undefined,
+  }
+})
 
 const vehicleConditionOptions: Array<{ value: CarteGriseDemarche; label: string }> = [
   { value: "used-france", label: "Occasion" },
@@ -100,25 +135,36 @@ export function CarteGriseSimulator({
 }) {
   const { openOrderForm } = useOrderForm()
   const [started, setStarted] = useState(false)
-  const [step, setStep] = useState<1 | 2>(1)
-  const [product, setProduct] = useState<PrimaryProductChoice>("carte-grise")
-  const [otherProduct, setOtherProduct] = useState<SimulatorProduct | "">("")
+  const [step, setStep] = useState<1 | 2 | 3>(1)
+  const [journey, setJourney] = useState<SimulatorJourney>("achat")
+  const [product, setProduct] = useState<SimulatorProduct | "">("")
   const [departmentCode, setDepartmentCode] = useState("")
+  const [serviceDepartmentCode, setServiceDepartmentCode] = useState("")
   const [vehicleTypeId, setVehicleTypeId] = useState("")
   const [energyId, setEnergyId] = useState("")
   const [fiscalHorsepower, setFiscalHorsepower] = useState("")
+  const [co2Rate, setCo2Rate] = useState("")
   const [vehicleCondition, setVehicleCondition] = useState<CarteGriseDemarche>("used-france")
   const [firstRegistrationDate, setFirstRegistrationDate] = useState("")
+  const [requestDetails, setRequestDetails] = useState("")
   const [result, setResult] = useState<null | { total: number; serviceType: string; summary: string; detail: string }>(null)
   const [error, setError] = useState("")
 
-  const selectedProductValue = product === "autre" ? otherProduct : product
-  const selectedProduct = productOptions.find((item) => item.value === selectedProductValue) || productOptions[0]
-  const isCarteGrise = selectedProductValue === "carte-grise"
-  const canContinue = product === "autre" ? Boolean(otherProduct) : Boolean(product)
-  const canCalculate = isCarteGrise
-    ? Boolean(departmentCode && vehicleTypeId && energyId && fiscalHorsepower && (vehicleCondition === "new-france" || firstRegistrationDate))
-    : Boolean(selectedProductValue)
+  const selectedJourney = journeyOptions.find((item) => item.value === journey) || journeyOptions[0]
+  const filteredProducts = productOptions.filter((item) => serviceJourneys[item.value].includes(journey))
+  const selectedProduct = productOptions.find((item) => item.value === product)
+  const isCarteGrise = selectedProduct?.value === "carte-grise"
+  const canContinueToService = Boolean(journey)
+  const canContinueToDetails = Boolean(selectedProduct)
+  const canSubmit = isCarteGrise
+    ? Boolean(
+        departmentCode &&
+          vehicleTypeId &&
+          energyId &&
+          fiscalHorsepower &&
+          (vehicleCondition === "new-france" ? co2Rate : firstRegistrationDate),
+      )
+    : Boolean(selectedProduct && serviceDepartmentCode)
 
   function markStarted() {
     if (!started) {
@@ -127,28 +173,67 @@ export function CarteGriseSimulator({
     }
   }
 
-  function goToStep2() {
+  function chooseJourney(value: SimulatorJourney) {
     markStarted()
-    if (!canContinue) return
-    setStep(2)
-    trackEvent("calculator_step_completed", { step: 1, product: selectedProduct.value })
+    setJourney(value)
+    setProduct("")
+    setResult(null)
+    setError("")
   }
 
-  function handleCalculate() {
+  function chooseProduct(value: SimulatorProduct) {
+    markStarted()
+    setProduct(value)
+    setResult(null)
+    setError("")
+  }
+
+  function goToStep2() {
+    markStarted()
+    if (!canContinueToService) return
+    setStep(2)
+    trackEvent("calculator_step_completed", { step: 1, journey })
+  }
+
+  function goToStep3() {
+    markStarted()
+    if (!selectedProduct) return
+    setStep(3)
+    trackEvent("calculator_step_completed", { step: 2, journey, product: selectedProduct.value })
+  }
+
+  function handleSubmit() {
     markStarted()
     setError("")
     setResult(null)
 
+    if (!selectedProduct) {
+      setError("Sélectionnez un service pour continuer.")
+      return
+    }
+
     try {
       if (!isCarteGrise) {
         const total = selectedProduct.fixedPrice || 0
+        const serviceDepartment = carteGriseDepartments.find((item) => item.code === serviceDepartmentCode)
+        const summary = [
+          "Simulation formulaire homepage",
+          `Contexte: ${selectedJourney.label}`,
+          `Service: ${selectedProduct.serviceType}`,
+          serviceDepartment ? `Département: ${serviceDepartment.label}` : null,
+          requestDetails ? `Précisions: ${requestDetails}` : null,
+          `Tarif TTC: ${formatEuro(total)}`,
+        ]
+          .filter(Boolean)
+          .join("\n")
+
         setResult({
           total,
           serviceType: selectedProduct.serviceType,
           detail: "Tarif de prestation Bureau Immatriculation",
-          summary: [`Service: ${selectedProduct.serviceType}`, `Tarif TTC: ${formatEuro(total)}`].join("\n"),
+          summary,
         })
-        trackEvent("calculator_completed", { product: selectedProduct.value })
+        trackEvent("calculator_completed", { product: selectedProduct.value, journey })
         return
       }
 
@@ -158,16 +243,25 @@ export function CarteGriseSimulator({
         vehicleTypeId,
         energyId,
         fiscalHorsepower: Number(fiscalHorsepower),
+        co2Rate: vehicleCondition === "new-france" ? Number(co2Rate) : undefined,
         firstRegistrationDate: vehicleCondition === "used-france" ? firstRegistrationDate : undefined,
       })
+
+      const summary = [
+        estimate.summary,
+        `Contexte: ${selectedJourney.label}`,
+        requestDetails ? `Précisions: ${requestDetails}` : null,
+      ]
+        .filter(Boolean)
+        .join("\n")
 
       setResult({
         total: estimate.total,
         serviceType: "Carte grise",
         detail: `${formatEuro(estimate.serviceFee)} de frais de prestation + ${formatEuro(estimate.officialTaxes)} de taxes et redevances estimées`,
-        summary: estimate.summary,
+        summary,
       })
-      trackEvent("calculator_completed", { product: selectedProduct.value, department: departmentCode })
+      trackEvent("calculator_completed", { product: selectedProduct.value, journey, department: departmentCode })
     } catch (value) {
       setError(value instanceof Error ? value.message : "Impossible de calculer le tarif pour le moment.")
     }
@@ -186,94 +280,108 @@ export function CarteGriseSimulator({
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-700">Devis guidé</p>
             <h2 className="mt-1 text-2xl font-black">Calculer mon tarif</h2>
           </div>
-          <div className="rounded-full bg-blue-50 px-3 py-1 text-sm font-bold text-blue-800">Étape {step}/2</div>
+          <div className="rounded-full bg-blue-50 px-3 py-1 text-sm font-bold text-blue-800">Étape {step}/3</div>
         </div>
 
         {step === 1 ? (
           <div className="space-y-5">
-            <h3 className="text-lg font-bold">Quelle démarche souhaitez-vous faire ?</h3>
+            <h3 className="text-lg font-bold">Quelle est votre situation ?</h3>
             <div className="grid gap-3 sm:grid-cols-2">
-              {primaryProductOptions.map((option) => (
+              {journeyOptions.map((option) => (
                 <ChoiceButton
                   key={option.value}
-                  selected={product === option.value}
-                  onClick={() => {
-                    markStarted()
-                    setProduct(option.value)
-                    if (option.value !== "autre") {
-                      setOtherProduct("")
-                    }
-                    setResult(null)
-                  }}
+                  selected={journey === option.value}
+                  onClick={() => chooseJourney(option.value)}
                 >
-                  {option.label}
+                  <span className="block">{option.label}</span>
+                  <span className="mt-1 block text-xs font-medium leading-5 text-slate-500">{option.description}</span>
                 </ChoiceButton>
               ))}
             </div>
-            {product === "autre" ? (
-              <div className="rounded-lg border border-blue-100 bg-blue-50 p-4">
-                <p className="text-sm font-bold text-blue-950">Quelle autre démarche souhaitez-vous faire ?</p>
-                <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                  {otherProductOptions.map((option) => (
-                    <ChoiceButton
-                      key={option.value}
-                      selected={otherProduct === option.value}
-                      onClick={() => {
-                        markStarted()
-                        setOtherProduct(option.value)
-                        setResult(null)
-                      }}
-                    >
-                      <span className="block">{option.label}</span>
-                      {option.fixedPrice ? (
-                        <span className="mt-1 block text-xs font-semibold text-slate-500">
-                          Prix TTC {formatServicePrice(option.fixedPrice * 100)}
-                        </span>
-                      ) : null}
-                    </ChoiceButton>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-            <Button type="button" onClick={goToStep2} disabled={!canContinue} className="w-full">
+            <Button type="button" onClick={goToStep2} disabled={!canContinueToService} className="w-full">
               Continuer
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </div>
-        ) : (
+        ) : null}
+
+        {step === 2 ? (
           <div className="space-y-5">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="text-lg font-bold">{isCarteGrise ? "Votre véhicule" : "Votre démarche"}</h3>
-                <p className="mt-1 text-sm text-slate-600">
-                  Les champs visibles servent à estimer le dossier. Vous pourrez demander un rappel si vous hésitez.
-                </p>
+                <h3 className="text-lg font-bold">Choisissez votre service</h3>
+                <p className="mt-1 text-sm text-slate-600">{selectedJourney.label}</p>
               </div>
               <Button type="button" variant="ghost" onClick={() => setStep(1)}>
+                Modifier
+              </Button>
+            </div>
+            <div className="grid gap-3">
+              {filteredProducts.map((option) => (
+                <ChoiceButton
+                  key={option.value}
+                  selected={product === option.value}
+                  onClick={() => chooseProduct(option.value)}
+                >
+                  <span className="flex flex-wrap items-center justify-between gap-2">
+                    <span>{option.label}</span>
+                    <span className="text-xs font-bold text-blue-700">
+                      {option.priceLabel ||
+                        (option.fixedPrice ? formatServicePrice(option.fixedPrice * 100) : "Estimation selon taxes")}
+                    </span>
+                  </span>
+                  <span className="mt-1 block text-xs font-medium leading-5 text-slate-500">{option.description}</span>
+                </ChoiceButton>
+              ))}
+            </div>
+            <Button type="button" onClick={goToStep3} disabled={!canContinueToDetails} className="w-full">
+              Continuer
+              <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
+          </div>
+        ) : null}
+
+        {step === 3 ? (
+          <div className="space-y-5">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h3 className="text-lg font-bold">{isCarteGrise ? "Votre véhicule" : "Votre demande"}</h3>
+                {selectedProduct ? (
+                  <p className="mt-1 text-sm text-slate-600">{selectedProduct.label}</p>
+                ) : null}
+              </div>
+              <Button type="button" variant="ghost" onClick={() => setStep(2)}>
                 Modifier
               </Button>
             </div>
 
             {isCarteGrise ? (
               <div className="grid gap-4 sm:grid-cols-2">
-                <SelectField label="Département" value={departmentCode} onChange={setDepartmentCode}>
-                  <option value="">Ex. 69 - Rhône</option>
+                <SelectField
+                  label="Département"
+                  value={departmentCode}
+                  onChange={setDepartmentCode}
+                  placeholder="Ex. 69 - Rhône"
+                >
                   {carteGriseDepartments.map((item) => (
                     <option key={item.code} value={item.code}>
-                      {item.code} - {item.label}
+                      {item.label}
                     </option>
                   ))}
                 </SelectField>
-                <SelectField label="Type de véhicule" value={vehicleTypeId} onChange={setVehicleTypeId}>
-                  <option value="">Ex. Voiture particulière</option>
+                <SelectField
+                  label="Type de véhicule"
+                  value={vehicleTypeId}
+                  onChange={setVehicleTypeId}
+                  placeholder="Ex. Voiture particulière"
+                >
                   {carteGriseVehicleTypes.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.label}
                     </option>
                   ))}
                 </SelectField>
-                <SelectField label="Énergie" value={energyId} onChange={setEnergyId}>
-                  <option value="">Ex. Essence</option>
+                <SelectField label="Énergie" value={energyId} onChange={setEnergyId} placeholder="Ex. Essence">
                   {carteGriseEnergies.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.label}
@@ -318,12 +426,52 @@ export function CarteGriseSimulator({
                     />
                   </div>
                 ) : null}
+                {vehicleCondition === "new-france" ? (
+                  <div className="space-y-2 sm:col-span-2">
+                    <Label htmlFor="co2-rate">Taux CO2 en g/km</Label>
+                    <Input
+                      id="co2-rate"
+                      type="number"
+                      min="0"
+                      inputMode="numeric"
+                      value={co2Rate}
+                      onChange={(event) => setCo2Rate(event.target.value)}
+                      placeholder="Ex. 123"
+                    />
+                    <p className="text-xs text-slate-500">Information indiquée sur le certificat de conformité.</p>
+                  </div>
+                ) : null}
               </div>
             ) : (
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-700">
-                Cette démarche utilise un tarif de prestation fixe. Un conseiller pourra confirmer les documents adaptés à votre situation.
+              <div className="grid gap-4">
+                <SelectField
+                  label="Département"
+                  value={serviceDepartmentCode}
+                  onChange={setServiceDepartmentCode}
+                  placeholder="Ex. 51 - Marne"
+                >
+                  {carteGriseDepartments.map((item) => (
+                    <option key={item.code} value={item.code}>
+                      {item.label}
+                    </option>
+                  ))}
+                </SelectField>
+                <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-700">
+                  Cette démarche utilise un tarif de prestation fixe. Un conseiller confirmera les documents adaptés à votre situation.
+                </div>
               </div>
             )}
+
+            <div className="space-y-2">
+              <Label htmlFor="request-details">Précisions utiles</Label>
+              <textarea
+                id="request-details"
+                value={requestDetails}
+                onChange={(event) => setRequestDetails(event.target.value)}
+                placeholder="Ex. véhicule acheté à l'étranger, dossier urgent, carte grise perdue..."
+                className="min-h-24 w-full resize-none rounded-md border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+              />
+            </div>
 
             {error ? (
               <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
@@ -332,7 +480,7 @@ export function CarteGriseSimulator({
             ) : null}
 
             <div className="grid gap-3 sm:grid-cols-3">
-              <Button type="button" onClick={handleCalculate} disabled={!canCalculate} className="sm:col-span-2">
+              <Button type="button" onClick={handleSubmit} disabled={!canSubmit} className="sm:col-span-2">
                 <Calculator className="mr-2 h-4 w-4" />
                 Voir mon tarif
               </Button>
@@ -362,7 +510,7 @@ export function CarteGriseSimulator({
               </div>
             ) : null}
           </div>
-        )}
+        ) : null}
       </div>
     </div>
   )
@@ -387,11 +535,13 @@ function SelectField({
   label,
   value,
   onChange,
+  placeholder,
   children,
 }: {
   label: string
   value: string
   onChange: (value: string) => void
+  placeholder: string
   children: ReactNode
 }) {
   const id = label.toLowerCase().replace(/\s+/g, "-")
@@ -405,6 +555,9 @@ function SelectField({
         onChange={(event) => onChange(event.target.value)}
         className="h-11 w-full rounded-md border border-slate-200 bg-white px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
       >
+        <option value="" disabled hidden>
+          {placeholder}
+        </option>
         {children}
       </select>
     </div>
