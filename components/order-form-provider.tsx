@@ -58,6 +58,8 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(false)
   const [uploadProgress, setUploadProgress] = useState(0)
   const [submissionStage, setSubmissionStage] = useState<"idle" | "uploading" | "checkout">("idle")
+  const [checkoutUrl, setCheckoutUrl] = useState("")
+  const [showCheckoutFallback, setShowCheckoutFallback] = useState(false)
   const { toast } = useToast()
 
   const resetDialogState = useCallback(() => {
@@ -65,6 +67,8 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     setLoading(false)
     setUploadProgress(0)
     setSubmissionStage("idle")
+    setCheckoutUrl("")
+    setShowCheckoutFallback(false)
     setServiceType("")
     setSimulationSummary("")
     setHostedByThirdParty("")
@@ -75,6 +79,11 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
 
   const openOrderForm = useCallback((config?: string | { serviceType?: string; simulationSummary?: string }) => {
     setSelectedFiles({})
+    setLoading(false)
+    setUploadProgress(0)
+    setSubmissionStage("idle")
+    setCheckoutUrl("")
+    setShowCheckoutFallback(false)
     setHostedByThirdParty("")
     setVehicleBoughtFromProfessional("")
     setIsAutomotiveProfessional("")
@@ -573,10 +582,16 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     })
   }
 
+  function openCheckoutUrl() {
+    if (!checkoutUrl) return
+    window.location.assign(checkoutUrl)
+  }
+
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const formEl = e.currentTarget
     const formData = new FormData(formEl)
+    let redirectingToCheckout = false
 
     if (!hostedByThirdParty) {
       toast({
@@ -668,6 +683,8 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     setLoading(true)
     setUploadProgress(0)
     setSubmissionStage("uploading")
+    setCheckoutUrl("")
+    setShowCheckoutFallback(false)
     try {
       const res = await submitOrderWithProgress(formData, setUploadProgress)
       setUploadProgress(100)
@@ -704,7 +721,14 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       }
 
       if (checkoutJson?.checkoutUrl) {
-        window.location.href = checkoutJson.checkoutUrl
+        const nextCheckoutUrl = String(checkoutJson.checkoutUrl)
+        redirectingToCheckout = true
+        setCheckoutUrl(nextCheckoutUrl)
+        setLoading(false)
+        setUploadProgress(100)
+        setSubmissionStage("checkout")
+        window.setTimeout(() => setShowCheckoutFallback(true), 1800)
+        window.location.assign(nextCheckoutUrl)
         return
       }
 
@@ -716,9 +740,11 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
         variant: "destructive",
       })
     } finally {
-      setLoading(false)
-      setUploadProgress(0)
-      setSubmissionStage("idle")
+      if (!redirectingToCheckout) {
+        setLoading(false)
+        setUploadProgress(0)
+        setSubmissionStage("idle")
+      }
     }
   }
 
@@ -1071,9 +1097,13 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                   <div>
                     <p className="text-sm font-bold text-[#11438e]">Paiement sécurisé par Stripe</p>
                     <p className="text-[11px] text-slate-500">
-                      {isCarteGriseOrder
-                        ? "Carte grise: paiement en ligne de nos frais de service uniquement. Les taxes seront réglées plus tard par virement."
-                        : "Vos informations de paiement sont chiffrées et traitées en toute sécurité."}
+                      {checkoutUrl
+                        ? showCheckoutFallback
+                          ? "Si rien ne se passe, ouvrez le paiement."
+                          : "Redirection vers le paiement..."
+                        : isCarteGriseOrder
+                          ? "Carte grise: paiement en ligne de nos frais de service uniquement. Les taxes seront réglées plus tard par virement."
+                          : "Vos informations de paiement sont chiffrées et traitées en toute sécurité."}
                     </p>
                   </div>
                 </div>
@@ -1089,15 +1119,18 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                     Annuler
                   </Button>
                   <Button
-                    type="submit"
+                    type={checkoutUrl ? "button" : "submit"}
+                    onClick={checkoutUrl ? openCheckoutUrl : undefined}
                     disabled={loading}
                     className="h-12 rounded-xl bg-gradient-to-r from-[#002d69] to-[#11438e] px-8 font-bold uppercase tracking-[0.12em]"
                   >
-                    {loading
-                      ? submissionStage === "checkout"
-                        ? "Préparation du paiement..."
-                        : `Envoi ${uploadProgress}%`
-                      : "Envoyer la commande"}
+                    {checkoutUrl
+                      ? "Ouvrir le paiement"
+                      : loading
+                        ? submissionStage === "checkout"
+                          ? "Préparation du paiement..."
+                          : `Envoi ${uploadProgress}%`
+                        : "Envoyer la commande"}
                   </Button>
                 </div>
               </div>
