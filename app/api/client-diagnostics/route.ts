@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server"
 
+import { sendOrderFailureDiagnosticEmail } from "@/lib/order-processing"
+
 export const runtime = "nodejs"
 
 const MAX_TEXT_LENGTH = 800
@@ -36,6 +38,21 @@ function cleanDetails(value: unknown) {
   return safeDetails
 }
 
+function shouldNotifyOrderFailure(diagnostic: {
+  kind?: string
+  details?: Record<string, unknown>
+}) {
+  if (diagnostic.kind === "order_form_submit_blocked" || diagnostic.kind === "order_form_submit_error") {
+    return true
+  }
+
+  if (diagnostic.kind === "window_error" || diagnostic.kind === "unhandled_rejection") {
+    return Boolean(diagnostic.details?.lastOrderSubmitAttemptAt)
+  }
+
+  return false
+}
+
 export async function POST(req: Request) {
   let body: Record<string, unknown> = {}
 
@@ -57,6 +74,14 @@ export async function POST(req: Request) {
   }
 
   console.error("Client diagnostic:", JSON.stringify(diagnostic))
+
+  if (shouldNotifyOrderFailure(diagnostic)) {
+    try {
+      await sendOrderFailureDiagnosticEmail(diagnostic)
+    } catch (error) {
+      console.error("Client diagnostic email failed:", error)
+    }
+  }
 
   return NextResponse.json({ ok: true })
 }

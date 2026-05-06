@@ -1,7 +1,7 @@
 "use client"
 
 import type { ComponentProps, FormEvent, ReactNode } from "react"
-import { createContext, useCallback, useContext, useMemo, useState } from "react"
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import {
   BadgeCheck,
   CarFront,
@@ -21,7 +21,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { reportClientDiagnostic } from "@/components/client-error-reporter"
+import { ORDER_SUBMIT_ATTEMPT_STORAGE_KEY, reportClientDiagnostic } from "@/components/client-error-reporter"
 import { useToast } from "@/hooks/use-toast"
 import { ORDER_UPLOAD_ACCEPT, validateSelectedUploadFile } from "@/lib/upload-formats"
 
@@ -45,6 +45,17 @@ type UploadCard =
 
 type FormControlElement = HTMLInputElement | HTMLTextAreaElement
 
+const ORDER_DRAFT_SESSION_STORAGE_KEY = "bureau-immatriculation.orderDraftSessionId"
+const ORDER_DRAFT_ID_STORAGE_KEY = "bureau-immatriculation.orderDraftId"
+
+function createBrowserId() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID()
+  }
+
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
+}
+
 const OrderFormContext = createContext<OrderFormContextValue | null>(null)
 
 export function OrderFormProvider({ children }: { children: ReactNode }) {
@@ -62,6 +73,25 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
   const [checkoutUrl, setCheckoutUrl] = useState("")
   const [showCheckoutFallback, setShowCheckoutFallback] = useState(false)
   const { toast } = useToast()
+  const formRef = useRef<HTMLFormElement | null>(null)
+  const draftAutosaveTimerRef = useRef<number | null>(null)
+  const lastDraftPayloadRef = useRef("")
+  const draftSessionIdRef = useRef("")
+  const [draftOrderId, setDraftOrderId] = useState("")
+
+  useEffect(() => {
+    return () => {
+      if (draftAutosaveTimerRef.current) {
+        window.clearTimeout(draftAutosaveTimerRef.current)
+      }
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!open) return
+    scheduleDraftAutosave()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, serviceType, simulationSummary, hostedByThirdParty, vehicleBoughtFromProfessional, isAutomotiveProfessional])
 
   const resetDialogState = useCallback(() => {
     setOpen(false)
@@ -465,6 +495,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
 
   function handleFieldInput(event: FormEvent<FormControlElement>) {
     event.currentTarget.setCustomValidity("")
+    scheduleDraftAutosave()
   }
 
   function handleFileChange(name: string, input: HTMLInputElement) {
@@ -497,6 +528,122 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
 
       return { ...current, [name]: `${file.name} - ${formatFileSize(file.size)}` }
     })
+
+    scheduleDraftAutosave()
+  }
+
+  function getStoredDraftValue(key: string) {
+    if (typeof window === "undefined") return ""
+    return window.localStorage.getItem(key) || ""
+  }
+
+  function setStoredDraftValue(key: string, value: string) {
+    if (typeof window === "undefined") return
+    window.localStorage.setItem(key, value)
+  }
+
+  function clearStoredDraft() {
+    if (typeof window === "undefined") return
+    window.localStorage.removeItem(ORDER_DRAFT_SESSION_STORAGE_KEY)
+    window.localStorage.removeItem(ORDER_DRAFT_ID_STORAGE_KEY)
+    draftSessionIdRef.current = ""
+    setDraftOrderId("")
+    lastDraftPayloadRef.current = ""
+  }
+
+  function getDraftSessionId() {
+    if (draftSessionIdRef.current) return draftSessionIdRef.current
+
+    const storedSessionId = getStoredDraftValue(ORDER_DRAFT_SESSION_STORAGE_KEY)
+    const nextSessionId = storedSessionId || createBrowserId()
+    draftSessionIdRef.current = nextSessionId
+    setStoredDraftValue(ORDER_DRAFT_SESSION_STORAGE_KEY, nextSessionId)
+
+    const storedOrderId = getStoredDraftValue(ORDER_DRAFT_ID_STORAGE_KEY)
+    if (storedOrderId && !draftOrderId) {
+      setDraftOrderId(storedOrderId)
+    }
+
+    return nextSessionId
+  }
+
+  function getFormText(formData: FormData, key: string) {
+    return String(formData.get(key) || "").trim()
+  }
+
+  function buildDraftPayload() {
+    const form = formRef.current
+    if (!form) return null
+
+    const formData = new FormData(form)
+    const fullName = getFormText(formData, "full_name")
+    const email = getFormText(formData, "email")
+    const phone = getFormText(formData, "phone")
+
+    if (!fullName && !email && !phone) return null
+
+    return {
+      draftSessionId: getDraftSessionId(),
+      service_type: serviceType || getFormText(formData, "service_type"),
+      full_name: fullName,
+      email,
+      phone,
+      address: getFormText(formData, "address"),
+      city: getFormText(formData, "city"),
+      postal_code: getFormText(formData, "postal_code"),
+      notes: getFormText(formData, "notes"),
+      simulation_summary: simulationSummary || getFormText(formData, "simulation_summary"),
+      heberge_tiers: hostedByThirdParty,
+      achat_professionnel: vehicleBoughtFromProfessional,
+      professionnel_auto: isAutomotiveProfessional,
+      sourcePath: typeof window === "undefined" ? "" : `${window.location.pathname}${window.location.search}`,
+    }
+  }
+
+  async function saveDraftNow() {
+    const payload = buildDraftPayload()
+    if (!payload) return
+
+    const payloadSignature = JSON.stringify(payload)
+    if (payloadSignature === lastDraftPayloadRef.current) return
+    lastDraftPayloadRef.current = payloadSignature
+
+    try {
+      const response = await fetch("/api/order-drafts", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          accept: "application/json",
+        },
+        body: payloadSignature,
+        keepalive: true,
+      })
+      const json = await response.json().catch(() => ({}))
+      if (response.ok && json?.orderId) {
+        const nextDraftOrderId = String(json.orderId)
+        setDraftOrderId(nextDraftOrderId)
+        setStoredDraftValue(ORDER_DRAFT_ID_STORAGE_KEY, nextDraftOrderId)
+      }
+    } catch (error) {
+      reportClientDiagnostic({
+        kind: "order_draft_autosave_error",
+        message: error instanceof Error ? error.message : "Unknown draft autosave error",
+      })
+    }
+  }
+
+  function scheduleDraftAutosave() {
+    if (typeof window === "undefined") return
+    if (draftAutosaveTimerRef.current) {
+      window.clearTimeout(draftAutosaveTimerRef.current)
+    }
+    draftAutosaveTimerRef.current = window.setTimeout(() => {
+      void saveDraftNow()
+    }, 1000)
+  }
+
+  function handleFormActivity() {
+    scheduleDraftAutosave()
   }
 
   function handleHostedByThirdPartyChange(value: "oui" | "non") {
@@ -540,7 +687,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  function submitOrderWithProgress(formData: FormData, onProgress: (progress: number) => void) {
+  function submitOrderWithProgress(formData: FormData, onProgress: (progress: number) => void, activeDraftOrderId?: string) {
     return new Promise<{
       ok: boolean
       status: number
@@ -550,6 +697,9 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       const xhr = new XMLHttpRequest()
 
       xhr.open("POST", "/api/orders")
+      if (activeDraftOrderId) {
+        xhr.setRequestHeader("x-draft-order-id", activeDraftOrderId)
+      }
       xhr.responseType = "text"
 
       xhr.upload.onprogress = (event) => {
@@ -590,8 +740,13 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (typeof window !== "undefined") {
+      window.sessionStorage.setItem(ORDER_SUBMIT_ATTEMPT_STORAGE_KEY, new Date().toISOString())
+    }
     const formEl = e.currentTarget
     const formData = new FormData(formEl)
+    const activeDraftSessionId = getDraftSessionId()
+    formData.set("draft_session_id", activeDraftSessionId)
     let redirectingToCheckout = false
     let selectedDocumentCount = 0
     let totalUploadBytes = 0
@@ -728,7 +883,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     setShowCheckoutFallback(false)
     try {
       reportOrderDiagnostic("order_form_upload_start")
-      const res = await submitOrderWithProgress(formData, setUploadProgress)
+      const res = await submitOrderWithProgress(formData, setUploadProgress, draftOrderId || getStoredDraftValue(ORDER_DRAFT_ID_STORAGE_KEY))
       setUploadProgress(100)
       const contentType = res.contentType
       const isJson = contentType.includes("application/json")
@@ -773,6 +928,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
         setUploadProgress(100)
         setSubmissionStage("checkout")
         window.setTimeout(() => setShowCheckoutFallback(true), 1800)
+        clearStoredDraft()
         window.location.assign(nextCheckoutUrl)
         return
       }
@@ -811,7 +967,13 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
             </DialogTitle>
           </DialogHeader>
 
-          <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
+          <form
+            ref={formRef}
+            onSubmit={onSubmit}
+            onInput={handleFormActivity}
+            onChange={handleFormActivity}
+            className="flex min-h-0 flex-1 flex-col"
+          >
             <input type="hidden" name="service_type" value={serviceType} />
             <input type="hidden" name="simulation_summary" value={simulationSummary} />
 

@@ -52,11 +52,12 @@ type OrderRow = {
   currency: string | null
   order_status: string | null
   priority: string | null
+  is_draft: boolean
   document_count: number
   filtered_count: string
 }
 
-type QuickFilterKey = "all" | "in_progress" | "unpaid" | "completed"
+type QuickFilterKey = "all" | "drafts" | "in_progress" | "unpaid" | "completed"
 
 function firstValue(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] || "" : value || ""
@@ -147,18 +148,21 @@ export default async function AdminHomePage({
   const [{ rows: statRows }, { rows: serviceRows }, { rows: trendRows }, { rows }] = await Promise.all([
     pool.query<{
       total_orders: string
+      draft_orders: string
       unpaid_orders: string
       in_progress_orders: string
       completed_orders: string
       revenue_last_30_days: string
     }>(`
       SELECT
-        COUNT(*)::text AS total_orders,
-        COUNT(*) FILTER (WHERE COALESCE(payment_status, 'pending') <> 'paid')::text AS unpaid_orders,
-        COUNT(*) FILTER (WHERE COALESCE(order_status, 'in_progress') = 'in_progress')::text AS in_progress_orders,
-        COUNT(*) FILTER (WHERE COALESCE(order_status, 'in_progress') = 'completed')::text AS completed_orders,
+        COUNT(*) FILTER (WHERE COALESCE(is_draft, FALSE) = FALSE)::text AS total_orders,
+        COUNT(*) FILTER (WHERE COALESCE(is_draft, FALSE) = TRUE)::text AS draft_orders,
+        COUNT(*) FILTER (WHERE COALESCE(is_draft, FALSE) = FALSE AND COALESCE(payment_status, 'pending') <> 'paid')::text AS unpaid_orders,
+        COUNT(*) FILTER (WHERE COALESCE(is_draft, FALSE) = FALSE AND COALESCE(order_status, 'in_progress') = 'in_progress')::text AS in_progress_orders,
+        COUNT(*) FILTER (WHERE COALESCE(is_draft, FALSE) = FALSE AND COALESCE(order_status, 'in_progress') = 'completed')::text AS completed_orders,
         COALESCE(SUM(amount_total) FILTER (
           WHERE payment_status = 'paid'
+            AND COALESCE(is_draft, FALSE) = FALSE
             AND paid_at >= NOW() - INTERVAL '30 days'
         ), 0)::text AS revenue_last_30_days
       FROM orders
@@ -198,6 +202,7 @@ export default async function AdminHomePage({
           o.currency,
           o.order_status,
           o.priority,
+          o.is_draft,
           COALESCE(documents.document_count, 0) AS document_count,
           COUNT(*) OVER()::text AS filtered_count
         FROM orders o
@@ -225,6 +230,7 @@ export default async function AdminHomePage({
 
   const quickFilters: Array<{ key: QuickFilterKey; label: string }> = [
     { key: "all", label: "Toutes" },
+    { key: "drafts", label: "Brouillons" },
     { key: "in_progress", label: "En cours" },
     { key: "unpaid", label: "Impayées" },
     { key: "completed", label: "Terminées" },
@@ -256,6 +262,8 @@ export default async function AdminHomePage({
     switch (key) {
       case "all":
         return buildHref({ status: null, payment: null })
+      case "drafts":
+        return buildHref({ payment: "draft", status: null })
       case "in_progress":
         return buildHref({ status: "in_progress", payment: null })
       case "unpaid":
@@ -268,7 +276,9 @@ export default async function AdminHomePage({
   }
 
   const currentQuickFilter: QuickFilterKey =
-    filters.status === "in_progress"
+    filters.payment === "draft"
+      ? "drafts"
+      : filters.status === "in_progress"
       ? "in_progress"
       : filters.payment === "unpaid"
         ? "unpaid"
@@ -320,6 +330,12 @@ export default async function AdminHomePage({
                 label="Commandes totales"
                 value={stats.total_orders}
                 accent="bg-blue-50"
+              />
+              <KpiCard
+                icon={<Layers3 className="h-5 w-5 text-slate-600" />}
+                label="Brouillons"
+                value={stats.draft_orders}
+                accent="bg-slate-50"
               />
               <KpiCard
                 icon={<Wallet className="h-5 w-5 text-[#c97900]" />}
@@ -408,6 +424,7 @@ export default async function AdminHomePage({
                       className="border-input h-9 w-full rounded-md border bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-[#8ab6ff]"
                     >
                       <option value="">Tous les paiements</option>
+                      <option value="draft">Brouillons</option>
                       <option value="unpaid">Impayées</option>
                       <option value="pending">En attente</option>
                       <option value="paid">Payées</option>

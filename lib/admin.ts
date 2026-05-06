@@ -19,6 +19,7 @@ export const ORDER_PRIORITY_LABELS: Record<OrderPriority, string> = {
 }
 
 export const PAYMENT_STATUS_LABELS: Record<string, string> = {
+  draft: "Brouillon",
   pending: "En attente",
   paid: "Pay\u00e9e",
   failed: "\u00c9chou\u00e9e",
@@ -79,6 +80,8 @@ export function getPriorityBadgeClass(value: string | null | undefined) {
 
 export function getPaymentStatusBadgeClass(value: string | null | undefined) {
   switch (value) {
+    case "draft":
+      return "border-slate-200 bg-slate-100 text-slate-700"
     case "paid":
       return "border-emerald-200 bg-emerald-50 text-emerald-700"
     case "failed":

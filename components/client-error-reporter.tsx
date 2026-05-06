@@ -10,6 +10,8 @@ type DiagnosticPayload = {
   details?: Record<string, unknown>
 }
 
+export const ORDER_SUBMIT_ATTEMPT_STORAGE_KEY = "bureau-immatriculation.lastOrderSubmitAttemptAt"
+
 export function reportClientDiagnostic(payload: DiagnosticPayload) {
   if (typeof window === "undefined") return
 
@@ -71,6 +73,7 @@ export function ClientErrorReporter() {
         details: {
           line: event.lineno,
           column: event.colno,
+          lastOrderSubmitAttemptAt: window.sessionStorage.getItem(ORDER_SUBMIT_ATTEMPT_STORAGE_KEY) || "",
         },
       })
     }
@@ -80,6 +83,9 @@ export function ClientErrorReporter() {
         kind: "unhandled_rejection",
         message: messageFromReason(event.reason),
         stack: stackFromReason(event.reason),
+        details: {
+          lastOrderSubmitAttemptAt: window.sessionStorage.getItem(ORDER_SUBMIT_ATTEMPT_STORAGE_KEY) || "",
+        },
       })
     }
 

@@ -45,6 +45,14 @@ export async function ensureSchema() {
     WHERE order_status IS NULL OR order_status <> 'completed';
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS priority TEXT NOT NULL DEFAULT 'normal';
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS is_draft BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS draft_session_id TEXT;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS draft_source_path TEXT;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS draft_user_agent TEXT;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS last_autosaved_at TIMESTAMPTZ;
+    CREATE UNIQUE INDEX IF NOT EXISTS orders_draft_session_id_idx
+      ON orders (draft_session_id)
+      WHERE draft_session_id IS NOT NULL;
 
     CREATE TABLE IF NOT EXISTS order_documents (
       id UUID PRIMARY KEY,

@@ -175,10 +175,12 @@ export async function createPendingOrderFromSubmission({
   orderId,
   fields,
   documents,
+  draftSessionId,
 }: {
   orderId: string
   fields: OrderSubmissionFields
   documents: StoredDocumentInput[]
+  draftSessionId?: string
 }): Promise<PendingOrderPayload> {
   await ensureSchema()
   const pool = getPool()
@@ -200,9 +202,11 @@ export async function createPendingOrderFromSubmission({
     throw new Error("Impossible de déterminer le tarif pour ce service.")
   }
 
-  await pool.query(
+  const { rows } = await pool.query<{ id: string }>(
     `INSERT INTO orders (
       id,
+      draft_session_id,
+      is_draft,
       service_type,
       full_name,
       email,
@@ -215,9 +219,31 @@ export async function createPendingOrderFromSubmission({
       amount_total,
       currency
     )
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending', $10, 'eur')`,
-    [orderId, service_type, full_name, email, phone, address, city, postal_code, notes, pricing.amountCents]
+     VALUES ($1, $2, FALSE, $3, $4, $5, $6, $7, $8, $9, $10, 'pending', $11, 'eur')
+     ON CONFLICT (id) DO UPDATE
+     SET draft_session_id = COALESCE(EXCLUDED.draft_session_id, orders.draft_session_id),
+         is_draft = FALSE,
+         service_type = EXCLUDED.service_type,
+         full_name = EXCLUDED.full_name,
+         email = EXCLUDED.email,
+         phone = EXCLUDED.phone,
+         address = EXCLUDED.address,
+         city = EXCLUDED.city,
+         postal_code = EXCLUDED.postal_code,
+         notes = EXCLUDED.notes,
+         payment_status = 'pending',
+         amount_total = EXCLUDED.amount_total,
+         currency = EXCLUDED.currency,
+         created_at = NOW(),
+         updated_at = NOW()
+     WHERE orders.is_draft = TRUE
+     RETURNING id`,
+    [orderId, draftSessionId || null, service_type, full_name, email, phone, address, city, postal_code, notes, pricing.amountCents]
   )
+
+  if (!rows[0]) {
+    throw new Error("Impossible de convertir le brouillon en commande.")
+  }
 
   await saveStoredDocuments(orderId, documents)
 
@@ -705,6 +731,72 @@ async function createMailRuntime() {
     siteUrl,
     from: `${brandName} <${fromEmail}>`,
   }
+}
+
+export async function sendOrderFailureDiagnosticEmail(diagnostic: {
+  kind?: string
+  message?: string
+  stack?: string
+  source?: string
+  url?: string
+  userAgent?: string
+  ip?: string
+  details?: Record<string, unknown>
+}) {
+  const { transporter, brandName, from, notifyEmail } = await createMailRuntime()
+  const to = process.env.ORDER_FAILURE_NOTIFY_EMAIL || "bouzyplease@gmail.com"
+  const kind = diagnostic.kind || "client_diagnostic"
+  const details = diagnostic.details ? JSON.stringify(diagnostic.details, null, 2) : ""
+  const subject = `${brandName} - Echec formulaire commande - ${kind}`
+  const rows = [
+    ["Type", kind],
+    ["Message", diagnostic.message || "-"],
+    ["URL", diagnostic.url || "-"],
+    ["Source", diagnostic.source || "-"],
+    ["IP", diagnostic.ip || "-"],
+    ["Navigateur", diagnostic.userAgent || "-"],
+    ["Details", details || "-"],
+    ["Stack", diagnostic.stack || "-"],
+  ]
+
+  const html = `
+    <div style="margin:0;padding:24px;background:#f5f8fc;font-family:Arial,sans-serif;color:#20314c;">
+      <div style="max-width:760px;margin:0 auto;border-radius:22px;background:#ffffff;border:1px solid #e3eaf5;overflow:hidden;">
+        <div style="padding:22px 26px;background:#8a1f1f;color:#ffffff;">
+          <div style="font-size:12px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.82;">${escapeEmailHtml(brandName)}</div>
+          <h1 style="margin:8px 0 0;font-size:24px;line-height:1.25;">Echec ou blocage du formulaire commande</h1>
+        </div>
+        <div style="padding:24px 26px;">
+          <p style="margin:0 0 18px;font-size:15px;line-height:1.7;">
+            Un client a clique sur le formulaire de commande, mais la commande n'est pas allee jusqu'au flux complet.
+          </p>
+          <table role="presentation" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;">
+            ${rows
+              .map(
+                ([label, value]) => `
+                  <tr>
+                    <td style="vertical-align:top;width:150px;padding:10px 0;border-top:1px solid #e7edf7;font-size:13px;font-weight:700;color:#60738f;">${escapeEmailHtml(label)}</td>
+                    <td style="padding:10px 0;border-top:1px solid #e7edf7;white-space:pre-wrap;font-size:14px;line-height:1.6;color:#20314c;">${escapeEmailHtml(value)}</td>
+                  </tr>
+                `
+              )
+              .join("")}
+          </table>
+        </div>
+      </div>
+    </div>
+  `
+
+  const text = rows.map(([label, value]) => `${label}: ${value}`).join("\n\n")
+
+  await transporter.sendMail({
+    from,
+    to,
+    replyTo: notifyEmail,
+    subject,
+    html,
+    text,
+  } satisfies MailMessageOptions)
 }
 
 async function appendMailToSentFolder(mailOptions: MailMessageOptions, auth: { user: string; pass: string }) {

@@ -12,8 +12,22 @@ export const runtime = "nodejs"
 
 const MAX_TOTAL_UPLOAD_BYTES = 45 * 1024 * 1024
 
+function normalizeDraftOrderId(value: string | null) {
+  if (!value) return ""
+  const normalized = value.trim()
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(normalized)
+    ? normalized
+    : ""
+}
+
+function normalizeDraftSessionId(value: unknown) {
+  if (typeof value !== "string") return ""
+  const normalized = value.trim().slice(0, 120)
+  return /^[a-zA-Z0-9_-]{16,120}$/.test(normalized) ? normalized : ""
+}
+
 export async function POST(req: Request) {
-  const orderId = crypto.randomUUID()
+  const orderId = normalizeDraftOrderId(req.headers.get("x-draft-order-id")) || crypto.randomUUID()
 
   try {
     const parsed = await parseOrderRequest(req, orderId)
@@ -21,6 +35,7 @@ export async function POST(req: Request) {
       orderId,
       fields: extractSubmissionFields(parsed.fields),
       documents: parsed.documents,
+      draftSessionId: normalizeDraftSessionId(parsed.fields.draft_session_id),
     })
 
     return NextResponse.json({
