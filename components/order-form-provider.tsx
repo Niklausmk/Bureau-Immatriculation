@@ -21,6 +21,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { reportClientDiagnostic } from "@/components/client-error-reporter"
 import { useToast } from "@/hooks/use-toast"
 import { ORDER_UPLOAD_ACCEPT, validateSelectedUploadFile } from "@/lib/upload-formats"
 
@@ -592,8 +593,27 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     const formEl = e.currentTarget
     const formData = new FormData(formEl)
     let redirectingToCheckout = false
+    let selectedDocumentCount = 0
+    let totalUploadBytes = 0
+
+    const reportOrderDiagnostic = (kind: string, details?: Record<string, unknown>) => {
+      reportClientDiagnostic({
+        kind,
+        details: {
+          serviceType,
+          normalizedOrderType,
+          documentSlots: docsByService.length,
+          selectedDocumentCount,
+          totalUploadBytes,
+          ...details,
+        },
+      })
+    }
 
     if (!hostedByThirdParty) {
+      reportOrderDiagnostic("order_form_submit_blocked", {
+        reason: "missing_hosting_answer",
+      })
       toast({
         title: "Information manquante",
         description: "Merci d'indiquer si vous êtes hébergé chez un tiers.",
@@ -603,6 +623,9 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     }
 
     if ((isCarteGriseOrder || isCpiWwOrder) && !vehicleBoughtFromProfessional) {
+      reportOrderDiagnostic("order_form_submit_blocked", {
+        reason: "missing_professional_purchase_answer",
+      })
       toast({
         title: "Information manquante",
         description: "Merci d'indiquer si vous avez acheté le véhicule chez un professionnel.",
@@ -612,6 +635,9 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     }
 
     if (isDeclarationAchatOrder && !isAutomotiveProfessional) {
+      reportOrderDiagnostic("order_form_submit_blocked", {
+        reason: "missing_automotive_professional_answer",
+      })
       toast({
         title: "Information manquante",
         description: "Merci d'indiquer si vous êtes un professionnel de l'automobile.",
@@ -625,6 +651,10 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
 
       const file = formData.get(doc.name)
       if (!(file instanceof File) || file.size <= 0) {
+        reportOrderDiagnostic("order_form_submit_blocked", {
+          reason: "missing_required_document",
+          documentKey: doc.name,
+        })
         toast({
           title: "Documents manquants",
           description: `Merci d'ajouter le document requis: ${doc.label}.`,
@@ -634,16 +664,24 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    const totalUploadBytes = docsByService.reduce((sum, doc) => {
+    totalUploadBytes = docsByService.reduce((sum, doc) => {
       const file = formData.get(doc.name)
+      if (file instanceof File && file.size > 0) selectedDocumentCount += 1
       return sum + (file instanceof File ? file.size : 0)
     }, 0)
+
+    reportOrderDiagnostic("order_form_submit_clicked")
 
     for (const doc of docsByService) {
       const file = formData.get(doc.name)
       if (file instanceof File && file.size > 0) {
         const validationError = validateSelectedUploadFile(file)
         if (validationError) {
+          reportOrderDiagnostic("order_form_submit_blocked", {
+            reason: "invalid_selected_file",
+            documentKey: doc.name,
+            validationError,
+          })
           toast({
             title: `Document invalide: ${doc.label}`,
             description: validationError,
@@ -655,6 +693,9 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     }
 
     if (totalUploadBytes > MAX_TOTAL_UPLOAD_BYTES) {
+      reportOrderDiagnostic("order_form_submit_blocked", {
+        reason: "total_upload_too_large",
+      })
       toast({
         title: "Fichiers trop volumineux",
         description: "La taille totale des documents dépasse 45 Mo. Merci de réduire leur taille avant l'envoi.",
@@ -686,6 +727,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     setCheckoutUrl("")
     setShowCheckoutFallback(false)
     try {
+      reportOrderDiagnostic("order_form_upload_start")
       const res = await submitOrderWithProgress(formData, setUploadProgress)
       setUploadProgress(100)
       const contentType = res.contentType
@@ -723,6 +765,9 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       if (checkoutJson?.checkoutUrl) {
         const nextCheckoutUrl = String(checkoutJson.checkoutUrl)
         redirectingToCheckout = true
+        reportOrderDiagnostic("order_form_checkout_redirect", {
+          orderId: json.orderId,
+        })
         setCheckoutUrl(nextCheckoutUrl)
         setLoading(false)
         setUploadProgress(100)
@@ -734,6 +779,9 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
 
       throw new Error("La session de paiement Stripe est introuvable.")
     } catch (err: any) {
+      reportOrderDiagnostic("order_form_submit_error", {
+        message: err?.message || "Unknown submit error",
+      })
       toast({
         title: "Échec de l'envoi",
         description: err?.message || "Veuillez réessayer.",

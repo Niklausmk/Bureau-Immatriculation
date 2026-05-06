@@ -12,6 +12,7 @@ import { CallbackProvider } from "@/components/callback-provider"
 import { MobileStickyCta } from "@/components/mobile-sticky-cta"
 import { WhatsAppButton } from "@/components/whatsapp-button"
 import { companyConfig } from "@/lib/config/company"
+import { ClientErrorReporter } from "@/components/client-error-reporter"
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://bureau-immatriculation.fr"),
@@ -137,6 +138,7 @@ export default function RootLayout({
             <Analytics />
             <MobileStickyCta />
             <WhatsAppButton />
+            <ClientErrorReporter />
             <Toaster />
           </CallbackProvider>
         </OrderFormProvider>

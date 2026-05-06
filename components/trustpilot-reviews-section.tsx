@@ -17,6 +17,8 @@ type TrustpilotReviewsSectionProps = {
   stats?: TrustpilotStats
 }
 
+const showTrustpilotSection = false
+
 function InlineStars({ allReviewsAreFiveStars }: { allReviewsAreFiveStars: boolean }) {
   return (
     <span className="inline-flex items-center gap-0.5" aria-hidden="true">
@@ -33,6 +35,8 @@ function InlineStars({ allReviewsAreFiveStars }: { allReviewsAreFiveStars: boole
 }
 
 export async function TrustpilotSummary({ className = "", stats }: TrustpilotSummaryProps) {
+  if (!showTrustpilotSection) return null
+
   const resolvedStats = stats ?? (await getTrustpilotStats())
   const content = getTrustpilotDisplayContent(resolvedStats)
   const profileUrl = resolvedStats.profileUrl || companyConfig.trustpilot.profileUrl
@@ -75,6 +79,8 @@ export async function TrustpilotSummary({ className = "", stats }: TrustpilotSum
 }
 
 export async function TrustpilotReviewsSection({ afterReviewsContent, stats }: TrustpilotReviewsSectionProps = {}) {
+  if (!showTrustpilotSection) return null
+
   return (
     <section className="bg-slate-50 px-4 py-8">
       <div className="mx-auto max-w-7xl">

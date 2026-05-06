@@ -48,7 +48,7 @@ export default function ClientPage({ trustpilotSummary }: { trustpilotSummary?: 
     isSivApprovalVerified ? "Agréé SIV" : "Accompagnement carte grise en ligne",
     "Traitement 24-48h après dossier complet",
     "Paiement sécurisé",
-    "Avis clients Trustpilot",
+    "Accompagnement par téléphone",
   ]
 
   return (

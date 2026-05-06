@@ -103,14 +103,13 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
         showWhatsapp
         whatsappEventName="city_whatsapp_click"
         whatsappEventParams={cityParams}
-        rightSlot={<CarteGriseSimulator anchorId={simulatorAnchorId} showResultPricingTransparency={false} />}
-      />
-
-      <section className="bg-white px-4 py-12">
-        <div className="mx-auto max-w-5xl">
+        rightSlot={
+          <div className="space-y-4">
+            <CarteGriseSimulator anchorId={simulatorAnchorId} showResultPricingTransparency={false} />
             <PricingTransparency />
-        </div>
-      </section>
+          </div>
+        }
+      />
 
       <HomepageServicesSection
         className="bg-white px-4 py-20"
