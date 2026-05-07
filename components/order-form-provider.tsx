@@ -43,6 +43,13 @@ type UploadCard =
   | { type: "single"; document: DocumentDefinition }
   | { type: "group"; id: string; label: string; meta: DocumentMeta; documents: [DocumentDefinition, DocumentDefinition] }
 
+type MissingRequiredUpload = {
+  documentKey?: string
+  documentGroupKey?: string
+  label: string
+  description: string
+}
+
 type FormControlElement = HTMLInputElement | HTMLTextAreaElement
 
 const ORDER_DRAFT_SESSION_STORAGE_KEY = "bureau-immatriculation.orderDraftSessionId"
@@ -359,7 +366,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
 
   function getDocumentMeta(doc: DocumentDefinition): DocumentMeta {
     if (doc.name.includes("permis")) {
-      return { icon: BadgeCheck, hint: "optionnel pour moto < 50 cm³" }
+      return { icon: BadgeCheck, hint: "Recto, verso ou scan complet" }
     }
     if (doc.name.includes("identite")) {
       return { icon: IdCard, hint: "CNI ou passeport" }
@@ -748,8 +755,12 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     const activeDraftSessionId = getDraftSessionId()
     formData.set("draft_session_id", activeDraftSessionId)
     let redirectingToCheckout = false
-    let selectedDocumentCount = 0
-    let totalUploadBytes = 0
+    const uploadSummary = summarizeSelectedUploads(formData, docsByService)
+    const contactDiagnosticDetails = {
+      clientName: getFormText(formData, "full_name"),
+      clientEmail: getFormText(formData, "email"),
+      clientPhone: getFormText(formData, "phone"),
+    }
 
     const reportOrderDiagnostic = (kind: string, details?: Record<string, unknown>) => {
       reportClientDiagnostic({
@@ -758,8 +769,9 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
           serviceType,
           normalizedOrderType,
           documentSlots: docsByService.length,
-          selectedDocumentCount,
-          totalUploadBytes,
+          selectedDocumentCount: uploadSummary.selectedDocumentCount,
+          totalUploadBytes: uploadSummary.totalUploadBytes,
+          ...contactDiagnosticDetails,
           ...details,
         },
       })
@@ -801,29 +813,22 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       return
     }
 
-    for (const doc of docsByService) {
-      if (isOptionalUploadDocument(doc)) continue
-
-      const file = formData.get(doc.name)
-      if (!(file instanceof File) || file.size <= 0) {
-        reportOrderDiagnostic("order_form_submit_blocked", {
-          reason: "missing_required_document",
-          documentKey: doc.name,
-        })
-        toast({
-          title: "Documents manquants",
-          description: `Merci d'ajouter le document requis: ${doc.label}.`,
-          variant: "destructive",
-        })
-        return
-      }
+    const missingUpload = validateRequiredUploadGroups(formData, docsByService)
+    if (missingUpload) {
+      reportOrderDiagnostic("order_form_submit_blocked", {
+        reason: missingUpload.documentGroupKey ? "missing_required_document_group" : "missing_required_document",
+        documentKey: missingUpload.documentKey,
+        documentGroupKey: missingUpload.documentGroupKey,
+        missingDocumentLabel: missingUpload.label,
+        missingDocumentHelp: missingUpload.description,
+      })
+      toast({
+        title: "Documents manquants",
+        description: missingUpload.description,
+        variant: "destructive",
+      })
+      return
     }
-
-    totalUploadBytes = docsByService.reduce((sum, doc) => {
-      const file = formData.get(doc.name)
-      if (file instanceof File && file.size > 0) selectedDocumentCount += 1
-      return sum + (file instanceof File ? file.size : 0)
-    }, 0)
 
     reportOrderDiagnostic("order_form_submit_clicked")
 
@@ -847,7 +852,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    if (totalUploadBytes > MAX_TOTAL_UPLOAD_BYTES) {
+    if (uploadSummary.totalUploadBytes > MAX_TOTAL_UPLOAD_BYTES) {
       reportOrderDiagnostic("order_form_submit_blocked", {
         reason: "total_upload_too_large",
       })
@@ -1178,7 +1183,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                         Documents requis
                       </h2>
                       <p className="mt-2 text-xs text-slate-500">
-                        Formats acceptés: PDF, JPG, JPEG, PNG, HEIC, HEIF, WEBP, AVIF, ZIP. Permis: optionnel pour moto &lt; 50 cm³.
+                        Formats acceptés: PDF, JPG, JPEG, PNG, HEIC, HEIF, WEBP, AVIF, ZIP.
                       </p>
                     </div>
 
@@ -1208,9 +1213,6 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                                 <Icon className="h-6 w-6" />
                               </div>
                               <p className="text-xs font-extrabold uppercase tracking-[0.08em] text-[#11438e]">{card.label}</p>
-                              {card.documents.every(shouldShowOptionalUploadHint) ? (
-                                <p className="mt-2 rounded-full bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">optionnel pour moto &lt; 50 cm³</p>
-                              ) : null}
                               {card.meta.hint ? <p className="mt-2 text-[11px] leading-4 text-slate-500">{card.meta.hint}</p> : null}
                             </div>
 
@@ -1280,9 +1282,6 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                           <p className="text-xs font-extrabold uppercase tracking-[0.08em] text-[#11438e]">
                             {doc.label}
                           </p>
-                          {shouldShowOptionalUploadHint(doc) ? (
-                            <p className="mt-2 rounded-full bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">optionnel pour moto &lt; 50 cm³</p>
-                          ) : null}
                           <p className="mt-2 line-clamp-2 text-[11px] leading-4 text-slate-500">
                             {selectedFiles[doc.name] || meta.hint}
                           </p>
@@ -1361,11 +1360,69 @@ function shouldGroupDocuments(current: DocumentDefinition, next: DocumentDefinit
 }
 
 function isOptionalUploadDocument(document: DocumentDefinition) {
-  return document.name.includes("permis") || document.name.includes("controle")
+  return document.name.includes("controle")
 }
 
-function shouldShowOptionalUploadHint(document: DocumentDefinition) {
-  return document.name.includes("permis")
+function summarizeSelectedUploads(formData: FormData, documents: DocumentDefinition[]) {
+  return documents.reduce(
+    (summary, document) => {
+      const file = formData.get(document.name)
+      if (file instanceof File && file.size > 0) {
+        summary.selectedDocumentCount += 1
+        summary.totalUploadBytes += file.size
+      }
+
+      return summary
+    },
+    { selectedDocumentCount: 0, totalUploadBytes: 0 }
+  )
+}
+
+function validateRequiredUploadGroups(formData: FormData, documents: DocumentDefinition[]): MissingRequiredUpload | null {
+  for (let index = 0; index < documents.length; index += 1) {
+    const current = documents[index]
+    const next = documents[index + 1]
+
+    if (next && shouldGroupDocuments(current, next)) {
+      if (!hasSelectedUploadFile(formData, current) && !hasSelectedUploadFile(formData, next)) {
+        const label = buildGroupedDocumentLabel(current, next)
+
+        return {
+          documentGroupKey: `${current.name}-${next.name}`,
+          label,
+          description: getMissingDocumentGroupDescription(label),
+        }
+      }
+
+      index += 1
+      continue
+    }
+
+    if (isOptionalUploadDocument(current)) continue
+
+    if (!hasSelectedUploadFile(formData, current)) {
+      return {
+        documentKey: current.name,
+        label: current.label,
+        description: getMissingDocumentDescription(current),
+      }
+    }
+  }
+
+  return null
+}
+
+function hasSelectedUploadFile(formData: FormData, document: DocumentDefinition) {
+  const file = formData.get(document.name)
+  return file instanceof File && file.size > 0
+}
+
+function getMissingDocumentGroupDescription(label: string) {
+  return `Merci d'ajouter au moins un fichier pour ${label}. Si le recto et le verso sont dans le meme PDF/scan, ajoutez-le dans l'un des deux emplacements.`
+}
+
+function getMissingDocumentDescription(document: DocumentDefinition) {
+  return `Merci d'ajouter le document requis: ${document.label}.`
 }
 
 function buildGroupedDocumentLabel(current: DocumentDefinition, next: DocumentDefinition) {

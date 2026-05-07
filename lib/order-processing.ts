@@ -751,6 +751,9 @@ export async function sendOrderFailureDiagnosticEmail(diagnostic: {
   const rows = [
     ["Type", kind],
     ["Message", diagnostic.message || "-"],
+    ["Nom client", diagnosticDetailText(diagnostic.details, "clientName")],
+    ["Email client", diagnosticDetailText(diagnostic.details, "clientEmail")],
+    ["Telephone client", diagnosticDetailText(diagnostic.details, "clientPhone")],
     ["URL", diagnostic.url || "-"],
     ["Source", diagnostic.source || "-"],
     ["IP", diagnostic.ip || "-"],
@@ -797,6 +800,21 @@ export async function sendOrderFailureDiagnosticEmail(diagnostic: {
     html,
     text,
   } satisfies MailMessageOptions)
+}
+
+function diagnosticDetailText(details: Record<string, unknown> | undefined, key: string) {
+  const value = details?.[key]
+
+  if (typeof value === "string") {
+    const normalized = value.trim()
+    return normalized || "-"
+  }
+
+  if (typeof value === "number" || typeof value === "boolean") {
+    return String(value)
+  }
+
+  return "-"
 }
 
 async function appendMailToSentFolder(mailOptions: MailMessageOptions, auth: { user: string; pass: string }) {
