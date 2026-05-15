@@ -23,7 +23,7 @@ export default function ServicesGrid() {
             </CardTitle>
             <div className="shrink-0 pt-2">
               {service.normalizedType === "certificat-conformite-coc" ? (
-                <span className="mr-1 text-sm font-semibold text-muted-foreground">À partir de</span>
+                <span className="mr-1 text-sm font-semibold text-muted-foreground">À partir de </span>
               ) : null}
               <span className="text-3xl font-bold text-primary">{formatServicePrice(service.amountCents)}</span>
               <span className="text-muted-foreground"> TTC</span>

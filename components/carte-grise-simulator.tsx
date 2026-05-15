@@ -130,6 +130,7 @@ const productOptions: ProductOption[] = serviceOptionKeys.map((key) => {
 
 function getProductPriceLabel(option: ProductOption) {
   if (option.priceLabel) return option.priceLabel
+  if (option.value === "certificat-conformite-coc") return `À partir de ${formatServicePrice(serviceConfigs[option.value].amountCents)}`
   if (option.fixedPrice) return formatServicePrice(option.fixedPrice * 100)
 
   return `${formatServicePrice(serviceConfigs[option.value].amountCents)} + estimation`
