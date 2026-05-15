@@ -3,6 +3,8 @@ import { serviceConfigs } from "@/lib/config/services"
 export type NormalizedServiceType =
   | "cpi-ww-standard"
   | "carte-grise"
+  | "permis-de-conduire"
+  | "certificat-conformite-coc"
   | "changement-adresse"
   | "declaration-achat"
   | "cession"
@@ -10,6 +12,7 @@ export type NormalizedServiceType =
   | "carte-grise-finale-voiture-importee"
   | "lever-immobilisation"
   | "duplicata-carte-grise"
+  | "fiche-identification-vehicule"
   | "succession-heritage"
   | "transformation-2-5-places"
 
@@ -34,11 +37,26 @@ export function normalizeServiceType(type: string): NormalizedServiceType | null
   const normalized = normalizeString(type)
 
   if (normalized.includes("cpi") && normalized.includes("ww")) return "cpi-ww-standard"
+  if (normalized.includes("permis") && normalized.includes("conduire")) return "permis-de-conduire"
+  if (
+    normalized.includes("coc") ||
+    (normalized.includes("certificat") && normalized.includes("conformite"))
+  ) return "certificat-conformite-coc"
   if (normalized.includes("immobilisation")) return "lever-immobilisation"
+  if (
+    normalized.includes("fiv") ||
+    (normalized.includes("fiche") && normalized.includes("identification") && normalized.includes("vehicule"))
+  ) {
+    return "fiche-identification-vehicule"
+  }
   if (normalized.includes("duplicata")) return "duplicata-carte-grise"
   if (normalized.includes("2 places") && normalized.includes("5 places")) return "transformation-2-5-places"
   if (normalized.includes("succession") || normalized.includes("heritage")) return "succession-heritage"
-  if (normalized.includes("carte grise finale") || (normalized.includes("voiture importee") && normalized.includes("finale"))) return "carte-grise-finale-voiture-importee"
+  if (
+    normalized.includes("carte grise definitive") ||
+    normalized.includes("carte grise finale") ||
+    (normalized.includes("voiture importee") && (normalized.includes("finale") || normalized.includes("definitive")))
+  ) return "carte-grise-finale-voiture-importee"
   if (normalized.includes("carte") && normalized.includes("grise")) return "carte-grise"
   if (normalized.includes("changement") && normalized.includes("adresse")) return "changement-adresse"
   if (normalized.includes("declaration") && normalized.includes("achat")) return "declaration-achat"
@@ -57,7 +75,7 @@ export function getCheckoutPricing(serviceType: string, simulationSummary?: stri
   const basePricing = servicePricingMap[normalizedType]
   const simulatedAmountCents = parseAmountCentsFromSimulationSummary(simulationSummary)
 
-  if (normalizedType !== "carte-grise" && simulatedAmountCents !== null) {
+  if (normalizedType !== "carte-grise" && normalizedType !== "carte-grise-finale-voiture-importee" && simulatedAmountCents !== null) {
     return {
       ...basePricing,
       amountCents: simulatedAmountCents,

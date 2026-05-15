@@ -1,4 +1,6 @@
 /** @type {import('next').NextConfig} */
+const htmlCacheControl = "public, max-age=0, s-maxage=0, must-revalidate"
+
 const nextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
@@ -8,6 +10,19 @@ const nextConfig = {
   },
   images: {
     unoptimized: true,
+  },
+  async headers() {
+    return [
+      {
+        source: "/((?!_next/static|_next/image|api/|favicon.ico|icon.ico|manifest.json|robots.txt|sitemap.xml).*)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: htmlCacheControl,
+          },
+        ],
+      },
+    ]
   },
   async redirects() {
     return [
@@ -80,6 +95,11 @@ const nextConfig = {
       {
         source: '/carte-grise-temporaire',
         destination: '/immatriculation-temporaire',
+        permanent: true,
+      },
+      {
+        source: '/certificat-conformite-coc',
+        destination: '/certificat-de-conformite-vehicule',
         permanent: true,
       },
       // Communes in Reims agglomeration → Reims city page

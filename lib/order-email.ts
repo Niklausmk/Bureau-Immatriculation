@@ -13,8 +13,26 @@ type OrderEmailDetails = {
 }
 
 type OrderEmailDocument = {
+  id?: string | null
   docLabel: string | null
   originalName: string | null
+}
+
+type CocAdminEmailData = {
+  primarySupplier: string
+  supplierUrl: string
+  backupSupplier: string
+  backupSupplierUrl: string
+  brand: string
+  model: string
+  year: number
+  country: string
+  vin: string
+  publicPrice: string
+  estimatedSupplierCost: string
+  marginEstimate: string
+  delayLabel: string
+  documents: Array<{ label: string; url: string }>
 }
 
 type EmailBranding = {
@@ -140,7 +158,8 @@ export function buildCustomerOrderEmail(order: OrderEmailDetails, branding: Emai
 export function buildInternalOrderEmail(
   order: OrderEmailDetails,
   branding: EmailBranding,
-  documents: OrderEmailDocument[]
+  documents: OrderEmailDocument[],
+  cocAdminData?: CocAdminEmailData | null
 ): EmailContent {
   const serviceLabel = order.serviceType.trim() || "Service"
   const subject = `${branding.brandName} - Nouvelle commande - ${serviceLabel} - ${order.orderId}`
@@ -177,6 +196,7 @@ export function buildInternalOrderEmail(
     body: `
       ${renderSummaryCard("Détails de la commande", summaryRows)}
       ${renderDocumentsCard(documents)}
+      ${cocAdminData ? renderCocAdminSupplierCard(cocAdminData) : ""}
       ${order.notes ? renderMessageCard("Notes client", order.notes) : ""}
       ${renderSupportCard(branding.brandName, branding.supportPhone, branding.supportEmail)}
     `,
@@ -194,6 +214,22 @@ export function buildInternalOrderEmail(
           `- ${document.docLabel || "Document"}${document.originalName ? ` (${document.originalName})` : ""}`
         )
       : ["- Aucun document joint"]),
+    cocAdminData ? "" : "",
+    cocAdminData ? "Action fournisseur COC:" : "",
+    cocAdminData ? `- Fournisseur prioritaire: ${cocAdminData.primarySupplier}` : "",
+    cocAdminData ? `- Lien de commande fournisseur: ${cocAdminData.supplierUrl}` : "",
+    cocAdminData ? `- Fournisseur backup: ${cocAdminData.backupSupplier}` : "",
+    cocAdminData ? `- Lien backup: ${cocAdminData.backupSupplierUrl}` : "",
+    cocAdminData ? `- Marque: ${cocAdminData.brand}` : "",
+    cocAdminData ? `- Modèle: ${cocAdminData.model}` : "",
+    cocAdminData ? `- Année: ${cocAdminData.year}` : "",
+    cocAdminData ? `- Pays d'immatriculation: ${cocAdminData.country}` : "",
+    cocAdminData ? `- VIN: ${cocAdminData.vin}` : "",
+    cocAdminData ? `- Prix client encaissé: ${cocAdminData.publicPrice}` : "",
+    cocAdminData ? `- Coût fournisseur estimé: ${cocAdminData.estimatedSupplierCost}` : "",
+    cocAdminData ? `- Marge estimée: ${cocAdminData.marginEstimate}` : "",
+    cocAdminData ? `- Délai client affiché: ${cocAdminData.delayLabel}` : "",
+    cocAdminData ? "- Commentaire: Commander le COC chez le fournisseur prioritaire. Si le fournisseur refuse ou augmente le prix, utiliser le backup." : "",
     order.notes ? "" : "",
     order.notes ? `Notes client: ${normalizeText(order.notes)}` : "",
   ]
@@ -418,6 +454,76 @@ function renderDocumentsCard(documents: OrderEmailDocument[]) {
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:14px;">
             ${content}
           </table>
+        </td>
+      </tr>
+    </table>
+  `
+}
+
+function renderCocAdminSupplierCard(data: CocAdminEmailData) {
+  const documentRows = data.documents.length
+    ? data.documents
+        .map(
+          (document) => `
+            <tr>
+              <td style="padding:8px 0;border-top:1px solid #e7edf7;font-size:14px;color:#24364f;">
+                ${escapeHtml(document.label)}
+              </td>
+              <td style="padding:8px 0;border-top:1px solid #e7edf7;font-size:14px;">
+                <a href="${escapeAttribute(document.url)}" style="color:#0d2f6f;text-decoration:none;">Ouvrir</a>
+              </td>
+            </tr>
+          `
+        )
+        .join("")
+    : `<tr><td colspan="2" style="padding:8px 0;border-top:1px solid #e7edf7;color:#60738f;">Aucun document reçu.</td></tr>`
+
+  const rows: Array<[string, string]> = [
+    ["Fournisseur prioritaire", data.primarySupplier],
+    ["Fournisseur backup", data.backupSupplier],
+    ["Marque", data.brand],
+    ["Modèle", data.model],
+    ["Année", String(data.year)],
+    ["Pays d'immatriculation", data.country],
+    ["VIN", data.vin],
+    ["Prix client encaissé", data.publicPrice],
+    ["Coût fournisseur estimé", data.estimatedSupplierCost],
+    ["Marge estimée", data.marginEstimate],
+    ["Délai client affiché", data.delayLabel],
+  ]
+
+  return `
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:24px;border:2px solid #f1d19f;border-radius:22px;background:#fff8ec;">
+      <tr>
+        <td style="padding:22px 24px;">
+          <div style="font-size:18px;line-height:1.3;color:#8a5a00;font-weight:800;">Action fournisseur COC</div>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:14px;">
+            ${rows
+              .map(
+                ([label, value]) => `
+                  <tr>
+                    <td style="padding:9px 0;border-top:1px solid #f1d19f;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#8a5a00;">${escapeHtml(label)}</td>
+                    <td style="padding:9px 0;border-top:1px solid #f1d19f;font-size:14px;line-height:1.6;color:#20314c;">${escapeHtml(value)}</td>
+                  </tr>
+                `
+              )
+              .join("")}
+            <tr>
+              <td style="padding:9px 0;border-top:1px solid #f1d19f;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#8a5a00;">Lien fournisseur</td>
+              <td style="padding:9px 0;border-top:1px solid #f1d19f;font-size:14px;"><a href="${escapeAttribute(data.supplierUrl)}" style="color:#0d2f6f;text-decoration:none;">${escapeHtml(data.supplierUrl)}</a></td>
+            </tr>
+            <tr>
+              <td style="padding:9px 0;border-top:1px solid #f1d19f;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#8a5a00;">Lien backup</td>
+              <td style="padding:9px 0;border-top:1px solid #f1d19f;font-size:14px;"><a href="${escapeAttribute(data.backupSupplierUrl)}" style="color:#0d2f6f;text-decoration:none;">${escapeHtml(data.backupSupplierUrl)}</a></td>
+            </tr>
+          </table>
+          <div style="margin-top:16px;font-size:15px;font-weight:800;color:#8a5a00;">Documents reçus</div>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:8px;">
+            ${documentRows}
+          </table>
+          <p style="margin:16px 0 0;font-size:13px;line-height:1.6;color:#8a5a00;">
+            Commander le COC chez le fournisseur prioritaire. Si le fournisseur refuse ou augmente le prix, utiliser le backup.
+          </p>
         </td>
       </tr>
     </table>

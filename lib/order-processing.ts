@@ -2,14 +2,32 @@ import nodemailer from "nodemailer"
 import * as tls from "node:tls"
 import { revalidatePath } from "next/cache"
 
+import { canSendPaymentReminderForStatus } from "@/lib/admin"
 import { ensureSchema, getPool } from "@/lib/db"
 import { buildCustomerOrderEmail, buildInternalOrderEmail } from "@/lib/order-email"
+import {
+  COC_NON_ORDERABLE_MESSAGE,
+  COC_SERVICE_TYPE,
+  evaluateCocEligibility,
+  formatCocPrice,
+  getCocRequiredDocuments,
+  type CocDocumentKey,
+} from "@/lib/coc-pricing"
+import { getCocInternalSupplierData } from "@/lib/coc-supplier-config"
 import { formatAmountForDisplay, getCheckoutPricing, normalizeServiceType } from "@/lib/service-pricing"
 import { readStoredFile, storeUploadedFile } from "@/lib/storage"
 import { getSiteUrl, getStripe } from "@/lib/stripe"
 import { validateStoredUpload } from "@/lib/upload-validation"
 
 const PENDING_PAYMENT_INTERNAL_NOTIFICATION_DELAY_MS = 15 * 60 * 1000
+export const COC_MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+const WW_BUNDLE_PRICE_CENTS = 9000
+
+function isCarteGriseTaxEstimateOrder(serviceType: string) {
+  const normalizedType = normalizeServiceType(serviceType)
+
+  return normalizedType === "carte-grise" || normalizedType === "carte-grise-finale-voiture-importee"
+}
 
 export type DocKey =
   | "permis_recto"
@@ -39,6 +57,27 @@ export type DocKey =
   | "fiche_immobilisation"
   | "cession"
   | "certificat_conformite"
+  | "quitus_fiscal"
+  | "certificat_ww_provisoire"
+  | "controle_technique_francais"
+  | "permis_ephoto"
+  | "permis_cepc"
+  | "permis_actuel_recto"
+  | "permis_actuel_verso"
+  | "permis_autre_categorie_recto"
+  | "permis_autre_categorie_verso"
+  | "permis_suspendu_recto"
+  | "permis_suspendu_verso"
+  | "permis_avis_medical"
+  | "permis_attestation_recensement_japd"
+  | "permis_assr"
+  | "permis_justificatif_etat_civil"
+  | "permis_resultat_examen"
+  | "permis_decision_suspension_annulation"
+  | "permis_tests_psychotechniques"
+  | "coc_foreign_registration"
+  | "coc_identity_document"
+  | "coc_invoice_or_sale_certificate"
 
 const docLabels: Record<DocKey, string> = {
   permis_recto: "Permis de conduire (recto)",
@@ -67,7 +106,28 @@ const docLabels: Record<DocKey, string> = {
   carte_grise_ou_depot_plainte: "Carte grise ou dépôt de plainte",
   fiche_immobilisation: "Fiche d'immobilisation",
   cession: "Déclaration de cession",
-  certificat_conformite: "Certificat de conformité",
+  certificat_conformite: "COC - Certificat de conformité",
+  quitus_fiscal: "Quitus fiscal",
+  certificat_ww_provisoire: "WW - Immatriculation provisoire",
+  controle_technique_francais: "Contrôle technique français de moins de 6 mois",
+  permis_actuel_recto: "Permis de conduire actuel (recto)",
+  permis_actuel_verso: "Permis de conduire actuel (verso)",
+  permis_attestation_recensement_japd: "Attestation de recensement ou JAPD",
+  permis_assr: "Attestation ASSR",
+  permis_tests_psychotechniques: "Tests psychotechniques",
+  permis_ephoto: "Photo d'identite numerique avec code e-photo",
+  permis_cepc: "Attestation de reussite a l'examen (CEPC)",
+  permis_autre_categorie_recto: "Permis deja obtenu, si autre categorie (recto)",
+  permis_autre_categorie_verso: "Permis deja obtenu, si autre categorie (verso)",
+  permis_suspendu_recto: "Permis invalide, annule ou suspendu si disponible (recto)",
+  permis_suspendu_verso: "Permis invalide, annule ou suspendu si disponible (verso)",
+  permis_avis_medical: "Avis medical permis de conduire",
+  permis_justificatif_etat_civil: "Justificatif du changement d'etat civil",
+  permis_resultat_examen: "Resultat de l'examen du permis",
+  permis_decision_suspension_annulation: "Decision de suspension, d'annulation ou d'invalidation",
+  coc_foreign_registration: "Carte grise étrangère complète",
+  coc_identity_document: "Pièce d'identité",
+  coc_invoice_or_sale_certificate: "Facture d'achat ou certificat de cession",
 }
 
 export const ORDER_DOCUMENT_KEYS = Object.keys(docLabels) as DocKey[]
@@ -111,6 +171,7 @@ type OrderEmailPayload = {
 }
 
 type OrderDocumentRow = {
+  id: string
   doc_label: string | null
   original_name: string | null
   mime_type: string | null
@@ -132,8 +193,13 @@ type OrderRow = {
   payment_status: string | null
   amount_total: number | null
   currency: string | null
+  is_draft?: boolean
+  draft_source_path?: string | null
   created_at?: Date
   pending_payment_internal_notified_at?: Date | null
+  coc_status?: string | null
+  coc_metadata?: Record<string, unknown> | null
+  coc_internal_notes?: string | null
 }
 
 type MailMessageOptions = {
@@ -168,6 +234,7 @@ export async function createPendingOrderFromForm(form: FormData): Promise<Pendin
     orderId,
     fields,
     documents,
+    rawFields: Object.fromEntries(Array.from(form.entries()).map(([key, value]) => [key, String(value)])),
   })
 }
 
@@ -176,11 +243,13 @@ export async function createPendingOrderFromSubmission({
   fields,
   documents,
   draftSessionId,
+  rawFields,
 }: {
   orderId: string
   fields: OrderSubmissionFields
   documents: StoredDocumentInput[]
   draftSessionId?: string
+  rawFields?: Record<string, string>
 }): Promise<PendingOrderPayload> {
   await ensureSchema()
   const pool = getPool()
@@ -197,10 +266,27 @@ export async function createPendingOrderFromSubmission({
     throw new Error("Merci de saisir une adresse email valide.")
   }
 
-  const pricing = getCheckoutPricing(service_type, simulationSummary)
-  if (!pricing) {
+  const normalizedServiceType = normalizeServiceType(service_type)
+  const cocOrder = normalizedServiceType === "certificat-conformite-coc"
+    ? buildCocOrderData(rawFields || {}, documents)
+    : null
+  const basePricing = cocOrder
+    ? {
+        normalizedType: "certificat-conformite-coc" as const,
+        label: COC_SERVICE_TYPE,
+        amountCents: cocOrder.publicPriceCents,
+      }
+    : getCheckoutPricing(service_type, simulationSummary)
+  if (!basePricing) {
     throw new Error("Impossible de déterminer le tarif pour ce service.")
   }
+  const importAddOns = !cocOrder ? buildImportAddOnOrderData(normalizedServiceType, rawFields || {}, documents) : null
+  const pricing = {
+    ...basePricing,
+    amountCents: basePricing.amountCents + (importAddOns?.amountCents || 0),
+  }
+  const nextServiceType = cocOrder ? COC_SERVICE_TYPE : service_type
+  const nextNotes = [notes, cocOrder?.customerSummary, importAddOns?.customerSummary].filter(Boolean).join("\n\n")
 
   const { rows } = await pool.query<{ id: string }>(
     `INSERT INTO orders (
@@ -238,7 +324,7 @@ export async function createPendingOrderFromSubmission({
          updated_at = NOW()
      WHERE orders.is_draft = TRUE
      RETURNING id`,
-    [orderId, draftSessionId || null, service_type, full_name, email, phone, address, city, postal_code, notes, pricing.amountCents]
+    [orderId, draftSessionId || null, nextServiceType, full_name, email, phone, address, city, postal_code, nextNotes, pricing.amountCents]
   )
 
   if (!rows[0]) {
@@ -246,6 +332,18 @@ export async function createPendingOrderFromSubmission({
   }
 
   await saveStoredDocuments(orderId, documents)
+
+  if (cocOrder || importAddOns?.cocOrder) {
+    const nextCocOrder = cocOrder || importAddOns?.cocOrder
+    await pool.query(
+      `UPDATE orders
+       SET coc_status = 'a_commander_fournisseur',
+           coc_metadata = $2,
+           updated_at = NOW()
+       WHERE id = $1`,
+      [orderId, JSON.stringify(nextCocOrder?.metadata)]
+    )
+  }
 
   schedulePendingOrderInternalNotification(orderId)
 
@@ -359,6 +457,168 @@ export function isOrderDocumentKey(value: string): value is DocKey {
   return ORDER_DOCUMENT_KEYS.includes(value as DocKey)
 }
 
+export function isCocDocumentKey(value: string): value is CocDocumentKey {
+  return value === "coc_foreign_registration" || value === "coc_identity_document" || value === "coc_invoice_or_sale_certificate"
+}
+
+export function isAllowedCocMimeType(mimeType: string) {
+  return mimeType === "application/pdf" || mimeType === "image/jpeg" || mimeType === "image/png"
+}
+
+function buildCocOrderData(rawFields: Record<string, string>, documents: StoredDocumentInput[]) {
+  const brand = textField(rawFields.coc_brand, 80)
+  const model = textField(rawFields.coc_model, 120)
+  const year = textField(rawFields.coc_year, 4)
+  const country = textField(rawFields.coc_country, 80)
+  const vehicleType = textField(rawFields.coc_vehicle_type, 40)
+  const originEu = textField(rawFields.coc_origin_eu, 20)
+  const modified = textField(rawFields.coc_modified, 20)
+  const vin = normalizeVin(rawFields.coc_vin)
+  const foreignPlate = textField(rawFields.coc_foreign_plate, 40)
+
+  if (!brand || !model || !year || !country || !vehicleType || !originEu || !modified || !vin) {
+    throw new Error("Merci de compléter les informations véhicule pour le COC.")
+  }
+
+  if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) {
+    throw new Error("Le numéro VIN doit contenir 17 caractères valides.")
+  }
+
+  const eligibility = evaluateCocEligibility({
+    brand,
+    model,
+    year,
+    country,
+    vehicleType: vehicleType as any,
+    originEu: originEu as any,
+    modified: modified as any,
+  })
+
+  if (!eligibility.orderable) {
+    throw new Error(COC_NON_ORDERABLE_MESSAGE)
+  }
+
+  const requiredDocuments = getCocRequiredDocuments(brand, vehicleType as any).filter((document) => document.required)
+  const receivedKeys = new Set(documents.map((document) => document.key))
+  const missingDocument = requiredDocuments.find((document) => !receivedKeys.has(document.key))
+  if (missingDocument) {
+    throw new Error(`Document COC manquant: ${missingDocument.label}.`)
+  }
+
+  const supplier = getCocInternalSupplierData(eligibility.brandKey, eligibility.group)
+  const supplierCostCents = supplier?.estimatedSupplierCostCents || 0
+  const marginCents = eligibility.priceCents - supplierCostCents
+  const documentLabels = requiredDocuments.map((document) => document.label)
+  const customerSummary = [
+    "Demande COC",
+    `Marque: ${eligibility.brandLabel}`,
+    `Modèle: ${model}`,
+    `Année: ${year}`,
+    `Pays d'immatriculation: ${country}`,
+    `Type de véhicule: ${vehicleType}`,
+    `Origine UE / EEE: Oui`,
+    `Véhicule modifié: Non`,
+    `VIN: ${vin}`,
+    foreignPlate ? `Immatriculation étrangère: ${foreignPlate}` : null,
+    `Prix TTC: ${formatCocPrice(eligibility.priceCents)}`,
+    eligibility.delayLabel,
+    `Documents demandés: ${documentLabels.join(", ")}`,
+  ]
+    .filter(Boolean)
+    .join("\n")
+
+  return {
+    publicPriceCents: eligibility.priceCents,
+    customerSummary,
+    metadata: {
+      brand: eligibility.brandLabel,
+      brandKey: eligibility.brandKey,
+      model,
+      year: Number(year),
+      country,
+      vehicleType,
+      originEu,
+      modified,
+      vin,
+      foreignPlate,
+      publicPriceCents: eligibility.priceCents,
+      delayLabel: eligibility.delayLabel,
+      requiredDocuments: documentLabels,
+      primarySupplier: supplier?.primarySupplier || "",
+      supplierUrl: supplier?.supplierUrl || "",
+      backupSupplier: supplier?.backupSupplier || "",
+      backupSupplierUrl: supplier?.backupSupplierUrl || "",
+      estimatedSupplierCostCents: supplierCostCents,
+      marginEstimateCents: marginCents,
+    },
+  }
+}
+
+function buildImportAddOnOrderData(
+  normalizedServiceType: ReturnType<typeof normalizeServiceType>,
+  rawFields: Record<string, string>,
+  documents: StoredDocumentInput[],
+) {
+  const isQuitusFiscal = normalizedServiceType === "quitus-fiscal"
+  const isCarteGriseDefinitive = normalizedServiceType === "carte-grise-finale-voiture-importee"
+  if (!isQuitusFiscal && !isCarteGriseDefinitive) return null
+
+  const hasCoc = textField(rawFields.import_has_coc, 12)
+  const hasWw = textField(rawFields.import_has_ww, 12)
+  const wantsWw = textField(rawFields.import_wants_ww_bundle, 12)
+
+  if (hasCoc !== "oui" && hasCoc !== "non") {
+    throw new Error("Merci d'indiquer si vous avez déjà le COC - Certificat de conformité.")
+  }
+
+  if (hasCoc === "oui" && !documents.some((document) => document.key === "certificat_conformite")) {
+    throw new Error("Document manquant: COC - Certificat de conformité.")
+  }
+
+  if (isCarteGriseDefinitive && hasWw !== "oui" && hasWw !== "non") {
+    throw new Error("Merci d'indiquer si vous avez déjà le WW - Immatriculation provisoire.")
+  }
+
+  if (isCarteGriseDefinitive && hasWw === "oui" && !documents.some((document) => document.key === "certificat_ww_provisoire")) {
+    throw new Error("Document manquant: WW - Immatriculation provisoire.")
+  }
+
+  if (isQuitusFiscal && wantsWw !== "oui" && wantsWw !== "non") {
+    throw new Error("Merci d'indiquer si vous souhaitez ajouter un WW - Immatriculation provisoire.")
+  }
+
+  const cocOrder = hasCoc === "non" ? buildCocOrderData(rawFields, documents) : null
+  const shouldAddWw = isCarteGriseDefinitive ? hasWw === "non" : wantsWw === "oui"
+  const amountCents = (cocOrder?.publicPriceCents || 0) + (shouldAddWw ? WW_BUNDLE_PRICE_CENTS : 0)
+  const customerSummary = [
+    "Options import",
+    `COC - Certificat de conformité déjà disponible: ${hasCoc === "oui" ? "Oui" : "Non"}`,
+    isCarteGriseDefinitive ? `WW - Immatriculation provisoire déjà disponible: ${hasWw === "oui" ? "Oui" : "Non"}` : null,
+    shouldAddWw ? `WW - Immatriculation provisoire à commander: ${formatAmountForDisplay(WW_BUNDLE_PRICE_CENTS)}` : null,
+    cocOrder ? cocOrder.customerSummary : null,
+    amountCents > 0 ? `Suppléments TTC: ${formatAmountForDisplay(amountCents)}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n")
+
+  return {
+    amountCents,
+    cocOrder,
+    customerSummary,
+  }
+}
+
+function textField(value: unknown, maxLength: number) {
+  return String(value || "").trim().slice(0, maxLength)
+}
+
+function normalizeVin(value: unknown) {
+  return String(value || "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .slice(0, 17)
+}
+
 export async function createCheckoutSessionForExistingOrder(orderId: string) {
   const pool = getPool()
   const { rows } = await pool.query<OrderRow>(
@@ -382,7 +642,7 @@ export async function createCheckoutSessionForExistingOrder(orderId: string) {
   }
 
   const stripe = getStripe()
-  const isCarteGriseOrder = normalizeServiceType(order.service_type || "") === "carte-grise"
+  const isCarteGriseOrder = isCarteGriseTaxEstimateOrder(order.service_type || "")
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
     success_url: `${getSiteUrl()}/commande/succes?session_id={CHECKOUT_SESSION_ID}`,
@@ -468,6 +728,7 @@ export async function finalizePaidCheckoutSession(sessionId: string) {
   await pool.query(
     `UPDATE orders
      SET payment_status = 'paid',
+         is_draft = FALSE,
          paid_at = NOW(),
          amount_total = $2,
          currency = $3,
@@ -573,6 +834,7 @@ async function collectStoredDocumentsFromForm(orderId: string, form: FormData) {
         orderId,
         documentId: docId,
         originalName,
+        documentKey: key,
         file,
       })
       const validatedFile = await validateStoredUpload({
@@ -654,6 +916,17 @@ function escapeEmailHtml(value: string) {
 
 function escapeEmailAttribute(value: string) {
   return escapeEmailHtml(value)
+}
+
+function buildSiteActionUrl(path: string | null | undefined) {
+  const siteUrl = getSiteUrl().replace(/\/$/, "")
+  const normalizedPath = typeof path === "string" ? path.trim() : ""
+
+  if (normalizedPath.startsWith("/") && !normalizedPath.startsWith("//")) {
+    return `${siteUrl}${normalizedPath}`
+  }
+
+  return siteUrl
 }
 
 async function createMailRuntime() {
@@ -1071,7 +1344,7 @@ function connectImapClient({
 export async function sendPendingOrderPaymentReminder(orderId: string) {
   const pool = getPool()
   const { rows } = await pool.query<OrderRow>(
-    `SELECT id, service_type, full_name, email, phone, address, city, postal_code, notes, payment_status, amount_total, currency
+    `SELECT id, service_type, full_name, email, phone, address, city, postal_code, notes, payment_status, amount_total, currency, is_draft, draft_source_path
      FROM orders
      WHERE id = $1`,
     [orderId]
@@ -1082,19 +1355,23 @@ export async function sendPendingOrderPaymentReminder(orderId: string) {
     throw new Error("Commande introuvable.")
   }
 
-  if (order.payment_status && order.payment_status !== "pending") {
-    throw new Error("La relance email est disponible uniquement pour les commandes en attente.")
+  if (!canSendPaymentReminderForStatus(order.payment_status)) {
+    throw new Error("La relance email est disponible uniquement pour les commandes brouillon ou en attente.")
   }
 
   if (!order.email) {
     throw new Error("Cette commande n'a pas d'adresse email client.")
   }
 
+  if (order.payment_status === "draft" || order.is_draft) {
+    return sendDraftOrderCompletionReminder(order)
+  }
+
   const checkoutUrl = await createCheckoutSessionForExistingOrder(orderId)
   const { transporter, brandName, notifyEmail, supportPhone, siteUrl, from, user, pass } = await createMailRuntime()
   const serviceLabel = order.service_type?.trim() || "votre demarche"
   const amount = formatAmountForDisplay(order.amount_total || 0)
-  const isCarteGriseOrder = normalizeServiceType(order.service_type || "") === "carte-grise"
+  const isCarteGriseOrder = isCarteGriseTaxEstimateOrder(order.service_type || "")
   const subject = `${brandName} - Votre commande est en attente de paiement`
   const html = `
     <div style="margin:0;padding:0;background:#f5f8fc;font-family:Arial,sans-serif;color:#20314c;">
@@ -1186,7 +1463,114 @@ export async function sendPendingOrderPaymentReminder(orderId: string) {
   }
 
   return {
+    reminderType: "payment" as const,
+    actionUrl: checkoutUrl,
     checkoutUrl,
+    email: order.email,
+    savedToSent: Boolean(sentCopy),
+    sentMailbox: sentCopy?.mailbox || null,
+  }
+}
+
+async function sendDraftOrderCompletionReminder(order: OrderRow) {
+  if (!order.email) {
+    throw new Error("Cette commande n'a pas d'adresse email client.")
+  }
+
+  const completionUrl = buildSiteActionUrl(order.draft_source_path)
+  const { transporter, brandName, notifyEmail, supportPhone, siteUrl, from, user, pass } = await createMailRuntime()
+  const serviceLabel = order.service_type?.trim() || "votre démarche"
+  const amount = order.amount_total ? formatAmountForDisplay(order.amount_total) : ""
+  const subject = `${brandName} - Finalisez votre demande`
+  const html = `
+    <div style="margin:0;padding:0;background:#f5f8fc;font-family:Arial,sans-serif;color:#20314c;">
+      <div style="max-width:640px;margin:0 auto;padding:28px 16px;">
+        <div style="border-radius:24px;background:#ffffff;overflow:hidden;border:1px solid #e3eaf5;">
+          <div style="padding:26px 28px;background:#0d2f6f;color:#ffffff;">
+            <div style="font-size:12px;letter-spacing:0.16em;text-transform:uppercase;opacity:0.82;">${escapeEmailHtml(brandName)}</div>
+            <h1 style="margin:10px 0 0;font-size:26px;line-height:1.2;">Votre demande est commencée</h1>
+          </div>
+          <div style="padding:28px;">
+            <p style="margin:0 0 14px;font-size:16px;line-height:1.7;">Bonjour ${escapeEmailHtml(order.full_name)},</p>
+            <p style="margin:0 0 14px;font-size:16px;line-height:1.7;">
+              Vous avez commencé une demande pour <strong>${escapeEmailHtml(serviceLabel)}</strong>, mais elle n'a pas encore été finalisée.
+            </p>
+            <p style="margin:0 0 20px;font-size:16px;line-height:1.7;">
+              Pour que nous puissions traiter votre dossier, merci de compléter le formulaire et d'ajouter les documents demandés.
+            </p>
+            <div style="margin:22px 0;padding:18px 20px;border-radius:18px;background:#f3f7ff;border:1px solid #dbe7ff;">
+              <div style="font-size:13px;color:#60738f;">Référence brouillon</div>
+              <div style="margin-top:6px;font-size:20px;font-weight:800;color:#0d2f6f;">#${escapeEmailHtml(order.id)}</div>
+              ${
+                amount
+                  ? `<div style="margin-top:12px;font-size:13px;color:#60738f;">Montant estimé</div><div style="margin-top:6px;font-size:20px;font-weight:800;color:#0d2f6f;">${escapeEmailHtml(amount)}</div>`
+                  : ""
+              }
+            </div>
+            <p style="margin:0 0 24px;font-size:15px;line-height:1.7;color:#42526e;">
+              Le paiement ne suffit pas à lancer le traitement si les justificatifs obligatoires n'ont pas encore été transmis.
+            </p>
+            <table role="presentation" cellspacing="0" cellpadding="0">
+              <tr>
+                <td style="border-radius:999px;background:#c98210;">
+                  <a href="${escapeEmailAttribute(completionUrl)}" style="display:inline-block;padding:14px 22px;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;">
+                    Finaliser ma demande
+                  </a>
+                </td>
+              </tr>
+            </table>
+            <p style="margin:24px 0 0;font-size:14px;line-height:1.7;color:#60738f;">
+              Besoin d'aide ? Contactez-nous à ${escapeEmailHtml(notifyEmail)} ou au ${escapeEmailHtml(supportPhone)}.
+            </p>
+            <p style="margin:10px 0 0;font-size:14px;line-height:1.7;color:#60738f;">
+              Site: ${escapeEmailHtml(siteUrl)}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  `
+  const text = [
+    `${brandName}`,
+    "",
+    `Bonjour ${order.full_name},`,
+    "",
+    `Vous avez commencé une demande pour ${serviceLabel}, mais elle n'a pas encore été finalisée.`,
+    "Pour que nous puissions traiter votre dossier, merci de compléter le formulaire et d'ajouter les documents demandés.",
+    `Référence brouillon: ${order.id}`,
+    amount ? `Montant estimé: ${amount}` : "",
+    "",
+    "Le paiement ne suffit pas à lancer le traitement si les justificatifs obligatoires n'ont pas encore été transmis.",
+    `Finaliser ma demande: ${completionUrl}`,
+    "",
+    `Contact: ${notifyEmail} - ${supportPhone}`,
+  ]
+    .filter(Boolean)
+    .join("\n")
+
+  const mailOptions = {
+    from,
+    to: order.email,
+    replyTo: notifyEmail,
+    subject,
+    html,
+    text,
+  } satisfies MailMessageOptions
+
+  await transporter.sendMail(mailOptions)
+
+  let sentCopy: Awaited<ReturnType<typeof appendMailToSentFolder>> | null = null
+
+  try {
+    sentCopy = await appendMailToSentFolder(mailOptions, { user, pass })
+  } catch (error) {
+    console.warn("Failed to append draft completion reminder to IMAP sent folder.", error)
+  }
+
+  return {
+    reminderType: "draft" as const,
+    actionUrl: completionUrl,
+    checkoutUrl: null,
     email: order.email,
     savedToSent: Boolean(sentCopy),
     sentMailbox: sentCopy?.mailbox || null,
@@ -1198,7 +1582,7 @@ async function sendPendingOrderInternalNotification(order: PendingInternalNotifi
   const serviceLabel = order.service_type.trim() || "Service"
   const amount = formatAmountForDisplay(order.amountTotal)
   const adminUrl = `${siteUrl.replace(/\/$/, "")}/admin/orders/${order.orderId}`
-  const isCarteGriseOrder = normalizeServiceType(order.service_type) === "carte-grise"
+  const isCarteGriseOrder = isCarteGriseTaxEstimateOrder(order.service_type)
   const subject = `${brandName} - Commande toujours en attente de paiement - ${serviceLabel}`
   const html = `
     <div style="margin:0;padding:0;background:#f5f8fc;font-family:Arial,sans-serif;color:#20314c;">
@@ -1316,17 +1700,65 @@ function renderPendingNotificationRow(label: string, value: string) {
   `
 }
 
+function buildCocAdminEmailData(metadata: Record<string, unknown> | null, documents: OrderDocumentRow[], siteUrl: string) {
+  if (!metadata || typeof metadata !== "object" || !metadata.supplierUrl) {
+    return null
+  }
+
+  const publicPriceCents = numberMeta(metadata.publicPriceCents)
+  const supplierCostCents = numberMeta(metadata.estimatedSupplierCostCents)
+  const marginCents = numberMeta(metadata.marginEstimateCents)
+
+  return {
+    primarySupplier: stringMeta(metadata.primarySupplier),
+    supplierUrl: stringMeta(metadata.supplierUrl),
+    backupSupplier: stringMeta(metadata.backupSupplier),
+    backupSupplierUrl: stringMeta(metadata.backupSupplierUrl),
+    brand: stringMeta(metadata.brand),
+    model: stringMeta(metadata.model),
+    year: numberMeta(metadata.year),
+    country: stringMeta(metadata.country),
+    vin: stringMeta(metadata.vin),
+    publicPrice: formatAmountForDisplay(publicPriceCents),
+    estimatedSupplierCost: formatAmountForDisplay(supplierCostCents),
+    marginEstimate: formatAmountForDisplay(marginCents),
+    delayLabel: stringMeta(metadata.delayLabel),
+    documents: documents
+      .filter((document) => document.doc_label?.toLowerCase().includes("carte grise") || document.doc_label?.toLowerCase().includes("identit") || document.doc_label?.toLowerCase().includes("facture") || document.doc_label?.toLowerCase().includes("cession"))
+      .map((document) => ({
+        label: document.doc_label || "Document",
+        url: `${siteUrl.replace(/\/$/, "")}/api/documents/${document.id}`,
+      })),
+  }
+}
+
+function stringMeta(value: unknown) {
+  return typeof value === "string" ? value : ""
+}
+
+function numberMeta(value: unknown) {
+  return typeof value === "number" && Number.isFinite(value) ? value : 0
+}
+
 async function sendOrderEmails(order: OrderEmailPayload) {
   const pool = getPool()
   const { transporter, brandName, notifyEmail, supportPhone, siteUrl, from } = await createMailRuntime()
 
-  const { rows: docRows } = await pool.query<OrderDocumentRow>(
-    `SELECT doc_label, original_name, mime_type, file_path, file_bytes, uploaded_at
+  const [{ rows: docRows }, { rows: orderRows }] = await Promise.all([
+    pool.query<OrderDocumentRow>(
+    `SELECT id, doc_label, original_name, mime_type, file_path, file_bytes, uploaded_at
      FROM order_documents
      WHERE order_id = $1
      ORDER BY uploaded_at ASC`,
     [order.orderId]
-  )
+    ),
+    pool.query<Pick<OrderRow, "coc_metadata">>(
+      `SELECT coc_metadata
+       FROM orders
+       WHERE id = $1`,
+      [order.orderId]
+    ),
+  ])
 
   const branding = {
     brandName,
@@ -1352,9 +1784,11 @@ async function sendOrderEmails(order: OrderEmailPayload) {
     emailOrder,
     branding,
     docRows.map((document) => ({
+      id: document.id,
       docLabel: document.doc_label,
       originalName: document.original_name,
-    }))
+    })),
+    buildCocAdminEmailData(orderRows[0]?.coc_metadata || null, docRows, siteUrl)
   )
 
   try {

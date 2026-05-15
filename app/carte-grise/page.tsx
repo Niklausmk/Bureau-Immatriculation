@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRight, CheckCircle2, FileText, HelpCircle, ShieldCheck } from "lucide-react"
+import { ArrowRight, FileText, HelpCircle, MapPin, ShieldCheck } from "lucide-react"
 
 import { CarteGriseSimulator } from "@/components/carte-grise-simulator"
 import { ConversionHero } from "@/components/conversion-hero"
@@ -10,6 +10,12 @@ import { TrustpilotSummary } from "@/components/trustpilot-reviews-section"
 import { CallbackButton } from "@/components/callback-provider"
 import { OrderNowButton } from "@/components/order-form-provider"
 import { Button } from "@/components/ui/button"
+import {
+  buildCityCanonicalPath,
+  carteGriseCityPageSlugs,
+  getCarteGriseCityPageConfig,
+  getCityDisplayConfig,
+} from "@/lib/carte-grise-city-page-config"
 import { companyConfig, siteUrl } from "@/lib/config/company"
 import { formatServicePrice, serviceConfigs } from "@/lib/config/services"
 
@@ -91,6 +97,19 @@ const processSteps = [
 ]
 
 const service = serviceConfigs["carte-grise"]
+
+const carteGriseCityLinks = carteGriseCityPageSlugs
+  .map((slug) => getCarteGriseCityPageConfig(slug))
+  .filter(Boolean)
+  .map((config) => {
+    const display = getCityDisplayConfig(config)
+    return {
+      href: buildCityCanonicalPath(config),
+      label: `Carte grise ${display.city}`,
+      region: display.region,
+    }
+  })
+  .sort((a, b) => a.label.localeCompare(b.label, "fr"))
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -248,6 +267,33 @@ export default function CarteGrisePage() {
                   </article>
                 ))}
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-white px-4 py-14">
+          <div className="mx-auto max-w-7xl">
+            <div className="max-w-3xl">
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue-700">Villes couvertes</p>
+              <h2 className="mt-2 text-3xl font-black text-slate-950">Carte grise par ville</h2>
+              <p className="mt-3 text-slate-600">
+                Retrouvez les informations locales pour préparer votre démarche de carte grise en ligne dans les principales villes couvertes.
+              </p>
+            </div>
+            <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {carteGriseCityLinks.map((city) => (
+                <Link
+                  key={city.href}
+                  href={city.href}
+                  className="group flex min-h-20 items-start gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 transition hover:border-blue-200 hover:bg-blue-50"
+                >
+                  <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-blue-800" />
+                  <span>
+                    <span className="block text-sm font-black text-slate-950 group-hover:text-blue-900">{city.label}</span>
+                    <span className="mt-1 block text-xs font-semibold text-slate-500">{city.region}</span>
+                  </span>
+                </Link>
+              ))}
             </div>
           </div>
         </section>

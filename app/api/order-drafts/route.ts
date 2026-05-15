@@ -27,11 +27,13 @@ function buildDraftNotes(payload: Record<string, unknown>) {
   const hostedByThirdParty = text(payload.heberge_tiers, 12)
   const vehicleBoughtFromProfessional = text(payload.achat_professionnel, 12)
   const isAutomotiveProfessional = text(payload.professionnel_auto, 12)
+  const permisScenario = text(payload.permis_scenario, 80)
 
   const metadataNotes = [
     hostedByThirdParty ? `Heberge chez un tiers: ${hostedByThirdParty === "oui" ? "Oui" : "Non"}` : "",
     vehicleBoughtFromProfessional ? `Vehicule achete chez un professionnel: ${vehicleBoughtFromProfessional === "oui" ? "Oui" : "Non"}` : "",
     isAutomotiveProfessional ? `Professionnel de l'automobile: ${isAutomotiveProfessional === "oui" ? "Oui" : "Non"}` : "",
+    permisScenario ? `Situation permis de conduire: ${permisScenario}` : "",
     simulationSummary,
   ].filter(Boolean)
 

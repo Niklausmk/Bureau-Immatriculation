@@ -51,6 +51,9 @@ type OrderWorkspaceOrder = {
   stripe_payment_intent_id: string | null
   order_status: string | null
   priority: string | null
+  coc_status: string | null
+  coc_metadata: Record<string, unknown> | null
+  coc_internal_notes: string | null
 }
 
 type OrderWorkspaceDocument = {
@@ -77,6 +80,15 @@ const activityTypeLabels: Record<string, string> = {
   pending_payment_email_sent: "Relance paiement",
 }
 
+const cocStatusLabels: Record<string, string> = {
+  not_applicable: "Non applicable",
+  a_commander_fournisseur: "À commander fournisseur",
+  commande_fournisseur: "Commandé fournisseur",
+  recu_fournisseur: "Reçu fournisseur",
+  envoye_client: "Envoyé client",
+  annule_rembourse: "Annulé / remboursé",
+}
+
 export function AdminOrderDetailWorkspace({
   order,
   documents,
@@ -100,6 +112,8 @@ export function AdminOrderDetailWorkspace({
     notes: order.notes || "",
     order_status: normalizeOrderStatus(order.order_status),
     priority: order.priority || "normal",
+    coc_status: order.coc_status || "not_applicable",
+    coc_internal_notes: order.coc_internal_notes || "",
   })
   const [internalNote, setInternalNote] = useState("")
   const [generatedPaymentLink, setGeneratedPaymentLink] = useState("")
@@ -426,6 +440,50 @@ export function AdminOrderDetailWorkspace({
                 </div>
               </CardContent>
             </Card>
+
+            {order.coc_metadata ? (
+              <Card className="border-amber-200 bg-white/90 shadow-[0_20px_45px_rgba(17,67,142,0.08)]">
+                <CardHeader className="border-b border-amber-100">
+                  <CardTitle>Dossier COC</CardTitle>
+                  <CardDescription>Données internes fournisseur, visibles uniquement dans l'administration.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4 pt-6">
+                  <Field label="Statut dossier COC">
+                    <Select
+                      value={formState.coc_status}
+                      onValueChange={(value) => setFormState((current) => ({ ...current, coc_status: value }))}
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Choisir un statut COC" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {Object.entries(cocStatusLabels).map(([value, label]) => (
+                          <SelectItem key={value} value={value}>{label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                  <div className="grid gap-3">
+                    <MetaBlock label="Fournisseur prioritaire" value={String(order.coc_metadata.primarySupplier || "-")} compact />
+                    <MetaBlock label="Lien fournisseur" value={String(order.coc_metadata.supplierUrl || "-")} compact />
+                    <MetaBlock label="Fournisseur backup" value={String(order.coc_metadata.backupSupplier || "-")} compact />
+                    <MetaBlock label="Lien backup" value={String(order.coc_metadata.backupSupplierUrl || "-")} compact />
+                    <MetaBlock label="Prix client" value={formatCurrencyAmount(Number(order.coc_metadata.publicPriceCents || 0), "eur")} compact />
+                    <MetaBlock label="Coût fournisseur estimé" value={formatCurrencyAmount(Number(order.coc_metadata.estimatedSupplierCostCents || 0), "eur")} compact />
+                    <MetaBlock label="Marge estimée" value={formatCurrencyAmount(Number(order.coc_metadata.marginEstimateCents || 0), "eur")} compact />
+                    <MetaBlock label="VIN" value={String(order.coc_metadata.vin || "-")} compact />
+                    <MetaBlock label="Délai client" value={String(order.coc_metadata.delayLabel || "-")} compact />
+                  </div>
+                  <Field label="Notes internes COC">
+                    <Textarea
+                      value={formState.coc_internal_notes}
+                      onChange={(event) => setFormState((current) => ({ ...current, coc_internal_notes: event.target.value }))}
+                      className="min-h-24"
+                    />
+                  </Field>
+                </CardContent>
+              </Card>
+            ) : null}
 
             <Card className="border-slate-200 bg-white/90 shadow-[0_20px_45px_rgba(17,67,142,0.08)]">
               <CardHeader className="border-b border-slate-100">

@@ -51,7 +51,7 @@ export const serviceLandingPages = {
     description:
       "Déclarez votre nouvelle adresse sur la carte grise avec un dossier simple, contrôlé et traité en ligne.",
     serviceType: "Changement d'adresse",
-    price: "19,95 EUR TTC",
+    price: "29,95 EUR TTC",
     image: "/elegant-modern-car-registration-office-with-profes.jpg",
     highlights: ["Démarche en ligne", "Adresse mise à jour", "Contrôle dossier", "Assistance incluse"],
     included: [
@@ -124,6 +124,79 @@ export const serviceLandingPages = {
     ],
     documents: ["Pièce d'identité", "Justificatif de domicile", "Contrôle technique si concerné", "Dépôt de plainte ou carte détériorée si disponible"],
   },
+  permisDeConduire: {
+    slug: "permis-de-conduire",
+    title: "Demande de permis de conduire en ligne",
+    shortTitle: "Permis de conduire",
+    eyebrow: "Demande, duplicata ou renouvellement",
+    description:
+      "Bureau Immatriculation vous accompagne dans la constitution et le depôt de votre dossier de permis de conduire en ligne, selon votre situation.",
+    serviceType: "Permis de conduire",
+    price: "49,95 EUR TTC",
+    image: "/elegant-modern-car-registration-office-with-profes.jpg",
+    highlights: ["5 situations guidees", "Dossier saisi sous 48h", "Pieces controlees", "Service prive independant"],
+    included: [
+      "Identification de la demarche adaptee a votre situation",
+      "Liste des pieces a fournir selon le dossier",
+      "Controle de coherence des documents transmis",
+      "Saisie et depot de votre demande apres reception des pieces completes",
+    ],
+    documents: [
+      "Piece d'identite en cours de validite",
+      "Justificatif de domicile de moins de 6 mois",
+      "Photo d'identite numerique avec code e-photo",
+      "Justificatif lie a votre situation: CEPC, declaration de perte ou de vol, ancien permis, acte d'etat civil, decision administrative ou judiciaire",
+      "Avis medical, tests psychotechniques, ASSR, recensement ou JAPD si necessaire",
+      "Timbre fiscal de 25 EUR en cas de duplicata si applicable",
+    ],
+  },
+  certificatConformiteCoc: {
+    slug: "certificat-de-conformite-vehicule",
+    title: "Certificat de conformité européen pour véhicule importé",
+    shortTitle: "Certificat COC européen",
+    eyebrow: "Véhicule importé UE / EEE",
+    description:
+      "Obtenez votre tarif immédiatement selon la marque, le type de véhicule, l’année et le pays d’origine.",
+    serviceType: "Certificat de conformité européen COC",
+    price: "À partir de 139 EUR TTC",
+    image: "/european-car-registration-office-professional.jpg",
+    highlights: ["Tarif immédiat", "Dossier éligible uniquement", "Délai estimé affiché", "Documents adaptés"],
+    included: [
+      "Calcul du prix public Bureau Immatriculation selon la marque",
+      "Contrôle des critères d'éligibilité avant commande",
+      "Liste dynamique des pièces à transmettre",
+      "Commande du certificat après réception d'un dossier complet et conforme",
+    ],
+    documents: [
+      "Carte grise étrangère complète",
+      "VIN / numéro de châssis renseigné dans le formulaire",
+      "Pièce d'identité selon la marque",
+      "Facture d'achat ou certificat de cession selon la marque ou le type de véhicule",
+    ],
+  },
+  ficheIdentificationVehicule: {
+    slug: "fiche-identification-vehicule",
+    title: "FIV - fiche d'identification du véhicule",
+    shortTitle: "FIV",
+    eyebrow: "Carte grise perdue ou indisponible",
+    description:
+      "Demandez une fiche d'identification du véhicule lorsque la carte grise est perdue, volée ou indisponible et qu'un justificatif technique est nécessaire.",
+    serviceType: "FIV - fiche d'identification du véhicule",
+    price: "19,95 EUR TTC",
+    image: "/CPI WW-carte grise.png",
+    highlights: ["Carte grise perdue", "Fiche véhicule", "Dossier vérifié", "Demande guidée"],
+    included: [
+      "Vérification de l'identité du demandeur",
+      "Contrôle des justificatifs transmis",
+      "Préparation de la demande de fiche d'identification",
+      "Accompagnement jusqu'à l'obtention du document",
+    ],
+    documents: [
+      "Pièce d'identité",
+      "Justificatif de domicile",
+      "Déclaration de perte ou de vol si disponible",
+    ],
+  },
   quitusFiscal: {
     slug: "quitus-fiscal",
     title: "Quitus fiscal véhicule importé",
@@ -145,19 +218,19 @@ export const serviceLandingPages = {
   },
   carteGriseFinaleVoitureImportee: {
     slug: "carte-grise-finale-voiture-importee",
-    title: "Carte grise finale - voiture importée",
-    shortTitle: "Carte grise finale importée",
+    title: "Carte grise définitive",
+    shortTitle: "Carte grise définitive",
     eyebrow: "Immatriculation définitive",
     description:
       "Finalisez l'immatriculation française de votre voiture importée après le WW provisoire avec un dossier contrôlé et accompagné.",
-    serviceType: "Carte grise finale - voiture importée",
+    serviceType: "Carte grise définitive",
     price: "49,95 EUR TTC",
     image: "/european-car-registration-office-professional.jpg",
     highlights: ["Voiture importée", "Après WW provisoire", "Dossier vérifié", "Accompagnement complet"],
     included: [
       "Contrôle des pièces avant dépôt",
       "Vérification du quitus fiscal et du certificat de conformité",
-      "Préparation du dossier de carte grise finale",
+      "Préparation du dossier de carte grise définitive",
       "Suivi de la demande jusqu'à validation",
     ],
     documents: [

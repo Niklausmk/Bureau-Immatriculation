@@ -2,6 +2,7 @@ import path from "node:path"
 
 import { ensureSchema, getPool } from "@/lib/db"
 import { readStoredFile } from "@/lib/storage"
+import { requireAdminSession } from "@/lib/admin-server"
 
 export const runtime = "nodejs"
 
@@ -10,6 +11,7 @@ const INLINE_DOCUMENT_MIME_TYPES = new Set(["application/pdf", "image/jpeg", "im
 export async function GET(_req: Request, { params }: { params: { id: string } }) {
   try {
     await ensureSchema()
+    await requireAdminSession()
     const pool = getPool()
     const id = params.id
     const { rows } = await pool.query(

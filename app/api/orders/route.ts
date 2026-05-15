@@ -4,7 +4,16 @@ import { Readable } from "node:stream"
 import Busboy from "busboy"
 import { NextResponse } from "next/server"
 
-import { createPendingOrderFromSubmission, extractSubmissionFields, isOrderDocumentKey, type DocKey, type StoredDocumentInput } from "@/lib/order-processing"
+import {
+  COC_MAX_UPLOAD_BYTES,
+  createPendingOrderFromSubmission,
+  extractSubmissionFields,
+  isAllowedCocMimeType,
+  isCocDocumentKey,
+  isOrderDocumentKey,
+  type DocKey,
+  type StoredDocumentInput,
+} from "@/lib/order-processing"
 import { deleteStoredOrderFiles, ensureOrderUploadDir, storeUploadedNodeStream } from "@/lib/storage"
 import { validateStoredUpload } from "@/lib/upload-validation"
 
@@ -36,6 +45,7 @@ export async function POST(req: Request) {
       fields: extractSubmissionFields(parsed.fields),
       documents: parsed.documents,
       draftSessionId: normalizeDraftSessionId(parsed.fields.draft_session_id),
+      rawFields: parsed.fields,
     })
 
     return NextResponse.json({
@@ -103,6 +113,11 @@ async function parseOrderRequest(req: Request, orderId: string) {
       file.on("data", (chunk: Buffer) => {
         fileSize += chunk.length
         totalUploadBytes += chunk.length
+        if (isCocDocumentKey(name) && fileSize > COC_MAX_UPLOAD_BYTES) {
+          const error = new Error("Un document COC dépasse 10 Mo.") as Error & { status?: number }
+          error.status = 413
+          busboy.destroy(error)
+        }
         if (totalUploadBytes > MAX_TOTAL_UPLOAD_BYTES) {
           const error = new Error("La taille totale des documents depasse 45 Mo.") as Error & { status?: number }
           error.status = 413
@@ -121,6 +136,7 @@ async function parseOrderRequest(req: Request, orderId: string) {
           orderId,
           documentId,
           originalName,
+          documentKey: name,
           stream: file,
         }).then(async (filePath) => {
           const validatedFile = await validateStoredUpload({
@@ -129,6 +145,10 @@ async function parseOrderRequest(req: Request, orderId: string) {
           })
 
           if (fileSize > 0 && validatedFile.sizeBytes > 0) {
+            if (isCocDocumentKey(name) && !isAllowedCocMimeType(validatedFile.mimeType)) {
+              throw new Error("Formats acceptés pour le COC: PDF, JPG, JPEG, PNG.")
+            }
+
             documents.push({
               documentId,
               key: name as DocKey,

@@ -20,6 +20,8 @@ type EditableOrderRow = {
   notes: string | null
   order_status: string | null
   priority: string | null
+  coc_status: string | null
+  coc_internal_notes: string | null
 }
 
 const FIELD_LABELS: Record<string, string> = {
@@ -31,6 +33,8 @@ const FIELD_LABELS: Record<string, string> = {
   city: "ville",
   postal_code: "code postal",
   notes: "notes client",
+  coc_status: "statut COC",
+  coc_internal_notes: "notes internes COC",
 }
 
 function normalizeOptionalText(value: unknown, maxLength: number) {
@@ -73,7 +77,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
       await client.query("BEGIN")
 
       const { rows } = await client.query<EditableOrderRow>(
-        `SELECT id, service_type, full_name, email, phone, address, city, postal_code, notes, order_status, priority
+        `SELECT id, service_type, full_name, email, phone, address, city, postal_code, notes, order_status, priority, coc_status, coc_internal_notes
          FROM orders
          WHERE id = $1
          FOR UPDATE`,
@@ -96,6 +100,8 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
         city: nextOptionalText(patch, "city", currentOrder.city, 120),
         postal_code: nextOptionalText(patch, "postal_code", currentOrder.postal_code, 20),
         notes: nextOptionalText(patch, "notes", currentOrder.notes, 4000),
+        coc_status: hasOwn(patch, "coc_status") ? normalizeOptionalText(patch.coc_status, 80) : currentOrder.coc_status || "not_applicable",
+        coc_internal_notes: nextOptionalText(patch, "coc_internal_notes", currentOrder.coc_internal_notes, 4000),
         order_status: hasOwn(patch, "order_status")
           ? normalizeOptionalText(patch.order_status, 40)
           : normalizeOrderStatus(currentOrder.order_status),
@@ -145,6 +151,8 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
              notes = $9,
              order_status = $10,
              priority = $11,
+             coc_status = $12,
+             coc_internal_notes = $13,
              updated_at = NOW()
          WHERE id = $1`,
         [
@@ -159,6 +167,8 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
           nextOrder.notes,
           nextOrder.order_status,
           nextOrder.priority,
+          nextOrder.coc_status,
+          nextOrder.coc_internal_notes,
         ]
       )
 

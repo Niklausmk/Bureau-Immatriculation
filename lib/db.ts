@@ -50,6 +50,9 @@ export async function ensureSchema() {
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS draft_source_path TEXT;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS draft_user_agent TEXT;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS last_autosaved_at TIMESTAMPTZ;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS coc_status TEXT NOT NULL DEFAULT 'not_applicable';
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS coc_metadata JSONB;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS coc_internal_notes TEXT;
     CREATE UNIQUE INDEX IF NOT EXISTS orders_draft_session_id_idx
       ON orders (draft_session_id)
       WHERE draft_session_id IS NOT NULL;

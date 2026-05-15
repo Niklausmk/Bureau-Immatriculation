@@ -53,6 +53,10 @@ export function getPaymentStatusLabel(value: string | null | undefined) {
   return PAYMENT_STATUS_LABELS[value] || value
 }
 
+export function canSendPaymentReminderForStatus(value: string | null | undefined) {
+  return !value || value === "pending" || value === "draft"
+}
+
 export function getOrderStatusBadgeClass(value: string | null | undefined) {
   switch (normalizeOrderStatus(value)) {
     case "completed":

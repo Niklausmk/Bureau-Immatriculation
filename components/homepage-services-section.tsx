@@ -5,6 +5,7 @@ import { motion } from "framer-motion"
 import {
   ArrowRight,
   Car,
+  FileBadge2,
   FileCheck,
   FileText,
   Gavel,
@@ -32,9 +33,11 @@ const intentLabels: Record<ServiceIntent, string> = {
 const icons: Record<string, LucideIcon> = {
   "carte-grise": Car,
   "duplicata-carte-grise": FileText,
+  "fiche-identification-vehicule": FileBadge2,
   "changement-adresse": MapPin,
   "cpi-ww-standard": FileCheck,
   "quitus-fiscal": FileCheck,
+  "certificat-conformite-coc": FileCheck,
   "carte-grise-finale-voiture-importee": FileCheck,
   "declaration-achat": UserCheck,
   cession: UserCheck,
@@ -96,7 +99,10 @@ export function HomepageServicesSection({
                           </div>
                           <div className="text-right">
                             <p className="text-xs uppercase tracking-[0.18em] text-slate-500">Prix TTC</p>
-                            <p className="text-xl font-black text-primary">{formatServicePrice(service.amountCents)}</p>
+                            <p className="text-xl font-black text-primary">
+                              {service.normalizedType === "certificat-conformite-coc" ? "À partir de " : ""}
+                              {formatServicePrice(service.amountCents)}
+                            </p>
                           </div>
                         </div>
 

@@ -1,6 +1,6 @@
 "use client"
 
-import type { ComponentProps, FormEvent, ReactNode } from "react"
+import type { ChangeEvent, ComponentProps, FormEvent, ReactNode } from "react"
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import {
   BadgeCheck,
@@ -23,6 +23,18 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { ORDER_SUBMIT_ATTEMPT_STORAGE_KEY, reportClientDiagnostic } from "@/components/client-error-reporter"
 import { useToast } from "@/hooks/use-toast"
+import {
+  COC_NON_ORDERABLE_MESSAGE,
+  cocBrandOptions,
+  cocCountryOptions,
+  evaluateCocEligibility,
+  formatCocPrice,
+  getCocRequiredDocuments,
+  type CocDocumentKey,
+  type CocModifiedAnswer,
+  type CocOriginEuAnswer,
+  type CocVehicleType,
+} from "@/lib/coc-pricing"
 import { ORDER_UPLOAD_ACCEPT, validateSelectedUploadFile } from "@/lib/upload-formats"
 
 type OrderFormContextValue = {
@@ -50,10 +62,39 @@ type MissingRequiredUpload = {
   description: string
 }
 
-type FormControlElement = HTMLInputElement | HTMLTextAreaElement
+type FormControlElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+type PermisScenario = "" | "examen" | "duplicata" | "renouvellement" | "etat-civil" | "annulation-suspension"
 
 const ORDER_DRAFT_SESSION_STORAGE_KEY = "bureau-immatriculation.orderDraftSessionId"
 const ORDER_DRAFT_ID_STORAGE_KEY = "bureau-immatriculation.orderDraftId"
+
+const permisScenarioOptions: Array<{ value: Exclude<PermisScenario, "">; label: string; help: string }> = [
+  {
+    value: "examen",
+    label: "Suite à la réussite de l'examen",
+    help: "CEPC, e-photo et justificatifs selon votre situation.",
+  },
+  {
+    value: "duplicata",
+    label: "Duplicata en cas de perte ou de vol",
+    help: "Déclaration de perte ou de vol, et timbre fiscal si applicable.",
+  },
+  {
+    value: "renouvellement",
+    label: "Renouvellement 3 volets ou permis détérioré",
+    help: "Ancien permis ou permis détérioré en votre possession.",
+  },
+  {
+    value: "etat-civil",
+    label: "Changement d'état civil",
+    help: "Acte de naissance, acte de mariage, jugement de divorce, etc.",
+  },
+  {
+    value: "annulation-suspension",
+    label: "Suite à annulation, suspension ou invalidation",
+    help: "Décision administrative ou judiciaire, examens et justificatifs selon le cas.",
+  },
+]
 
 function createBrowserId() {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -73,6 +114,19 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
   const [hostedByThirdParty, setHostedByThirdParty] = useState<"" | "oui" | "non">("")
   const [vehicleBoughtFromProfessional, setVehicleBoughtFromProfessional] = useState<"" | "oui" | "non">("")
   const [isAutomotiveProfessional, setIsAutomotiveProfessional] = useState<"" | "oui" | "non">("")
+  const [permisScenario, setPermisScenario] = useState<PermisScenario>("")
+  const [hasExistingCoc, setHasExistingCoc] = useState<"" | "oui" | "non">("")
+  const [hasExistingWw, setHasExistingWw] = useState<"" | "oui" | "non">("")
+  const [wantsBundledWw, setWantsBundledWw] = useState<"" | "oui" | "non">("")
+  const [cocBrand, setCocBrand] = useState("")
+  const [cocModel, setCocModel] = useState("")
+  const [cocYear, setCocYear] = useState("")
+  const [cocCountry, setCocCountry] = useState("")
+  const [cocVehicleType, setCocVehicleType] = useState<CocVehicleType>("")
+  const [cocOriginEu, setCocOriginEu] = useState<CocOriginEuAnswer>("")
+  const [cocModified, setCocModified] = useState<CocModifiedAnswer>("")
+  const [cocVin, setCocVin] = useState("")
+  const [cocForeignPlate, setCocForeignPlate] = useState("")
   const [selectedFiles, setSelectedFiles] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
   const [uploadProgress, setUploadProgress] = useState(0)
@@ -98,7 +152,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     if (!open) return
     scheduleDraftAutosave()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, serviceType, simulationSummary, hostedByThirdParty, vehicleBoughtFromProfessional, isAutomotiveProfessional])
+  }, [open, serviceType, simulationSummary, hostedByThirdParty, vehicleBoughtFromProfessional, isAutomotiveProfessional, permisScenario, hasExistingCoc, hasExistingWw, wantsBundledWw, cocBrand, cocModel, cocYear, cocCountry, cocVehicleType, cocOriginEu, cocModified, cocVin, cocForeignPlate])
 
   const resetDialogState = useCallback(() => {
     setOpen(false)
@@ -112,6 +166,11 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     setHostedByThirdParty("")
     setVehicleBoughtFromProfessional("")
     setIsAutomotiveProfessional("")
+    setPermisScenario("")
+    setHasExistingCoc("")
+    setHasExistingWw("")
+    setWantsBundledWw("")
+    resetCocState()
     setSelectedFiles({})
   }, [])
 
@@ -125,6 +184,11 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     setHostedByThirdParty("")
     setVehicleBoughtFromProfessional("")
     setIsAutomotiveProfessional("")
+    setPermisScenario("")
+    setHasExistingCoc("")
+    setHasExistingWw("")
+    setWantsBundledWw("")
+    resetCocState()
 
     if (typeof config === "string") {
       setServiceType(config)
@@ -138,16 +202,38 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     setOpen(true)
   }, [])
 
-  function normalizeServiceType(type: string): "cpi-ww" | "duplicata-carte-grise" | "succession-heritage" | "transformation-2-5-places" | "carte-grise-finale-voiture-importee" | "carte-grise" | "cession" | "kbis" | "changement-adresse" | "quitus-fiscal" | "lever-immobilisation" | "declaration-achat" | "autre" {
-    const t = (type || "").toLowerCase()
+  function resetCocState() {
+    setCocBrand("")
+    setCocModel("")
+    setCocYear("")
+    setCocCountry("")
+    setCocVehicleType("")
+    setCocOriginEu("")
+    setCocModified("")
+    setCocVin("")
+    setCocForeignPlate("")
+  }
+
+  function normalizeServiceType(type: string): "cpi-ww" | "permis-de-conduire" | "certificat-conformite-coc" | "duplicata-carte-grise" | "fiche-identification-vehicule" | "succession-heritage" | "transformation-2-5-places" | "carte-grise-finale-voiture-importee" | "carte-grise" | "cession" | "kbis" | "changement-adresse" | "quitus-fiscal" | "lever-immobilisation" | "declaration-achat" | "autre" {
+    const t = (type || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
     if (t.includes("cpi") && t.includes("ww")) return "cpi-ww"
+    if (t.includes("permis") && t.includes("conduire")) return "permis-de-conduire"
+    if (t.includes("coc") || (t.includes("certificat") && t.includes("conformite"))) return "certificat-conformite-coc"
     if (t.includes("immobilisation")) return "lever-immobilisation"
+    if (t.includes("fiv") || (t.includes("fiche") && t.includes("identification") && t.includes("vehicule"))) return "fiche-identification-vehicule"
     if (t.includes("duplicata")) return "duplicata-carte-grise"
     if (t.includes("2 places") && t.includes("5 places")) return "transformation-2-5-places"
     if ((t.includes("declaration") || t.includes("déclaration")) && t.includes("achat")) return "declaration-achat"
     if (t.includes("succession") || t.includes("heritage") || t.includes("héritage")) return "succession-heritage"
     if (t.includes("succession") || t.includes("heritage") || t.includes("héritage")) return "carte-grise"
-    if (t.includes("carte grise finale") || (t.includes("voiture import") && t.includes("finale"))) return "carte-grise-finale-voiture-importee"
+    if (
+      t.includes("carte grise definitive") ||
+      t.includes("carte grise finale") ||
+      (t.includes("voiture import") && (t.includes("finale") || t.includes("definitive")))
+    ) return "carte-grise-finale-voiture-importee"
     if (t.includes("carte") && t.includes("grise")) return "carte-grise"
     if (t.includes("cession")) return "cession"
     if (t.includes("kbis")) return "kbis"
@@ -158,8 +244,47 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
 
   const normalizedOrderType = normalizeServiceType(serviceType)
   const isCarteGriseOrder = normalizedOrderType === "carte-grise"
+  const isCarteGriseTaxEstimateOrder =
+    normalizedOrderType === "carte-grise" || normalizedOrderType === "carte-grise-finale-voiture-importee"
   const isCpiWwOrder = normalizedOrderType === "cpi-ww"
   const isDeclarationAchatOrder = normalizedOrderType === "declaration-achat"
+  const isPermisConduireOrder = normalizedOrderType === "permis-de-conduire"
+  const isCocOrder = normalizedOrderType === "certificat-conformite-coc"
+  const isQuitusFiscalOrder = normalizedOrderType === "quitus-fiscal"
+  const isCarteGriseDefinitiveOrder = normalizedOrderType === "carte-grise-finale-voiture-importee"
+  const isImportBundleOrder = isQuitusFiscalOrder || isCarteGriseDefinitiveOrder
+  const shouldRequestCocWithUs = isCocOrder || (isImportBundleOrder && hasExistingCoc === "non")
+  const cocEligibility = shouldRequestCocWithUs
+    ? evaluateCocEligibility({
+        brand: cocBrand,
+        model: cocModel,
+        year: cocYear,
+        country: cocCountry,
+        vehicleType: cocVehicleType,
+        originEu: cocOriginEu,
+        modified: cocModified,
+      })
+    : null
+  const cocDocuments = shouldRequestCocWithUs && cocBrand ? getCocRequiredDocuments(cocBrand, cocVehicleType) : []
+  const importCocSummary =
+    hasExistingCoc === "oui"
+      ? "COC fourni par le client"
+      : hasExistingCoc === "non"
+        ? "COC à demander avec nous"
+        : "Réponse en attente"
+  const importWwSummary = isCarteGriseDefinitiveOrder
+    ? hasExistingWw === "oui"
+      ? "WW fourni par le client"
+      : hasExistingWw === "non"
+        ? "WW ajouté à 90 € TTC"
+        : "Réponse en attente"
+    : isQuitusFiscalOrder
+      ? wantsBundledWw === "oui"
+        ? "WW ajouté à 90 € TTC"
+        : wantsBundledWw === "non"
+          ? "WW non demandé"
+          : "Réponse en attente"
+      : ""
 
   const docsByService = useMemo<DocumentDefinition[]>(() => {
     const hostingDocuments = [
@@ -217,6 +342,62 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       { name: "acte_de_vente", label: "Acte de vente" },
     ]
 
+    const permisConduireBase = [
+      { name: "identite_recto", label: "Pièce d'identité (recto)" },
+      { name: "identite_verso", label: "Pièce d'identité (verso)" },
+      { name: "justificatif_domicile", label: "Justificatif de domicile (<6 mois)" },
+      { name: "permis_ephoto", label: "Photo d'identité numérique avec code e-photo" },
+    ]
+
+    const permisActuel = [
+      { name: "permis_actuel_recto", label: "Permis de conduire actuel (recto)" },
+      { name: "permis_actuel_verso", label: "Permis de conduire actuel (verso)" },
+    ]
+
+    const permisAutreCategorie = [
+      { name: "permis_autre_categorie_recto", label: "Permis déjà obtenu, si autre catégorie (recto)" },
+      { name: "permis_autre_categorie_verso", label: "Permis déjà obtenu, si autre catégorie (verso)" },
+    ]
+
+    const permisSuspendu = [
+      { name: "permis_suspendu_recto", label: "Permis invalidé, annulé ou suspendu si disponible (recto)" },
+      { name: "permis_suspendu_verso", label: "Permis invalidé, annulé ou suspendu si disponible (verso)" },
+    ]
+
+    const permisConduireDocumentsByScenario: Record<Exclude<PermisScenario, "">, DocumentDefinition[]> = {
+      examen: [
+        ...permisConduireBase,
+        { name: "permis_cepc", label: "Attestation de réussite à l'examen (CEPC)" },
+        ...permisAutreCategorie,
+        { name: "permis_attestation_recensement_japd", label: "Attestation de recensement ou JAPD si nécessaire" },
+        { name: "permis_assr", label: "Attestation ASSR 1 ou ASSR 2 si nécessaire" },
+      ],
+      duplicata: [
+        ...permisConduireBase,
+        { name: "declaration_perte_ou_vol", label: "Déclaration de perte ou de vol" },
+        { name: "permis_avis_medical", label: "Avis médical si permis poids lourds concerné" },
+      ],
+      renouvellement: [
+        ...permisConduireBase,
+        ...permisActuel,
+      ],
+      "etat-civil": [
+        ...permisConduireBase,
+        ...permisActuel,
+        { name: "permis_justificatif_etat_civil", label: "Justificatif du changement d'état civil" },
+      ],
+      "annulation-suspension": [
+        ...permisConduireBase,
+        { name: "permis_avis_medical", label: "Avis médical délivré par un médecin agréé selon les cas" },
+        { name: "permis_resultat_examen", label: "Résultat de l'examen du permis (code et/ou conduite)" },
+        { name: "permis_attestation_recensement_japd", label: "Attestation de recensement si nécessaire" },
+        { name: "permis_assr", label: "Attestation ASSR si nécessaire" },
+        ...permisSuspendu,
+        { name: "permis_decision_suspension_annulation", label: "Décision de suspension, d'annulation ou d'invalidation" },
+        { name: "permis_tests_psychotechniques", label: "Tests psychotechniques si concernés" },
+      ],
+    }
+
     const cession = [
       { name: "carte_grise", label: "Carte grise" },
       { name: "acte_de_vente", label: "Acte de vente" },
@@ -262,6 +443,13 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       { name: "carte_grise_ou_depot_plainte", label: "Carte grise ou dépôt de plainte" },
       { name: "controle_technique", label: "Contrôle technique (< 2 ans)" },
       { name: "justificatif_domicile", label: "Justificatif de domicile (<6 mois)" },
+    ]
+
+    const ficheIdentificationVehicule = [
+      { name: "identite_recto", label: "Pièce d'identité (recto)" },
+      { name: "identite_verso", label: "Pièce d'identité (verso)" },
+      { name: "justificatif_domicile", label: "Justificatif de domicile (<6 mois)" },
+      { name: "declaration_perte_ou_vol", label: "Déclaration de perte ou de vol" },
     ]
 
     const successionHeritage = [
@@ -311,7 +499,6 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       { name: "permis_recto", label: "Permis (recto)" },
       { name: "permis_verso", label: "Permis (verso)" },
       { name: "justificatif_domicile", label: "Justificatif de domicile (<6 mois)" },
-      { name: "certificat_conformite", label: "Certificat de conformité" },
       { name: "acte_de_vente", label: "Acte de vente" },
       { name: "assurance", label: "Assurance" },
     ]
@@ -322,17 +509,26 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       { name: "permis_recto", label: "Permis (recto)" },
       { name: "permis_verso", label: "Permis (verso)" },
       { name: "quitus_fiscal", label: "Quitus fiscal" },
-      { name: "certificat_ww_provisoire", label: "Certificat WW provisoire" },
       { name: "controle_technique_francais", label: "Contrôle technique français de moins de 6 mois" },
       { name: "assurance", label: "Assurance" },
       { name: "justificatif_domicile", label: "Justificatif de domicile (<6 mois)" },
-      { name: "certificat_conformite", label: "Certificat de conformité" },
     ]
 
     const leverImmobilisation = [
       { name: "carte_grise", label: "Carte grise" },
       { name: "fiche_immobilisation", label: "Fiche d'immobilisation" },
     ]
+
+    const cocDocumentsForOrder = cocDocuments.map((document) => ({
+      name: document.key,
+      label: document.label,
+    }))
+    const existingCocDocument = hasExistingCoc === "oui" ? [{ name: "certificat_conformite", label: "COC - Certificat de conformité" }] : []
+    const requestedCocDocuments = hasExistingCoc === "non" ? cocDocumentsForOrder : []
+    const existingWwDocument =
+      isCarteGriseDefinitiveOrder && hasExistingWw === "oui"
+        ? [{ name: "certificat_ww_provisoire", label: "WW - Immatriculation provisoire" }]
+        : []
 
     switch (normalizeServiceType(serviceType)) {
       case "cession":
@@ -343,6 +539,12 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
         return withHostingDocuments(cpiWw)
       case "duplicata-carte-grise":
         return withHostingDocuments(duplicataCarteGrise)
+      case "permis-de-conduire":
+        return permisScenario ? withHostingDocuments(permisConduireDocumentsByScenario[permisScenario]) : []
+      case "certificat-conformite-coc":
+        return cocDocumentsForOrder
+      case "fiche-identification-vehicule":
+        return withHostingDocuments(ficheIdentificationVehicule)
       case "succession-heritage":
         return withHostingDocuments(successionHeritage)
       case "transformation-2-5-places":
@@ -356,17 +558,28 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       case "changement-adresse":
         return withHostingDocuments(changementAdresse)
       case "quitus-fiscal":
-        return withHostingDocuments(quitusFiscal)
+        return withHostingDocuments([...quitusFiscal, ...existingCocDocument, ...requestedCocDocuments])
       case "carte-grise-finale-voiture-importee":
-        return withHostingDocuments(carteGriseFinaleVoitureImportee)
+        return withHostingDocuments([
+          ...carteGriseFinaleVoitureImportee,
+          ...existingWwDocument,
+          ...existingCocDocument,
+          ...requestedCocDocuments,
+        ])
       default:
         return withHostingDocuments(common)
     }
-  }, [serviceType, hostedByThirdParty, vehicleBoughtFromProfessional, isAutomotiveProfessional])
+  }, [serviceType, hostedByThirdParty, vehicleBoughtFromProfessional, isAutomotiveProfessional, permisScenario, cocDocuments, hasExistingCoc, hasExistingWw, isCarteGriseDefinitiveOrder])
 
   function getDocumentMeta(doc: DocumentDefinition): DocumentMeta {
+    if (doc.name.startsWith("coc_")) {
+      return { icon: FileCheck2, hint: "PDF, JPG ou PNG - 10 Mo max" }
+    }
     if (doc.name.includes("permis")) {
       return { icon: BadgeCheck, hint: "Recto, verso ou scan complet" }
+    }
+    if (doc.name.includes("ephoto")) {
+      return { icon: BadgeCheck, hint: "Code e-photo ANTS" }
     }
     if (doc.name.includes("identite")) {
       return { icon: IdCard, hint: "CNI ou passeport" }
@@ -388,6 +601,18 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     }
     if (doc.name.includes("recepisse") || doc.name.includes("declaration_achat")) {
       return { icon: ReceiptText, hint: "Document remis par le professionnel" }
+    }
+    if (doc.name.includes("declaration_perte") || doc.name.includes("perte_ou_vol")) {
+      return { icon: ReceiptText, hint: "Si disponible" }
+    }
+    if (doc.name.includes("avis_medical")) {
+      return { icon: FileCheck2, hint: "Médecin agréé si concerné" }
+    }
+    if (doc.name.includes("psychotechniques")) {
+      return { icon: FileCheck2, hint: "Si concerné" }
+    }
+    if (doc.name.includes("decision_suspension") || doc.name.includes("resultat_examen") || doc.name.includes("cepc")) {
+      return { icon: ReceiptText, hint: "Document officiel" }
     }
     if (doc.name.includes("facture")) {
       return { icon: ReceiptText, hint: "Achat chez un professionnel" }
@@ -482,11 +707,13 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     }
 
     if (validity.tooShort) {
-      return `Merci de saisir au moins ${field.minLength} caractères.`
+      const minLength = "minLength" in field ? field.minLength : 0
+      return `Merci de saisir au moins ${minLength} caractères.`
     }
 
     if (validity.tooLong) {
-      return `Merci de saisir au maximum ${field.maxLength} caractères.`
+      const maxLength = "maxLength" in field ? field.maxLength : 0
+      return `Merci de saisir au maximum ${maxLength} caractères.`
     }
 
     if (validity.patternMismatch) {
@@ -603,6 +830,19 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       heberge_tiers: hostedByThirdParty,
       achat_professionnel: vehicleBoughtFromProfessional,
       professionnel_auto: isAutomotiveProfessional,
+      permis_scenario: permisScenario,
+      import_has_coc: hasExistingCoc,
+      import_has_ww: hasExistingWw,
+      import_wants_ww_bundle: wantsBundledWw,
+      coc_brand: cocBrand,
+      coc_model: cocModel,
+      coc_year: cocYear,
+      coc_country: cocCountry,
+      coc_vehicle_type: cocVehicleType,
+      coc_origin_eu: cocOriginEu,
+      coc_modified: cocModified,
+      coc_vin: cocVin,
+      coc_foreign_plate: cocForeignPlate,
       sourcePath: typeof window === "undefined" ? "" : `${window.location.pathname}${window.location.search}`,
     }
   }
@@ -694,6 +934,34 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  function handlePermisScenarioChange(event: ChangeEvent<HTMLSelectElement>) {
+    setPermisScenario(event.currentTarget.value as PermisScenario)
+    setSelectedFiles({})
+    scheduleDraftAutosave()
+  }
+
+  function buildCocClientSummary() {
+    if (!isCocOrder || !cocEligibility?.orderable) return ""
+
+    return [
+      "Demande COC",
+      `Marque: ${cocEligibility.brandLabel}`,
+      `Modèle: ${cocModel}`,
+      `Année: ${cocYear}`,
+      `Pays d'immatriculation: ${cocCountry}`,
+      `Type de véhicule: ${getCocVehicleTypeLabel(cocVehicleType)}`,
+      "Origine UE / EEE: Oui",
+      "Véhicule modifié: Non",
+      `VIN: ${cocVin.toUpperCase().replace(/[^A-Z0-9]/g, "")}`,
+      cocForeignPlate ? `Immatriculation étrangère: ${cocForeignPlate}` : "",
+      `Prix TTC: ${formatCocPrice(cocEligibility.priceCents)}`,
+      cocEligibility.delayLabel,
+      `Documents demandés: ${cocEligibility.documents.map((document) => document.label).join(", ")}`,
+    ]
+      .filter(Boolean)
+      .join("\n")
+  }
+
   function submitOrderWithProgress(formData: FormData, onProgress: (progress: number) => void, activeDraftOrderId?: string) {
     return new Promise<{
       ok: boolean
@@ -777,7 +1045,69 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       })
     }
 
-    if (!hostedByThirdParty) {
+    if (isPermisConduireOrder && !permisScenario) {
+      reportOrderDiagnostic("order_form_submit_blocked", {
+        reason: "missing_permis_scenario",
+      })
+      toast({
+        title: "Situation manquante",
+        description: "Merci de choisir votre situation pour le permis de conduire.",
+        variant: "destructive",
+      })
+      return
+    }
+
+    if (isImportBundleOrder) {
+      if (!hasExistingCoc) {
+        toast({
+          title: "Information COC manquante",
+          description: "Merci d'indiquer si vous avez déjà le certificat de conformité.",
+          variant: "destructive",
+        })
+        return
+      }
+
+      if (isCarteGriseDefinitiveOrder && !hasExistingWw) {
+        toast({
+          title: "Information WW manquante",
+          description: "Merci d'indiquer si vous avez déjà le certificat WW provisoire.",
+          variant: "destructive",
+        })
+        return
+      }
+
+      if (isQuitusFiscalOrder && !wantsBundledWw) {
+        toast({
+          title: "Choix WW manquant",
+          description: "Merci d'indiquer si vous souhaitez ajouter un CPI WW provisoire à 90 €.",
+          variant: "destructive",
+        })
+        return
+      }
+    }
+
+    if (shouldRequestCocWithUs) {
+      if (!cocEligibility?.orderable) {
+        toast({
+          title: "Commande immédiate indisponible",
+          description: COC_NON_ORDERABLE_MESSAGE,
+          variant: "destructive",
+        })
+        return
+      }
+
+      const normalizedVin = cocVin.toUpperCase().replace(/[^A-Z0-9]/g, "")
+      if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(normalizedVin)) {
+        toast({
+          title: "VIN invalide",
+          description: "Merci de renseigner un numéro VIN de 17 caractères.",
+          variant: "destructive",
+        })
+        return
+      }
+    }
+
+    if (!isCocOrder && !hostedByThirdParty) {
       reportOrderDiagnostic("order_form_submit_blocked", {
         reason: "missing_hosting_answer",
       })
@@ -849,6 +1179,24 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
           })
           return
         }
+        if (doc.name.startsWith("coc_")) {
+          if (file.size > 10 * 1024 * 1024) {
+            toast({
+              title: `Document trop volumineux: ${doc.label}`,
+              description: "Chaque document COC doit faire 10 Mo maximum.",
+              variant: "destructive",
+            })
+            return
+          }
+          if (file.type && !["application/pdf", "image/jpeg", "image/png"].includes(file.type)) {
+            toast({
+              title: `Format invalide: ${doc.label}`,
+              description: "Formats acceptés pour le COC: PDF, JPG, JPEG, PNG.",
+              variant: "destructive",
+            })
+            return
+          }
+        }
       }
     }
 
@@ -865,6 +1213,22 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     }
 
     if (serviceType) formData.set("service_type", serviceType)
+    if (shouldRequestCocWithUs) {
+      formData.set("coc_brand", cocBrand)
+      formData.set("coc_model", cocModel)
+      formData.set("coc_year", cocYear)
+      formData.set("coc_country", cocCountry)
+      formData.set("coc_vehicle_type", cocVehicleType)
+      formData.set("coc_origin_eu", cocOriginEu)
+      formData.set("coc_modified", cocModified)
+      formData.set("coc_vin", cocVin.toUpperCase().replace(/[^A-Z0-9]/g, ""))
+      formData.set("coc_foreign_plate", cocForeignPlate)
+    }
+    if (isImportBundleOrder) {
+      formData.set("import_has_coc", hasExistingCoc)
+      formData.set("import_has_ww", hasExistingWw)
+      formData.set("import_wants_ww_bundle", wantsBundledWw)
+    }
     const notes = String(formData.get("notes") || "").trim()
     const hostingNote = `Hébergé chez un tiers: ${hostedByThirdParty === "oui" ? "Oui" : "Non"}`
     const professionalPurchaseNote = isCarteGriseOrder || isCpiWwOrder
@@ -873,12 +1237,27 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     const automotiveProfessionalNote = isDeclarationAchatOrder
       ? `Professionnel de l'automobile: ${isAutomotiveProfessional === "oui" ? "Oui" : "Non"}`
       : ""
+    const permisScenarioNote = isPermisConduireOrder
+      ? `Situation permis de conduire: ${getPermisScenarioLabel(permisScenario)}`
+      : ""
+    const cocSummaryNote = shouldRequestCocWithUs ? buildCocClientSummary() : ""
+    const importAddOnNote = isImportBundleOrder
+      ? [
+          `COC déjà disponible: ${hasExistingCoc === "oui" ? "Oui" : "Non"}`,
+          isCarteGriseDefinitiveOrder ? `WW déjà disponible: ${hasExistingWw === "oui" ? "Oui" : "Non"}` : "",
+          isCarteGriseDefinitiveOrder && hasExistingWw === "non" ? "WW à commander avec nous: Oui (+90 € TTC)" : "",
+          isQuitusFiscalOrder ? `WW à commander avec nous: ${wantsBundledWw === "oui" ? "Oui (+90 € TTC)" : "Non"}` : "",
+        ]
+          .filter(Boolean)
+          .join("\n")
+      : ""
     formData.set("heberge_tiers", hostedByThirdParty)
     formData.set("achat_professionnel", vehicleBoughtFromProfessional)
     formData.set("professionnel_auto", isAutomotiveProfessional)
+    formData.set("permis_scenario", permisScenario)
     formData.set(
       "notes",
-      [notes, hostingNote, professionalPurchaseNote, automotiveProfessionalNote, simulationSummary].filter(Boolean).join("\n\n")
+      [notes, isCocOrder ? "" : hostingNote, professionalPurchaseNote, automotiveProfessionalNote, permisScenarioNote, importAddOnNote, cocSummaryNote, simulationSummary].filter(Boolean).join("\n\n")
     )
 
     setLoading(true)
@@ -987,13 +1366,243 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                 <div className="mb-8 rounded-2xl border border-blue-200 bg-blue-50 p-4 text-sm text-slate-700">
                   <p className="mb-2 font-semibold text-slate-900">Simulation ajoutée à la commande</p>
                   <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">{simulationSummary}</pre>
-                  {isCarteGriseOrder ? (
+                  {isCarteGriseTaxEstimateOrder ? (
                     <p className="mt-3 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-[#11438e]">
                       À payer maintenant: uniquement les frais de service Bureau Immatriculation. Les taxes officielles estimées seront réglées plus tard par virement après validation du dossier.
                     </p>
                   ) : null}
                 </div>
               )}
+
+              {isImportBundleOrder ? (
+                <div className="mb-8 rounded-2xl border border-blue-100 bg-white p-5 shadow-sm">
+                  <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#11438e]">Diagnostic import</p>
+                      <h2 className="mt-1 text-2xl font-black text-slate-950">Préparer mon dossier import</h2>
+                      <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+                        Dites-nous si vous avez déjà le COC et le WW. Les documents et options à joindre s'adaptent automatiquement à votre dossier.
+                      </p>
+                    </div>
+                    <div className="grid gap-2 rounded-2xl border border-blue-100 bg-blue-50 p-3 text-xs text-slate-700 md:min-w-[260px]">
+                      <ImportStatusPill label="COC" value={importCocSummary} active={hasExistingCoc !== ""} />
+                      {importWwSummary ? <ImportStatusPill label="WW" value={importWwSummary} active={(isCarteGriseDefinitiveOrder ? hasExistingWw : wantsBundledWw) !== ""} /> : null}
+                    </div>
+                  </div>
+
+                  <div className="mt-6 grid gap-5">
+                    <ImportDiagnosticStep
+                      step="1"
+                      title="COC - Certificat de conformité"
+                      description="Ce document technique est souvent nécessaire pour un véhicule importé. Vous pouvez le fournir si vous l'avez déjà, ou nous demander de le préparer avec votre dossier."
+                    >
+                      <div className="grid gap-3 md:grid-cols-2" role="radiogroup" aria-label="Avez-vous déjà le COC - Certificat de conformité ?">
+                        <ImportChoiceCard
+                          selected={hasExistingCoc === "oui"}
+                          onClick={() => setHasExistingCoc("oui")}
+                          ariaLabel="Oui, j'ai déjà le COC - Certificat de conformité"
+                          title="Oui, je l'ai déjà"
+                          description="Je pourrai joindre mon COC dans les documents demandés."
+                        />
+                        <ImportChoiceCard
+                          selected={hasExistingCoc === "non"}
+                          onClick={() => setHasExistingCoc("non")}
+                          ariaLabel="Non, demander le COC - Certificat de conformité avec Bureau Immatriculation"
+                          title="Non, le demander avec vous"
+                          description="Nous afficherons les champs véhicule nécessaires pour vérifier l'éligibilité et calculer le tarif COC."
+                          badge="Prix selon véhicule"
+                        />
+                      </div>
+                      {hasExistingCoc === "oui" ? (
+                        <ImportFeedback tone="neutral">Le document COC - Certificat de conformité sera demandé dans les pièces à joindre.</ImportFeedback>
+                      ) : hasExistingCoc === "non" ? (
+                        <ImportFeedback tone="success">Nous allons vous demander les informations nécessaires pour vérifier l'éligibilité et calculer le tarif COC.</ImportFeedback>
+                      ) : null}
+                    </ImportDiagnosticStep>
+
+                    <ImportDiagnosticStep
+                      step="2"
+                      title="WW - Immatriculation provisoire"
+                      description={
+                        isCarteGriseDefinitiveOrder
+                          ? "Pour une carte grise définitive, indiquez si vous possédez déjà un WW provisoire ou si vous souhaitez l'ajouter à votre demande."
+                          : "Avec le quitus fiscal, vous pouvez aussi ajouter un WW provisoire à tarif préférentiel si vous souhaitez circuler temporairement."
+                      }
+                    >
+                      {isCarteGriseDefinitiveOrder ? (
+                        <>
+                          <div className="grid gap-3 md:grid-cols-2" role="radiogroup" aria-label="Avez-vous déjà le WW - Immatriculation provisoire ?">
+                            <ImportChoiceCard
+                              selected={hasExistingWw === "oui"}
+                              onClick={() => setHasExistingWw("oui")}
+                              ariaLabel="Oui, j'ai déjà le WW - Immatriculation provisoire"
+                              title="Oui, je l'ai déjà"
+                              description="Je pourrai joindre mon certificat WW provisoire dans les documents demandés."
+                            />
+                            <ImportChoiceCard
+                              selected={hasExistingWw === "non"}
+                              onClick={() => setHasExistingWw("non")}
+                              ariaLabel="Non, ajouter le WW - Immatriculation provisoire avec Bureau Immatriculation"
+                              title="Non, l'ajouter avec vous"
+                              description="Nous ajoutons le WW à votre dossier de carte grise définitive."
+                              badge="90 € TTC"
+                            />
+                          </div>
+                          {hasExistingWw === "oui" ? (
+                            <ImportFeedback tone="neutral">Le document WW - Immatriculation provisoire sera demandé dans les pièces à joindre.</ImportFeedback>
+                          ) : hasExistingWw === "non" ? (
+                            <ImportFeedback tone="success">Le WW sera ajouté à votre demande pour 90 € TTC.</ImportFeedback>
+                          ) : null}
+                        </>
+                      ) : null}
+
+                      {isQuitusFiscalOrder ? (
+                        <>
+                          <div className="grid gap-3 md:grid-cols-2" role="radiogroup" aria-label="Souhaitez-vous ajouter un WW - Immatriculation provisoire ?">
+                            <ImportChoiceCard
+                              selected={wantsBundledWw === "oui"}
+                              onClick={() => setWantsBundledWw("oui")}
+                              ariaLabel="Oui, ajouter le WW - Immatriculation provisoire à 90 euros"
+                              title="Oui, ajouter le WW"
+                              description="Option réservée aux clients qui font le quitus fiscal avec nous."
+                              badge="90 € TTC"
+                            />
+                            <ImportChoiceCard
+                              selected={wantsBundledWw === "non"}
+                              onClick={() => setWantsBundledWw("non")}
+                              ariaLabel="Non, continuer sans WW - Immatriculation provisoire"
+                              title="Non, continuer sans WW"
+                              description="Je souhaite uniquement poursuivre ma demande de quitus fiscal."
+                            />
+                          </div>
+                          {wantsBundledWw === "oui" ? (
+                            <ImportFeedback tone="success">Le WW sera ajouté à votre demande pour 90 € TTC.</ImportFeedback>
+                          ) : wantsBundledWw === "non" ? (
+                            <ImportFeedback tone="neutral">Aucun WW ne sera ajouté à cette demande.</ImportFeedback>
+                          ) : null}
+                        </>
+                      ) : null}
+                    </ImportDiagnosticStep>
+                  </div>
+                </div>
+              ) : null}
+
+              {shouldRequestCocWithUs ? (
+                <div className="mb-8 rounded-2xl border border-blue-100 bg-white p-5 shadow-sm">
+                  <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#11438e]">Certificat COC</p>
+                      <h2 className="mt-1 text-2xl font-black text-slate-950">Informations véhicule</h2>
+                      <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+                        Ce service concerne les véhicules d’origine Union européenne / EEE, non modifiés, disposant d’une carte grise étrangère complète.
+                      </p>
+                    </div>
+                    <div className="rounded-2xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm font-bold text-[#11438e]">
+                      {cocEligibility?.orderable ? formatCocPrice(cocEligibility.priceCents) : "À partir de 139 € TTC"}
+                    </div>
+                  </div>
+
+                  <div className="mt-6 grid gap-5 md:grid-cols-2">
+                    <FormField label="Marque" htmlFor="coc_brand">
+                      <select
+                        id="coc_brand"
+                        value={cocBrand}
+                        onChange={(event) => {
+                          setCocBrand(event.currentTarget.value)
+                          setSelectedFiles({})
+                        }}
+                        required
+                        className="h-12 w-full rounded-xl border-0 bg-[#f0edec] px-3 text-sm text-slate-700 shadow-none outline-none focus-visible:ring-2 focus-visible:ring-[#11438e]"
+                      >
+                        <option value="">Choisir une marque</option>
+                        {cocBrandOptions.map((option) => (
+                          <option key={option.value} value={option.value}>{option.label}</option>
+                        ))}
+                      </select>
+                    </FormField>
+                    <FormField label="Modèle" htmlFor="coc_model">
+                      <Input id="coc_model" value={cocModel} onChange={(event) => setCocModel(event.currentTarget.value)} required placeholder="Ex. A3, Cayenne, 308..." />
+                    </FormField>
+                    <FormField label="Année de première mise en circulation" htmlFor="coc_year">
+                      <Input id="coc_year" type="number" min="1900" max="2035" value={cocYear} onChange={(event) => setCocYear(event.currentTarget.value)} required placeholder="Ex. 2018" />
+                    </FormField>
+                    <FormField label="Pays d’immatriculation actuel" htmlFor="coc_country">
+                      <select
+                        id="coc_country"
+                        value={cocCountry}
+                        onChange={(event) => setCocCountry(event.currentTarget.value)}
+                        required
+                        className="h-12 w-full rounded-xl border-0 bg-[#f0edec] px-3 text-sm text-slate-700 shadow-none outline-none focus-visible:ring-2 focus-visible:ring-[#11438e]"
+                      >
+                        <option value="">Choisir un pays</option>
+                        {cocCountryOptions.map((country) => (
+                          <option key={country} value={country}>{country}</option>
+                        ))}
+                      </select>
+                    </FormField>
+                    <FormField label="Type de véhicule" htmlFor="coc_vehicle_type">
+                      <select
+                        id="coc_vehicle_type"
+                        value={cocVehicleType}
+                        onChange={(event) => setCocVehicleType(event.currentTarget.value as CocVehicleType)}
+                        required
+                        className="h-12 w-full rounded-xl border-0 bg-[#f0edec] px-3 text-sm text-slate-700 shadow-none outline-none focus-visible:ring-2 focus-visible:ring-[#11438e]"
+                      >
+                        <option value="">Choisir un type</option>
+                        <option value="voiture">Voiture particulière</option>
+                        <option value="utilitaire">Utilitaire léger</option>
+                        <option value="moto">Moto</option>
+                        <option value="autre">Autre</option>
+                      </select>
+                    </FormField>
+                    <FormField label="VIN / numéro de châssis" htmlFor="coc_vin">
+                      <Input id="coc_vin" value={cocVin} onChange={(event) => setCocVin(event.currentTarget.value.toUpperCase())} required maxLength={17} placeholder="17 caractères" />
+                    </FormField>
+                    <FormField label="Véhicule d’origine UE / EEE">
+                      <div className="grid grid-cols-3 gap-3">
+                        {(["oui", "non", "unknown"] as CocOriginEuAnswer[]).map((value) => (
+                          <BinaryChoiceButton key={value} selected={cocOriginEu === value} onClick={() => setCocOriginEu(value)} ariaLabel={value}>
+                            {value === "oui" ? "Oui" : value === "non" ? "Non" : "Je ne sais pas"}
+                          </BinaryChoiceButton>
+                        ))}
+                      </div>
+                    </FormField>
+                    <FormField label="Véhicule modifié techniquement">
+                      <div className="grid grid-cols-2 gap-3">
+                        {(["non", "oui"] as CocModifiedAnswer[]).map((value) => (
+                          <BinaryChoiceButton key={value} selected={cocModified === value} onClick={() => setCocModified(value)} ariaLabel={value}>
+                            {value === "oui" ? "Oui" : "Non"}
+                          </BinaryChoiceButton>
+                        ))}
+                      </div>
+                    </FormField>
+                    <FormField label="Immatriculation étrangère actuelle" htmlFor="coc_foreign_plate">
+                      <Input id="coc_foreign_plate" value={cocForeignPlate} onChange={(event) => setCocForeignPlate(event.currentTarget.value)} placeholder="Facultatif" />
+                    </FormField>
+                  </div>
+
+                  <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-700">
+                    {cocEligibility?.orderable ? (
+                      <div className="space-y-2">
+                        <p className="font-bold text-slate-950">Prix TTC : {formatCocPrice(cocEligibility.priceCents)}</p>
+                        <p className="font-semibold text-[#11438e]">{cocEligibility.delayLabel}</p>
+                        <p>Le tarif affiché est ferme pour les dossiers éligibles à une demande standard de certificat de conformité. Le délai indiqué est estimatif et commence à courir à partir de la réception d’un dossier complet et conforme.</p>
+                        <p className="font-semibold text-slate-950">Documents nécessaires pour cette demande</p>
+                        <ul className="grid gap-2 sm:grid-cols-2">
+                          {cocEligibility.documents.map((document) => (
+                            <li key={document.key} className="rounded-lg bg-white px-3 py-2">{document.label}</li>
+                          ))}
+                        </ul>
+                        <p className="text-xs text-slate-500">Certains fournisseurs peuvent demander des pièces complémentaires selon la marque, l’année ou les caractéristiques du véhicule.</p>
+                      </div>
+                    ) : (
+                      <p className="font-semibold text-amber-900">
+                        {cocBrand && cocYear && cocCountry && cocOriginEu && cocModified ? COC_NON_ORDERABLE_MESSAGE : "Sélectionnez la marque, l’année, le pays et l’éligibilité pour afficher le prix immédiat."}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ) : null}
 
               <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(360px,0.9fr)_minmax(520px,1.25fr)] xl:gap-12">
                 <section>
@@ -1103,6 +1712,36 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                       ) : null}
                     </FormField>
 
+                    {isPermisConduireOrder ? (
+                      <FormField label="Votre situation pour le permis de conduire*" htmlFor="permis_scenario">
+                        <select
+                          id="permis_scenario"
+                          name="permis_scenario"
+                          required
+                          value={permisScenario}
+                          onChange={handlePermisScenarioChange}
+                          onInvalid={handleFieldInvalid}
+                          className="h-12 w-full rounded-xl border-0 bg-[#f0edec] px-3 text-sm text-slate-700 shadow-none outline-none focus-visible:ring-2 focus-visible:ring-[#11438e]"
+                        >
+                          <option value="">Choisir votre situation</option>
+                          {permisScenarioOptions.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
+                            </option>
+                          ))}
+                        </select>
+                        {permisScenario ? (
+                          <p className="text-[11px] leading-5 text-slate-500">
+                            {permisScenarioOptions.find((option) => option.value === permisScenario)?.help}
+                          </p>
+                        ) : (
+                          <p className="text-[11px] leading-5 text-slate-500">
+                            Ce choix adapte automatiquement les documents a transmettre.
+                          </p>
+                        )}
+                      </FormField>
+                    ) : null}
+
                     {(isCarteGriseOrder || isCpiWwOrder) ? (
                       <FormField label="Avez-vous acheté le véhicule chez un professionnel ?">
                         <input id="achat_professionnel" type="hidden" name="achat_professionnel" value={vehicleBoughtFromProfessional} />
@@ -1193,6 +1832,12 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                     </div>
                   </div>
 
+                  {isPermisConduireOrder && !permisScenario ? (
+                    <div className="rounded-2xl border border-blue-100 bg-blue-50 px-5 py-6 text-sm leading-6 text-blue-950">
+                      Choisissez d'abord votre situation pour afficher les documents adaptes a votre demande de permis de conduire.
+                    </div>
+                  ) : null}
+
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {uploadCards.map((card, index) => {
                       const isLastOdd = uploadCards.length % 2 === 1 && index === uploadCards.length - 1
@@ -1230,7 +1875,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                                       id={doc.name}
                                       name={doc.name}
                                       type="file"
-                                      accept={ORDER_UPLOAD_ACCEPT}
+                                      accept={doc.name.startsWith("coc_") ? ".pdf,.jpg,.jpeg,.png" : ORDER_UPLOAD_ACCEPT}
                                       className="sr-only"
                                       onChange={(event) => handleFileChange(doc.name, event.currentTarget)}
                                     />
@@ -1270,7 +1915,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                             id={doc.name}
                             name={doc.name}
                             type="file"
-                            accept={ORDER_UPLOAD_ACCEPT}
+                            accept={doc.name.startsWith("coc_") ? ".pdf,.jpg,.jpeg,.png" : ORDER_UPLOAD_ACCEPT}
                             className="sr-only"
                             onChange={(event) => handleFileChange(doc.name, event.currentTarget)}
                           />
@@ -1310,7 +1955,9 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                         ? showCheckoutFallback
                           ? "Si rien ne se passe, ouvrez le paiement."
                           : "Redirection vers le paiement..."
-                        : isCarteGriseOrder
+                        : shouldRequestCocWithUs && cocEligibility?.orderable
+                          ? `COC: paiement en ligne de ${formatCocPrice(cocEligibility.priceCents)} TTC. ${cocEligibility.delayLabel}.`
+                          : isCarteGriseTaxEstimateOrder
                           ? "Carte grise: paiement en ligne de nos frais de service uniquement. Les taxes seront réglées plus tard par virement."
                           : "Vos informations de paiement sont chiffrées et traitées en toute sécurité."}
                     </p>
@@ -1322,7 +1969,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                     type="button"
                     variant="secondary"
                     onClick={resetDialogState}
-                    disabled={loading}
+                    disabled={loading || (shouldRequestCocWithUs && !cocEligibility?.orderable)}
                     className="h-12 rounded-xl border-0 bg-white px-8 text-slate-600 shadow-none hover:bg-slate-100"
                   >
                     Annuler
@@ -1352,15 +1999,21 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
 }
 
 function shouldGroupDocuments(current: DocumentDefinition, next: DocumentDefinition) {
-  return (
-    (current.name === "permis_recto" && next.name === "permis_verso") ||
-    (current.name === "identite_recto" && next.name === "identite_verso") ||
-    (current.name === "hebergeur_identite_recto" && next.name === "hebergeur_identite_verso")
-  )
+  return current.name.endsWith("_recto") && next.name === current.name.replace(/_recto$/, "_verso")
 }
 
 function isOptionalUploadDocument(document: DocumentDefinition) {
-  return document.name.includes("controle")
+  return (
+    document.label.toLowerCase().includes("recommand") ||
+    document.name.includes("controle") ||
+    document.name.includes("avis_medical") ||
+    document.name.includes("assr") ||
+    document.name.includes("recensement") ||
+    document.name.includes("japd") ||
+    document.name.includes("autre_categorie") ||
+    document.name.includes("permis_suspendu") ||
+    document.name.includes("psychotechniques")
+  )
 }
 
 function summarizeSelectedUploads(formData: FormData, documents: DocumentDefinition[]) {
@@ -1384,6 +2037,11 @@ function validateRequiredUploadGroups(formData: FormData, documents: DocumentDef
     const next = documents[index + 1]
 
     if (next && shouldGroupDocuments(current, next)) {
+      if (isOptionalUploadDocument(current) || isOptionalUploadDocument(next)) {
+        index += 1
+        continue
+      }
+
       if (!hasSelectedUploadFile(formData, current) && !hasSelectedUploadFile(formData, next)) {
         const label = buildGroupedDocumentLabel(current, next)
 
@@ -1425,6 +2083,25 @@ function getMissingDocumentDescription(document: DocumentDefinition) {
   return `Merci d'ajouter le document requis: ${document.label}.`
 }
 
+function getPermisScenarioLabel(value: PermisScenario) {
+  return permisScenarioOptions.find((option) => option.value === value)?.label || ""
+}
+
+function getCocVehicleTypeLabel(value: CocVehicleType) {
+  switch (value) {
+    case "voiture":
+      return "Voiture particulière"
+    case "utilitaire":
+      return "Utilitaire léger"
+    case "moto":
+      return "Moto"
+    case "autre":
+      return "Autre"
+    default:
+      return "Non renseigné"
+  }
+}
+
 function buildGroupedDocumentLabel(current: DocumentDefinition, next: DocumentDefinition) {
   const currentBase = stripSideSuffix(current.label)
   const nextBase = stripSideSuffix(next.label)
@@ -1451,6 +2128,110 @@ function getGroupedSlotLabel(document: DocumentDefinition) {
 
 function stripSideSuffix(label: string) {
   return label.replace(/\s*\((recto|verso)\)$/i, "").trim()
+}
+
+function ImportDiagnosticStep({
+  step,
+  title,
+  description,
+  children,
+}: {
+  step: string
+  title: string
+  description: string
+  children: ReactNode
+}) {
+  return (
+    <section className="grid gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-[42px_minmax(0,1fr)]">
+      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#11438e] text-sm font-black text-white">
+        {step}
+      </div>
+      <div className="min-w-0">
+        <h3 className="text-lg font-black text-slate-950">{title}</h3>
+        <p className="mt-1 text-sm leading-6 text-slate-600">{description}</p>
+        <div className="mt-4 space-y-3">{children}</div>
+      </div>
+    </section>
+  )
+}
+
+function ImportChoiceCard({
+  selected,
+  onClick,
+  ariaLabel,
+  title,
+  description,
+  badge,
+}: {
+  selected: boolean
+  onClick: () => void
+  ariaLabel: string
+  title: string
+  description: string
+  badge?: string
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      aria-label={ariaLabel}
+      onClick={onClick}
+      className={[
+        "flex min-h-[116px] flex-col items-start justify-between rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#11438e] focus-visible:ring-offset-2",
+        selected
+          ? "border-[#11438e] bg-[#e7eeff] shadow-sm"
+          : "border-slate-200 bg-white hover:border-blue-200 hover:bg-blue-50/60",
+      ].join(" ")}
+    >
+      <span className="flex w-full items-start justify-between gap-3">
+        <span>
+          <span className="block text-sm font-black text-slate-950">{title}</span>
+          <span className="mt-1 block text-xs leading-5 text-slate-600">{description}</span>
+        </span>
+        <span
+          className={[
+            "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] font-black",
+            selected ? "border-[#11438e] bg-[#11438e] text-white" : "border-slate-300 bg-white text-transparent",
+          ].join(" ")}
+          aria-hidden="true"
+        >
+          ✓
+        </span>
+      </span>
+      {badge ? (
+        <span className="mt-3 rounded-full bg-amber-100 px-3 py-1 text-[11px] font-black text-amber-900">
+          {badge}
+        </span>
+      ) : null}
+    </button>
+  )
+}
+
+function ImportFeedback({ tone, children }: { tone: "neutral" | "success"; children: ReactNode }) {
+  return (
+    <p
+      className={[
+        "rounded-xl border px-3 py-2 text-xs font-semibold leading-5",
+        tone === "success"
+          ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+          : "border-blue-100 bg-white text-slate-600",
+      ].join(" ")}
+    >
+      {children}
+    </p>
+  )
+}
+
+function ImportStatusPill({ label, value, active }: { label: string; value: string; active: boolean }) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-xl bg-white px-3 py-2">
+      <span className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">{label}</span>
+      <span className={["text-right text-xs font-black", active ? "text-[#11438e]" : "text-slate-400"].join(" ")}>
+        {value}
+      </span>
+    </div>
+  )
 }
 
 function FormField({

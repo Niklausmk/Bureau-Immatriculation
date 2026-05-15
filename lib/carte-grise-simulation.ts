@@ -22,6 +22,7 @@ export type CarteGriseSimulationInput = {
   firstRegistrationDate?: string
   ctteHasFiveSeats?: boolean
   ctteBodyCode?: string
+  serviceFee?: number
 }
 
 export type CarteGriseSimulationResult = {
@@ -153,7 +154,7 @@ export function calculateCarteGriseEstimate(
     vehicleType.fixedOfficialTaxes !== undefined
       ? vehicleType.fixedOfficialTaxes
       : roundMoney(regionalTaxAmount + transportTaxAmount + co2MalusAmount + managementTax + deliveryFee)
-  const serviceFee = CARTE_GRISE_SERVICE_FEE
+  const serviceFee = input.serviceFee ?? CARTE_GRISE_SERVICE_FEE
   const total = roundMoney(officialTaxes + serviceFee)
 
   const labels = {

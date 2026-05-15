@@ -39,9 +39,14 @@ export function Footer({ contactPhone, address }: { contactPhone?: string; addre
               {[
                 ["/carte-grise", "Carte grise en ligne"],
                 ["/carte-grise", "Changement de titulaire"],
+                ["/permis-de-conduire", "Permis de conduire"],
                 ["/duplicata-carte-grise", "Duplicata de carte grise"],
+                ["/fiche-identification-vehicule", "FIV fiche d'identification"],
                 ["/cpi-ww", "CPI WW provisoire"],
-                ["/carte-grise-finale-voiture-importee", "Carte grise finale importée"],
+                ["/certificat-de-conformite-vehicule", "Certificat COC européen"],
+                ["/certificat-provisoire", "Certificat provisoire"],
+                ["/carte-grise-finale-voiture-importee", "Carte grise définitive"],
+                ["/vehicules-importes", "Véhicules importés"],
               ].map(([href, label]) => (
                 <li key={`${href}-${label}`}>
                   <Link href={href} className="transition-colors hover:text-white">
@@ -59,6 +64,8 @@ export function Footer({ contactPhone, address }: { contactPhone?: string; addre
                 ["/guide", "Guide et FAQ"],
                 ["/contact", "Contact"],
                 ["/mentions-legales", "Mentions légales"],
+                ["/conditions-generales-vente", "Conditions générales de vente"],
+                ["/politique-confidentialite", "Politique de confidentialité"],
                 ["/rgpd", "Protection des données"],
               ].map(([href, label]) => (
                 <li key={href}>

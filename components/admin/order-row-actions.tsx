@@ -7,6 +7,7 @@ import { Loader2, Mail, Trash2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
+import { canSendPaymentReminderForStatus } from "@/lib/admin"
 
 type AdminOrderRowActionsProps = {
   orderId: string
@@ -26,8 +27,7 @@ export function AdminOrderRowActions({
   const [isPending, startTransition] = useTransition()
   const [sendingEmail, setSendingEmail] = useState(false)
   const [deleting, setDeleting] = useState(false)
-  const isPaymentPending = !paymentStatus || paymentStatus === "pending"
-  const canSendPendingEmail = isPaymentPending && Boolean(customerEmail)
+  const canSendPendingEmail = canSendPaymentReminderForStatus(paymentStatus) && Boolean(customerEmail)
 
   function refreshAdmin() {
     startTransition(() => {
@@ -120,8 +120,8 @@ export function AdminOrderRowActions({
         disabled={!canSendPendingEmail || sendingEmail || deleting || isPending}
         title={
           canSendPendingEmail
-            ? "Envoyer l'email de relance paiement"
-            : "Disponible uniquement pour les commandes en attente avec email client"
+            ? "Envoyer l'email de relance"
+            : "Disponible uniquement pour les commandes brouillon ou en attente avec email client"
         }
         className="border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
       >

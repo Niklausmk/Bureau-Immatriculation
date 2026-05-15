@@ -13,15 +13,19 @@ export async function POST(_: Request, { params }: { params: { id: string } }) {
     const admin = await requireAdminSession()
     const pool = getPool()
     const result = await sendPendingOrderPaymentReminder(params.id)
+    const activityLabel = result.reminderType === "draft" ? "brouillon" : "paiement"
+    const sentCopySuffix = result.savedToSent
+      ? ` et copie dans ${result.sentMailbox}`
+      : ". Copie Envoyes Hostinger non confirmee"
 
     await insertOrderActivity(pool, {
       orderId: params.id,
       actorEmail: admin.email,
       type: "pending_payment_email_sent",
-      message: result.savedToSent
-        ? `Email de relance paiement envoyé à ${result.email} et copié dans ${result.sentMailbox}.`
-        : `Email de relance paiement envoyé à ${result.email}. Copie Envoyés Hostinger non confirmée.`,
+      message: `Email de relance ${activityLabel} envoye a ${result.email}${sentCopySuffix}.`,
       metadata: {
+        reminderType: result.reminderType,
+        actionUrl: result.actionUrl,
         checkoutUrl: result.checkoutUrl,
         savedToSent: result.savedToSent,
         sentMailbox: result.sentMailbox,

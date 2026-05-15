@@ -31,4 +31,7 @@ next-env.d.ts
 
 # local tooling and scratch artifacts
 .codex-backups/
+.superpowers/
+reports/
 temp-*
+tmp-*

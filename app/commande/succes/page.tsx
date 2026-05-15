@@ -33,7 +33,8 @@ export default async function PaymentSuccessPage({
 
   try {
     const result = await finalizePaidCheckoutSession(sessionId)
-    const isCarteGriseOrder = normalizeServiceType(result.serviceType) === "carte-grise"
+    const normalizedType = normalizeServiceType(result.serviceType)
+    const isCarteGriseOrder = normalizedType === "carte-grise" || normalizedType === "carte-grise-finale-voiture-importee"
 
     return (
       <main className="min-h-screen bg-slate-50 px-4 py-16">

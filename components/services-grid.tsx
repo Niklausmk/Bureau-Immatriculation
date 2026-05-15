@@ -18,8 +18,13 @@ export default function ServicesGrid() {
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-lg bg-blue-700 text-white shadow-lg transition-transform group-hover:scale-110">
               <FileText className="h-8 w-8" />
             </div>
-            <CardTitle className="text-xl transition-colors group-hover:text-primary">{service.title}</CardTitle>
-            <div className="pt-2">
+            <CardTitle className="flex min-h-20 items-center justify-center text-xl leading-snug transition-colors group-hover:text-primary">
+              {service.title}
+            </CardTitle>
+            <div className="shrink-0 pt-2">
+              {service.normalizedType === "certificat-conformite-coc" ? (
+                <span className="mr-1 text-sm font-semibold text-muted-foreground">À partir de</span>
+              ) : null}
               <span className="text-3xl font-bold text-primary">{formatServicePrice(service.amountCents)}</span>
               <span className="text-muted-foreground"> TTC</span>
             </div>

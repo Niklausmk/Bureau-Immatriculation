@@ -25,14 +25,16 @@ export async function storeUploadedFile({
   documentId,
   originalName,
   file,
+  documentKey,
 }: {
   orderId: string
   documentId: string
   originalName: string
   file: File
+  documentKey?: string
 }) {
   ensureOrderUploadDir(orderId)
-  const safeName = `${documentId}-${originalName}`
+  const safeName = [documentId, documentKey, originalName].filter(Boolean).join("-")
   const relativePath = path.join(orderId, safeName)
   const absolutePath = resolveStoredFilePath(relativePath)
 
@@ -46,14 +48,16 @@ export async function storeUploadedNodeStream({
   documentId,
   originalName,
   stream,
+  documentKey,
 }: {
   orderId: string
   documentId: string
   originalName: string
   stream: NodeJS.ReadableStream
+  documentKey?: string
 }) {
   ensureOrderUploadDir(orderId)
-  const safeName = `${documentId}-${originalName}`
+  const safeName = [documentId, documentKey, originalName].filter(Boolean).join("-")
   const relativePath = path.join(orderId, safeName)
   const absolutePath = resolveStoredFilePath(relativePath)
 

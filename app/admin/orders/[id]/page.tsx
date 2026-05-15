@@ -40,6 +40,9 @@ type OrderDetail = {
   stripe_payment_intent_id: string | null
   order_status: string | null
   priority: string | null
+  coc_status: string | null
+  coc_metadata: Record<string, unknown> | null
+  coc_internal_notes: string | null
 }
 
 type DocRow = {

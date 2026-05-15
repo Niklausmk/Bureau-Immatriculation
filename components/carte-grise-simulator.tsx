@@ -23,11 +23,11 @@ import { trackEvent } from "@/lib/analytics"
 import { formatServicePrice, serviceConfigs } from "@/lib/config/services"
 import type { NormalizedServiceType } from "@/lib/service-pricing"
 
-export type FixedPriceService = Exclude<NormalizedServiceType, "carte-grise">
+export type FixedPriceService = Exclude<NormalizedServiceType, "carte-grise" | "carte-grise-finale-voiture-importee">
 export type SimulatorProduct = NormalizedServiceType
 export type SimulatorSelection = { targetId?: string; product: SimulatorProduct; demarche?: CarteGriseDemarche }
 
-type SimulatorJourney = "achat" | "import" | "perte" | "demenagement" | "vente" | "autre"
+type SimulatorJourney = "achat" | "import" | "perte" | "demenagement" | "vente" | "permis" | "autre"
 
 type ProductOption = {
   value: SimulatorProduct
@@ -53,7 +53,7 @@ const journeyOptions: JourneyOption[] = [
   {
     value: "import",
     label: "J'importe un véhicule",
-    description: "CPI WW, quitus fiscal ou carte grise finale importée.",
+    description: "CPI WW, quitus fiscal, certificat de conformité ou carte grise définitive.",
   },
   {
     value: "vente",
@@ -63,12 +63,17 @@ const journeyOptions: JourneyOption[] = [
   {
     value: "perte",
     label: "Perte, vol ou détérioration",
-    description: "Demande de duplicata de carte grise.",
+    description: "Duplicata ou fiche d'identification du véhicule.",
   },
   {
     value: "demenagement",
     label: "Je change d'adresse",
     description: "Mise à jour de l'adresse sur la carte grise.",
+  },
+  {
+    value: "permis",
+    label: "Permis de conduire",
+    description: "Examen, duplicata, renouvellement ou changement d'état civil.",
   },
   {
     value: "autre",
@@ -79,12 +84,15 @@ const journeyOptions: JourneyOption[] = [
 
 const serviceOptionKeys: SimulatorProduct[] = [
   "carte-grise",
+  "permis-de-conduire",
   "declaration-achat",
   "cession",
   "cpi-ww-standard",
   "quitus-fiscal",
+  "certificat-conformite-coc",
   "carte-grise-finale-voiture-importee",
   "duplicata-carte-grise",
+  "fiche-identification-vehicule",
   "changement-adresse",
   "lever-immobilisation",
   "succession-heritage",
@@ -93,12 +101,15 @@ const serviceOptionKeys: SimulatorProduct[] = [
 
 const serviceJourneys: Record<SimulatorProduct, SimulatorJourney[]> = {
   "carte-grise": ["achat"],
+  "permis-de-conduire": ["permis"],
   "declaration-achat": ["achat", "vente"],
   cession: ["vente"],
   "cpi-ww-standard": ["import"],
   "quitus-fiscal": ["import"],
+  "certificat-conformite-coc": ["import"],
   "carte-grise-finale-voiture-importee": ["import"],
   "duplicata-carte-grise": ["perte"],
+  "fiche-identification-vehicule": ["perte"],
   "changement-adresse": ["demenagement"],
   "lever-immobilisation": ["autre"],
   "succession-heritage": ["autre"],
@@ -113,13 +124,16 @@ const productOptions: ProductOption[] = serviceOptionKeys.map((key) => {
     label: config.title,
     serviceType: config.serviceType,
     description: config.description,
-    fixedPrice: key === "carte-grise" ? undefined : config.amountCents / 100,
-    priceLabel:
-      key === "carte-grise-finale-voiture-importee"
-        ? `${formatServicePrice(config.amountCents)} + estimation selon taxes`
-        : undefined,
+    fixedPrice: key === "carte-grise" || key === "carte-grise-finale-voiture-importee" ? undefined : config.amountCents / 100,
   }
 })
+
+function getProductPriceLabel(option: ProductOption) {
+  if (option.priceLabel) return option.priceLabel
+  if (option.fixedPrice) return formatServicePrice(option.fixedPrice * 100)
+
+  return `${formatServicePrice(serviceConfigs[option.value].amountCents)} + estimation`
+}
 
 const vehicleConditionOptions: Array<{ value: CarteGriseDemarche; label: string }> = [
   { value: "used-france", label: "Occasion" },
@@ -153,10 +167,12 @@ export function CarteGriseSimulator({
   const selectedJourney = journeyOptions.find((item) => item.value === journey) || journeyOptions[0]
   const filteredProducts = productOptions.filter((item) => serviceJourneys[item.value].includes(journey))
   const selectedProduct = productOptions.find((item) => item.value === product)
-  const isCarteGrise = selectedProduct?.value === "carte-grise"
+  const usesCarteGriseSimulator = selectedProduct?.value === "carte-grise" || selectedProduct?.value === "carte-grise-finale-voiture-importee"
+  const isPermisConduire = selectedProduct?.value === "permis-de-conduire"
+  const simulatorTotalSteps = step === 1 || !selectedProduct || usesCarteGriseSimulator ? 3 : 2
   const canContinueToService = Boolean(journey)
   const canContinueToDetails = Boolean(selectedProduct)
-  const canSubmit = isCarteGrise
+  const canSubmit = usesCarteGriseSimulator
     ? Boolean(
         departmentCode &&
           vehicleTypeId &&
@@ -164,7 +180,7 @@ export function CarteGriseSimulator({
           fiscalHorsepower &&
           (vehicleCondition === "new-france" ? co2Rate : firstRegistrationDate),
       )
-    : Boolean(selectedProduct && serviceDepartmentCode)
+    : Boolean(selectedProduct)
 
   function markStarted() {
     if (!started) {
@@ -213,14 +229,12 @@ export function CarteGriseSimulator({
     }
 
     try {
-      if (!isCarteGrise) {
+      if (!usesCarteGriseSimulator) {
         const total = selectedProduct.fixedPrice || 0
-        const serviceDepartment = carteGriseDepartments.find((item) => item.code === serviceDepartmentCode)
         const summary = [
           "Simulation formulaire homepage",
           `Contexte: ${selectedJourney.label}`,
           `Service: ${selectedProduct.serviceType}`,
-          serviceDepartment ? `Département: ${serviceDepartment.label}` : null,
           requestDetails ? `Précisions: ${requestDetails}` : null,
           `Tarif TTC: ${formatEuro(total)}`,
         ]
@@ -245,6 +259,7 @@ export function CarteGriseSimulator({
         fiscalHorsepower: Number(fiscalHorsepower),
         co2Rate: vehicleCondition === "new-france" ? Number(co2Rate) : undefined,
         firstRegistrationDate: vehicleCondition === "used-france" ? firstRegistrationDate : undefined,
+        serviceFee: serviceConfigs[selectedProduct.value].amountCents / 100,
       })
 
       const summary = [
@@ -257,7 +272,7 @@ export function CarteGriseSimulator({
 
       setResult({
         total: estimate.total,
-        serviceType: "Carte grise",
+        serviceType: selectedProduct.serviceType,
         detail: `${formatEuro(estimate.serviceFee)} de frais de prestation + ${formatEuro(estimate.officialTaxes)} de taxes et redevances estimées`,
         summary,
       })
@@ -280,7 +295,9 @@ export function CarteGriseSimulator({
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-700">Devis guidé</p>
             <h2 className="mt-1 text-2xl font-black">Calculer mon tarif</h2>
           </div>
-          <div className="rounded-full bg-blue-50 px-3 py-1 text-sm font-bold text-blue-800">Étape {step}/3</div>
+          <div className="rounded-full bg-blue-50 px-3 py-1 text-sm font-bold text-blue-800">
+            Étape {step}/{simulatorTotalSteps}
+          </div>
         </div>
 
         {step === 1 ? (
@@ -326,18 +343,42 @@ export function CarteGriseSimulator({
                   <span className="flex flex-wrap items-center justify-between gap-2">
                     <span>{option.label}</span>
                     <span className="text-xs font-bold text-blue-700">
-                      {option.priceLabel ||
-                        (option.fixedPrice ? formatServicePrice(option.fixedPrice * 100) : "Estimation selon taxes")}
+                      {getProductPriceLabel(option)}
                     </span>
                   </span>
                   <span className="mt-1 block text-xs font-medium leading-5 text-slate-500">{option.description}</span>
                 </ChoiceButton>
               ))}
             </div>
-            <Button type="button" onClick={goToStep3} disabled={!canContinueToDetails} className="w-full">
-              Continuer
+            <Button
+              type="button"
+              onClick={usesCarteGriseSimulator ? goToStep3 : handleSubmit}
+              disabled={!canContinueToDetails}
+              className="w-full"
+            >
+              {selectedProduct ? (usesCarteGriseSimulator ? "Continuer" : "Voir mon tarif") : "Continuer"}
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
+
+            {error ? (
+              <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                {error}
+              </p>
+            ) : null}
+
+            {selectedProduct && !usesCarteGriseSimulator && result ? (
+              <div className="space-y-4 rounded-lg border border-blue-200 bg-blue-50 p-5">
+                <div>
+                  <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-700">Tarif</p>
+                  <p className="mt-1 text-3xl font-black text-blue-950">{formatEuro(result.total)}</p>
+                  <p className="mt-2 text-sm leading-6 text-blue-900">{result.detail}</p>
+                </div>
+                <Button type="button" onClick={startOrder} className="w-full">
+                  Démarrer mon dossier
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+              </div>
+            ) : null}
           </div>
         ) : null}
 
@@ -345,7 +386,7 @@ export function CarteGriseSimulator({
           <div className="space-y-5">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="text-lg font-bold">{isCarteGrise ? "Votre véhicule" : "Votre demande"}</h3>
+                <h3 className="text-lg font-bold">{usesCarteGriseSimulator ? "Votre véhicule" : "Votre demande"}</h3>
                 {selectedProduct ? (
                   <p className="mt-1 text-sm text-slate-600">{selectedProduct.label}</p>
                 ) : null}
@@ -355,7 +396,7 @@ export function CarteGriseSimulator({
               </Button>
             </div>
 
-            {isCarteGrise ? (
+            {usesCarteGriseSimulator ? (
               <div className="grid gap-4 sm:grid-cols-2">
                 <SelectField
                   label="Département"
@@ -441,6 +482,10 @@ export function CarteGriseSimulator({
                     <p className="text-xs text-slate-500">Information indiquée sur le certificat de conformité.</p>
                   </div>
                 ) : null}
+              </div>
+            ) : isPermisConduire ? (
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-700">
+                Le permis de conduire est un produit a tarif fixe. Le choix precis du scenario se fera dans le formulaire de commande.
               </div>
             ) : (
               <div className="grid gap-4">
