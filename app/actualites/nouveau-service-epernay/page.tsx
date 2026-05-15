@@ -7,6 +7,10 @@ import Link from "next/link"
 export const metadata: Metadata = {
   title: "Nouveau Service CPI WW à Épernay - Extension Champagne",
   description: "CPI WW étend ses services à Épernay pour mieux servir la région Champagne. Découvrez notre nouveau point de service et nos horaires d'ouverture.",
+  robots: {
+    index: false,
+    follow: true,
+  },
   openGraph: {
     title: "Nouveau Service CPI WW à Épernay",
     description: "CPI WW étend ses services à Épernay pour mieux servir la région Champagne.",

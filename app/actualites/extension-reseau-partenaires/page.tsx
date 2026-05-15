@@ -7,6 +7,10 @@ import Link from "next/link"
 export const metadata: Metadata = {
   title: "Extension de notre réseau de partenaires dans la Marne | CPI WW Reims",
   description: "CPI WW Reims étend son réseau de partenaires concessionnaires dans le département de la Marne pour mieux vous servir. Découvrez nos nouveaux partenaires.",
+  robots: {
+    index: false,
+    follow: true,
+  },
   openGraph: {
     title: "Extension de notre réseau de partenaires dans la Marne",
     description: "Nous étendons notre réseau de partenaires concessionnaires dans le département de la Marne pour mieux vous servir.",

@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRight, FileText, HelpCircle, MapPin, ShieldCheck } from "lucide-react"
+import { AlertTriangle, ArrowRight, Car, ExternalLink, FileText, HelpCircle, MapPin, ShieldCheck } from "lucide-react"
 
 import { CarteGriseSimulator } from "@/components/carte-grise-simulator"
 import { ConversionHero } from "@/components/conversion-hero"
@@ -22,13 +22,13 @@ import { formatServicePrice, serviceConfigs } from "@/lib/config/services"
 export const revalidate = 60 * 60
 
 export const metadata: Metadata = {
-  title: "Carte grise en ligne | Bureau Immatriculation",
+  title: "Carte grise en ligne : démarches et documents | Bureau Immatriculation",
   description:
-    "Démarrez votre carte grise en ligne avec Bureau Immatriculation : changement de titulaire, duplicata, adresse, véhicule importé et CPI WW. Service privé, devis clair avant paiement.",
+    "Comprendre les démarches de carte grise en ligne : changement de titulaire, duplicata, adresse, véhicule importé, documents, délais et accompagnement privé.",
   openGraph: {
-    title: "Carte grise en ligne | Bureau Immatriculation",
+    title: "Carte grise en ligne : démarches et documents | Bureau Immatriculation",
     description:
-      "Carte grise en ligne : changement de titulaire, duplicata, adresse, véhicule importé et CPI WW. Service privé, devis clair avant paiement.",
+      "Guide carte grise en ligne : démarches, documents, délais, erreurs fréquentes et accompagnement privé.",
     url: `${siteUrl}/carte-grise`,
     images: [
       {
@@ -41,8 +41,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Carte grise en ligne | Bureau Immatriculation",
-    description: "Service privé de carte grise en ligne, devis clair avant paiement.",
+    title: "Carte grise en ligne : démarches et documents",
+    description: "Comprendre les démarches de carte grise, les documents et les points de vigilance.",
   },
   alternates: {
     canonical: `${siteUrl}/carte-grise`,
@@ -51,24 +51,29 @@ export const metadata: Metadata = {
 
 const faqItems = [
   {
-    question: "Comment faire une carte grise en ligne ?",
+    question: "La carte grise est-elle un titre de propriété ?",
     answer:
-      "Vous choisissez votre démarche, renseignez les informations nécessaires, puis transmettez vos documents. Bureau Immatriculation vérifie votre dossier et vous accompagne jusqu'à la finalisation.",
+      "Non. Le certificat d'immatriculation identifie le véhicule et son titulaire administratif. Pour prouver l'achat ou la transmission, il faut conserver la facture, le certificat de cession ou le contrat de vente.",
   },
   {
-    question: "Quels documents faut-il pour un changement de titulaire ?",
+    question: "Dans quels cas faut-il faire une demande de carte grise ?",
     answer:
-      "Les documents varient selon votre situation, mais il faut généralement l'ancienne carte grise, un justificatif d'identité, un justificatif de domicile, le certificat de cession et le contrôle technique si le véhicule est concerné.",
+      "Une demande peut être nécessaire après un achat, un déménagement, une perte ou un vol du titre, un changement de titulaire, une succession, une transformation du véhicule ou l'importation d'un véhicule étranger.",
   },
   {
-    question: "Combien de temps prend le traitement ?",
+    question: "Quels documents faut-il préparer ?",
     answer:
-      "Le traitement peut démarrer après réception d'un dossier complet. Les délais dépendent de la démarche, des documents transmis et des délais administratifs.",
+      "La liste dépend de la démarche. Les pièces fréquentes sont une pièce d'identité, un justificatif de domicile, l'ancienne carte grise, le certificat de cession, le contrôle technique si concerné, le permis, l'assurance et le mandat si vous passez par un professionnel.",
   },
   {
-    question: "Bureau Immatriculation est-il le site officiel de l'ANTS ?",
+    question: "Un service privé peut-il garantir le délai administratif ?",
     answer:
-      "Non. Bureau Immatriculation est un service privé indépendant. Des frais de prestation peuvent s'ajouter aux taxes et redevances officielles.",
+      "Non. Bureau Immatriculation peut préparer, vérifier et suivre votre dossier, mais les délais d'instruction, de validation et d'envoi du titre dépendent de l'administration et de la conformité des pièces.",
+  },
+  {
+    question: "Bureau Immatriculation est-il un site officiel ?",
+    answer:
+      "Non. Bureau Immatriculation est un service privé indépendant de l'ANTS, de France Titres et de l'administration. Vous pouvez effectuer vos démarches directement sur les services officiels.",
   },
 ]
 
@@ -78,23 +83,64 @@ const documents = [
   "Ancienne carte grise barrée, datée et signée",
   "Certificat de cession",
   "Contrôle technique valide si le véhicule est concerné",
+  "Permis de conduire et attestation d'assurance selon la démarche",
   "Mandat d'immatriculation lorsque la démarche le nécessite",
 ]
 
 const processSteps = [
   {
-    title: "Simulez le prix",
-    text: "Sélectionnez votre démarche et renseignez les informations utiles pour obtenir une estimation claire.",
+    title: "Identifiez la démarche",
+    text: "Changement de titulaire, duplicata, adresse, import ou modification : le bon motif évite les blocages.",
   },
   {
-    title: "Envoyez vos documents",
-    text: "Le formulaire vous guide vers les pièces à transmettre selon votre situation.",
+    title: "Préparez les documents",
+    text: "La liste dépend du véhicule, du titulaire, du contrôle technique et des justificatifs disponibles.",
   },
   {
-    title: "Suivez votre dossier",
-    text: "Un dossier complet permet de lancer le traitement dans de bonnes conditions.",
+    title: "Vérifiez les frais",
+    text: "Les taxes officielles dépendent du véhicule et du département. Les frais de service sont distincts.",
   },
 ]
+
+const guideTopics = [
+  {
+    title: "Changement de titulaire",
+    text: "Après l'achat d'un véhicule d'occasion, le dossier doit être cohérent entre la carte grise barrée, le certificat de cession, l'identité du vendeur et les informations de l'acheteur.",
+    href: "#simulateur",
+  },
+  {
+    title: "Duplicata de carte grise",
+    text: "En cas de perte, vol ou détérioration, un duplicata permet d'obtenir un nouveau certificat. Le motif et les justificatifs doivent être clairs.",
+    href: "/duplicata-carte-grise",
+  },
+  {
+    title: "Changement d'adresse",
+    text: "L'adresse doit être complète et exploitable pour l'envoi du titre : numéro de voie, complément, bâtiment et nom visible sur la boîte aux lettres.",
+    href: "/changement-adresse",
+  },
+  {
+    title: "Véhicule importé",
+    text: "Un véhicule étranger peut nécessiter un COC, un quitus fiscal, un WW provisoire, un contrôle technique et une carte grise définitive.",
+    href: "/vehicules-importes",
+  },
+]
+
+const pitfalls = [
+  "Carte grise barrée ou certificat de cession avec une date incohérente",
+  "Contrôle technique expiré ou non adapté au véhicule",
+  "Adresse incomplète ou nom absent de la boîte aux lettres",
+  "Vendeur différent du titulaire inscrit sur la carte grise",
+  "Dossier import lancé sans COC, quitus fiscal ou document étranger complet",
+]
+
+const relatedLinks = [
+  ["Duplicata carte grise", "/duplicata-carte-grise"],
+  ["Changement d'adresse", "/changement-adresse"],
+  ["CPI WW provisoire", "/cpi-ww"],
+  ["Quitus fiscal", "/quitus-fiscal"],
+  ["Certificat de conformité COC", "/certificat-de-conformite-vehicule"],
+  ["Carte grise définitive import", "/carte-grise-finale-voiture-importee"],
+] as const
 
 const service = serviceConfigs["carte-grise"]
 
@@ -114,13 +160,13 @@ const carteGriseCityLinks = carteGriseCityPageSlugs
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Service",
-  name: "Carte grise en ligne",
+  name: "Guide des démarches de carte grise en ligne",
   provider: {
     "@type": "Organization",
     name: companyConfig.name,
     url: siteUrl,
   },
-  serviceType: "Démarches de certificat d'immatriculation",
+  serviceType: "Information et accompagnement pour certificat d'immatriculation",
   areaServed: {
     "@type": "Country",
     name: "France",
@@ -158,8 +204,8 @@ export default function CarteGrisePage() {
       <main className="min-h-screen bg-slate-50">
         <ConversionHero
           eyebrow="Service privé indépendant"
-          title="Carte grise en ligne, sans déplacement"
-          subtitle="Bureau Immatriculation vous accompagne à distance pour votre changement de titulaire, duplicata, changement d'adresse, véhicule importé et CPI WW. Devis clair avant paiement, support par téléphone ou WhatsApp."
+          title="Carte grise en ligne : comprendre vos démarches"
+          subtitle="Retrouvez les principales démarches d'immatriculation, les documents à préparer, les frais à anticiper et les points de vigilance avant de déposer un dossier."
           primaryCta="Simuler le prix"
           primaryTargetId="simulateur"
           primaryEventName="service_carte_grise_primary_cta_click"
@@ -207,6 +253,57 @@ export default function CarteGrisePage() {
         </section>
 
         <section className="bg-white px-4 py-14">
+          <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue-700">Guide carte grise</p>
+              <h2 className="mt-2 text-3xl font-black text-slate-950">À quoi sert le certificat d'immatriculation ?</h2>
+              <p className="mt-3 leading-7 text-slate-600">
+                La carte grise, officiellement appelée certificat d'immatriculation, permet d'identifier un véhicule dans le système administratif français. Elle mentionne notamment l'immatriculation, le VIN, la marque, les caractéristiques techniques et le titulaire.
+              </p>
+              <p className="mt-3 leading-7 text-slate-600">
+                Elle est obligatoire pour circuler, mais elle ne remplace pas une facture, un certificat de cession ou un contrat de vente. Ces documents restent essentiels pour justifier la transaction.
+              </p>
+            </div>
+            <div className="rounded-lg border border-blue-100 bg-blue-50 p-6">
+              <div className="flex items-start gap-3">
+                <ShieldCheck className="mt-1 h-6 w-6 shrink-0 text-blue-800" />
+                <div>
+                  <h3 className="text-xl font-black text-slate-950">Service privé indépendant</h3>
+                  <p className="mt-2 text-sm leading-7 text-slate-700">
+                    Bureau Immatriculation accompagne les particuliers et professionnels dans la préparation de certaines démarches. Vous pouvez aussi effectuer vos démarches directement auprès de l'ANTS / France Titres, sans passer par notre service.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="px-4 py-14">
+          <div className="mx-auto max-w-7xl">
+            <div className="max-w-3xl">
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue-700">Démarches fréquentes</p>
+              <h2 className="mt-2 text-3xl font-black text-slate-950">Dans quels cas faire une demande ?</h2>
+              <p className="mt-3 text-slate-600">
+                Chaque démarche a ses justificatifs. Le plus important est d'identifier le bon motif avant de transmettre les pièces.
+              </p>
+            </div>
+            <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+              {guideTopics.map((topic) => (
+                <Link
+                  key={topic.title}
+                  href={topic.href}
+                  className="group rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-200 hover:bg-blue-50"
+                >
+                  <Car className="h-7 w-7 text-blue-800" />
+                  <h3 className="mt-4 text-lg font-black text-slate-950 group-hover:text-blue-900">{topic.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{topic.text}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-white px-4 py-14">
           <div className="mx-auto max-w-7xl">
             <div className="max-w-3xl">
               <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue-700">Documents</p>
@@ -243,6 +340,68 @@ export default function CarteGrisePage() {
                 </article>
               ))}
             </div>
+          </div>
+        </section>
+
+        <section className="bg-white px-4 py-14">
+          <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.9fr_1.1fr]">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue-700">Points de vigilance</p>
+              <h2 className="mt-2 text-3xl font-black text-slate-950">Erreurs fréquentes qui peuvent bloquer un dossier</h2>
+              <p className="mt-3 text-slate-600">
+                Une demande de carte grise peut être ralentie par une pièce illisible, une incohérence ou un justificatif qui ne correspond pas à la situation réelle du véhicule.
+              </p>
+            </div>
+            <div className="space-y-3">
+              {pitfalls.map((pitfall) => (
+                <div key={pitfall} className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4">
+                  <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+                  <span className="text-sm font-semibold leading-6 text-amber-950">{pitfall}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="px-4 py-14">
+          <div className="mx-auto max-w-7xl">
+            <div className="max-w-3xl">
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue-700">Démarches connexes</p>
+              <h2 className="mt-2 text-3xl font-black text-slate-950">Aller vers la page adaptée</h2>
+              <p className="mt-3 text-slate-600">
+                Si votre situation est déjà identifiée, ces pages détaillent les documents et le parcours correspondant.
+              </p>
+            </div>
+            <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {relatedLinks.map(([label, href]) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="flex items-center justify-between rounded-lg border border-slate-200 bg-white p-4 font-bold text-slate-950 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-900"
+                >
+                  <span>{label}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-white px-4 py-10">
+          <div className="mx-auto max-w-7xl rounded-lg border border-slate-200 bg-slate-50 p-5 text-sm leading-7 text-slate-600">
+            <p className="font-bold text-slate-950">Sources utiles</p>
+            <p className="mt-2">
+              Pour vérifier les règles applicables, consultez les informations officielles de{" "}
+              <a href="https://www.service-public.fr/particuliers/vosdroits/N367" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-blue-800 underline underline-offset-4">
+                Service-Public
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>{" "}
+              et de{" "}
+              <a href="https://ants.gouv.fr/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-blue-800 underline underline-offset-4">
+                France Titres / ANTS
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>.
+            </p>
           </div>
         </section>
 

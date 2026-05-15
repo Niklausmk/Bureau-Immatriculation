@@ -7,6 +7,10 @@ import Link from "next/link"
 export const metadata: Metadata = {
   title: "Nouveau Partenariat Assureurs Locaux - CPI WW Reims",
   description: "Signature d'accords de partenariat avec les principales compagnies d'assurance de la région pour faciliter vos démarches d'immatriculation temporaire.",
+  robots: {
+    index: false,
+    follow: true,
+  },
   openGraph: {
     title: "Nouveau partenariat avec les assureurs locaux",
     description: "Signature d'accords de partenariat avec les principales compagnies d'assurance de la région pour faciliter vos démarches.",

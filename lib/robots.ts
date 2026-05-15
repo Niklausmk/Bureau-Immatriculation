@@ -1,6 +1,15 @@
-import type { MetadataRoute } from "next"
+export type RobotsConfig = {
+  rules: Array<{
+    userAgent: string
+    allow: string
+    disallow: string[]
+    crawlDelay: number
+  }>
+  sitemap: string
+  host: string
+}
 
-export default function robots(): MetadataRoute.Robots {
+export function getRobotsConfig(): RobotsConfig {
   return {
     rules: [
       {

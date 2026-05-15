@@ -7,6 +7,10 @@ import Link from "next/link"
 export const metadata: Metadata = {
   title: "Salon de l'Automobile de Reims 2024 - Retrouvez CPI WW | CPI WW Reims",
   description: "CPI WW Reims sera présent au Salon de l'Automobile de Reims du 8 au 10 mars 2024. Venez nous rencontrer pour toutes vos questions sur l'immatriculation temporaire.",
+  robots: {
+    index: false,
+    follow: true,
+  },
   openGraph: {
     title: "Salon de l'Automobile de Reims 2024 - Retrouvez CPI WW",
     description: "Venez nous rencontrer au Salon de l'Automobile de Reims pour toutes vos questions sur l'immatriculation temporaire.",

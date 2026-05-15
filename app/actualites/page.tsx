@@ -1,321 +1,275 @@
 import type { Metadata } from "next"
-import BreadcrumbSchema from "../../components/breadcrumb-schema"
-import { Calendar, MapPin, Clock, User, Tag, ArrowRight, FileCheck, Car, Building2, Zap, Users, Globe, Award, Phone, Mail } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import Link from "next/link"
+import {
+  ArrowRight,
+  BookOpen,
+  Car,
+  CheckCircle2,
+  FileText,
+  Globe2,
+  Lightbulb,
+  ShieldCheck,
+  Wrench,
+} from "lucide-react"
+
+import BreadcrumbSchema from "../../components/breadcrumb-schema"
+import { Button } from "@/components/ui/button"
+import { companyConfig, siteUrl } from "@/lib/config/company"
 
 export const metadata: Metadata = {
-  title: "Actualités CPI WW Reims & Marne - Nouvelles et Événements Locaux",
-  description: "Découvrez toutes les actualités, nouveautés et événements CPI WW à Reims et dans la Marne. Restez informé des dernières réglementations et services d'immatriculation temporaire.",
+  title: "Actualités et conseils démarches automobiles | Bureau Immatriculation",
+  description:
+    "Guides pratiques et actualités sur la carte grise, les véhicules importés, le COC, le CPI WW, le quitus fiscal et les démarches automobiles.",
   openGraph: {
-    title: "Actualités CPI WW Reims & Marne - Nouvelles et Événements",
-    description: "Toutes les actualités et événements CPI WW à Reims et dans la Marne. Informations sur les nouvelles réglementations et services.",
-    url: "https://bureau-immatriculation.fr/actualites",
-    siteName: "Bureau Immatriculation",
+    title: "Actualités et conseils démarches automobiles | Bureau Immatriculation",
+    description:
+      "Conseils pratiques sur les démarches automobiles : carte grise, import, COC, WW, quitus fiscal, documents et erreurs fréquentes.",
+    url: `${siteUrl}/actualites`,
+    siteName: companyConfig.name,
     locale: "fr_FR",
     type: "website",
     images: [
       {
-        url: "/CPI WW-carte grise.png",
+        url: "/european-car-registration-office-professional.jpg",
         width: 1200,
         height: 630,
-        alt: "Bureau Immatriculation",
+        alt: "Conseils démarches automobiles Bureau Immatriculation",
       },
     ],
   },
   alternates: {
-    canonical: "https://bureau-immatriculation.fr/actualites",
+    canonical: `${siteUrl}/actualites`,
   },
 }
 
+const editorialPillars = [
+  {
+    title: "Import et immatriculation",
+    text: "COC, quitus fiscal, CPI WW, carte grise définitive, documents étrangers et cas UE / hors UE.",
+    icon: Globe2,
+    href: "/vehicules-importes",
+  },
+  {
+    title: "Carte grise et documents",
+    text: "Changement de titulaire, duplicata, adresse, cession, succession et points de vigilance.",
+    icon: Car,
+    href: "/carte-grise",
+  },
+  {
+    title: "Erreurs fréquentes",
+    text: "VIN incohérent, carte grise incomplète, contrôle technique expiré, justificatif manquant ou dossier bloqué.",
+    icon: Lightbulb,
+    href: "/carte-grise-finale-voiture-importee",
+  },
+  {
+    title: "Professionnels auto",
+    text: "Déclaration d'achat, documents clients, mandat, dossiers professionnels et conformité administrative.",
+    icon: Wrench,
+    href: "/declaration-achat",
+  },
+]
+
+const serviceLinks = [
+  ["Carte grise", "/carte-grise"],
+  ["Véhicules importés", "/vehicules-importes"],
+  ["Certificat de conformité COC", "/certificat-de-conformite-vehicule"],
+  ["CPI WW provisoire", "/cpi-ww"],
+  ["Quitus fiscal", "/quitus-fiscal"],
+  ["Carte grise définitive import", "/carte-grise-finale-voiture-importee"],
+  ["Duplicata carte grise", "/duplicata-carte-grise"],
+  ["Changement d'adresse", "/changement-adresse"],
+  ["Cession de véhicule", "/cession-vehicule"],
+  ["Déclaration d'achat", "/declaration-achat"],
+  ["Permis de conduire", "/permis-de-conduire"],
+] as const
+
+const publishedArticles = [
+  {
+    title: "Notre démarche qualité pour vos dossiers d'immatriculation",
+    href: "/actualites/certification-iso-9001",
+    category: "Qualité de service",
+    date: "Mis à jour le 15 mai 2026",
+    excerpt:
+      "Comment Bureau Immatriculation organise la vérification des pièces, l'information tarifaire et l'accompagnement à distance.",
+  },
+]
+
+const upcomingTopics = [
+  "Carte grise d'un véhicule importé : les erreurs qui bloquent le dossier",
+  "COC, attestation d'identification ou RTI : quel justificatif technique fournir ?",
+  "Quitus fiscal : les erreurs fréquentes qui retardent l'immatriculation",
+  "Plaques étrangères expirées : peut-on circuler en France ?",
+  "Contrôle technique étranger : quand est-il accepté pour une carte grise française ?",
+  "Achat hors Union européenne : certificat 846 A, douane et immatriculation",
+]
+
 export default function ActualitesPage() {
-  const newsArticles = [
-    {
-      id: "nouvelle-reglementation-2024",
-      title: "Nouvelle réglementation 2024 pour l'immatriculation des véhicules importés",
-      date: "15 Janvier 2024",
-      category: "Réglementation",
-      author: "Équipe CPI WW Reims",
-      excerpt: "Découvrez les nouvelles dispositions réglementaires qui entrent en vigueur en 2024 pour l'immatriculation des véhicules importés dans la Marne.",
-      content: "Les nouvelles dispositions réglementaires de 2024 apportent des changements significatifs dans les procédures d'immatriculation des véhicules importés. Ces modifications visent à simplifier les démarches tout en renforçant les contrôles de sécurité...",
-      location: "Reims, Marne",
-      icon: <FileCheck className="h-6 w-6" />,
-      featured: true
-    },
-    {
-      id: "salon-automobile-reims-2024",
-      title: "Salon de l'Automobile de Reims 2024 - Retrouvez-nous !",
-      date: "8-10 Mars 2024",
-      category: "Événement",
-      author: "Service Commercial",
-      excerpt: "CPI WW Reims sera présent au Salon de l'Automobile de Reims. Venez nous rencontrer pour toutes vos questions sur l'immatriculation temporaire.",
-      content: "Nous serons présents au Salon de l'Automobile de Reims du 8 au 10 mars 2024. Notre équipe d'experts sera disponible pour répondre à toutes vos questions concernant l'immatriculation temporaire, les démarches CPI WW...",
-      location: "Parc des Expositions, Reims",
-      icon: <Car className="h-6 w-6" />,
-      featured: false
-    },
-    {
-      id: "extension-reseau-partenaires",
-      title: "Extension de notre réseau de partenaires dans la Marne",
-      date: "22 Février 2024",
-      category: "Partenariat",
-      author: "Direction Commerciale",
-      excerpt: "Nous étendons notre réseau de partenaires concessionnaires dans le département de la Marne pour mieux vous servir.",
-      content: "Dans le cadre de notre développement, nous sommes fiers d'annoncer l'extension de notre réseau de partenaires concessionnaires dans la Marne. Cette expansion nous permet de proposer nos services CPI WW...",
-      location: "Châlons-en-Champagne",
-      icon: <Building2 className="h-6 w-6" />,
-      featured: false
-    },
-    {
-      id: "nouveau-service-epernay",
-      title: "Ouverture d'un nouveau service express à Épernay",
-      date: "5 Avril 2024",
-      category: "Service",
-      author: "Équipe Épernay",
-      excerpt: "Un nouveau point de service express ouvre ses portes à Épernay pour traiter vos demandes CPI WW en 24h.",
-      content: "Nous sommes ravis d'annoncer l'ouverture de notre nouveau service express à Épernay. Ce point de service permettra aux habitants d'Épernay et des communes environnantes de bénéficier d'un traitement accéléré...",
-      location: "Épernay, Marne",
-      icon: <Zap className="h-6 w-6" />,
-      featured: true
-    },
-    {
-      id: "formation-professionnels-automobile",
-      title: "Formation gratuite pour les professionnels de l'automobile",
-      date: "18 Mai 2024",
-      category: "Formation",
-      author: "Service Formation",
-      excerpt: "Session de formation gratuite destinée aux professionnels de l'automobile sur les nouvelles procédures d'immatriculation.",
-      content: "Nous organisons une session de formation gratuite le 18 mai 2024 à destination des professionnels de l'automobile. Cette formation portera sur les nouvelles procédures d'immatriculation...",
-      location: "Reims",
-      icon: <Users className="h-6 w-6" />,
-      featured: false
-    },
-    {
-      id: "plateforme-digitale",
-      title: "Lancement de notre nouvelle plateforme digitale",
-      date: "12 Juin 2024",
-      category: "Innovation",
-      author: "Équipe Technique",
-      excerpt: "Découvrez notre nouvelle plateforme digitale qui simplifie encore plus vos démarches d'immatriculation temporaire.",
-      content: "Nous sommes fiers de vous présenter notre nouvelle plateforme digitale, conçue pour simplifier au maximum vos démarches d'immatriculation temporaire. Cette interface moderne et intuitive...",
-      location: "Service en ligne",
-      icon: <Globe className="h-6 w-6" />,
-      featured: true
-    },
-    {
-      id: "certification-iso-9001",
-      title: "Notre démarche qualité pour vos dossiers",
-      date: "3 Juillet 2024",
-      category: "Qualité",
-      author: "Direction Qualité",
-      excerpt: "Bureau Immatriculation renforce ses contrôles internes pour limiter les erreurs de dossier et mieux accompagner les usagers.",
-      content: "Notre démarche qualité s'appuie sur une vérification des pièces, une information tarifaire plus lisible et un accompagnement par téléphone ou WhatsApp.",
-      location: "Service en ligne",
-      icon: <Award className="h-6 w-6" />,
-      featured: false
-    },
-    {
-      id: "partenariat-assureurs-locaux",
-      title: "Nouveau partenariat avec les assureurs locaux",
-      date: "25 Août 2024",
-      category: "Partenariat",
-      author: "Service Partenariats",
-      excerpt: "Signature d'accords de partenariat avec les principales compagnies d'assurance de la région pour faciliter vos démarches.",
-      content: "Dans le cadre de notre volonté de simplifier vos démarches, nous avons signé des accords de partenariat avec les principales compagnies d'assurance de la région...",
-      location: "Reims, Marne",
-      icon: <Building2 className="h-6 w-6" />,
-      featured: false
-    }
-  ]
-
-  const featuredArticles = newsArticles.filter(article => article.featured)
-  const regularArticles = newsArticles.filter(article => !article.featured)
-
   return (
     <>
-      <BreadcrumbSchema 
+      <BreadcrumbSchema
         items={[
-          { name: "Accueil", url: "https://bureau-immatriculation.fr" },
-          { name: "Actualités", url: "https://bureau-immatriculation.fr/actualites" }
+          { name: "Accueil", url: siteUrl },
+          { name: "Actualités", url: `${siteUrl}/actualites` },
         ]}
       />
-      
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-        {/* Hero Section */}
-        <section className="relative py-20 px-4 text-center bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
-          <div className="max-w-4xl mx-auto">
-            <h1 className="text-4xl md:text-6xl font-bold mb-6">
-              Actualités CPI WW
-              <span className="block text-blue-200">Reims & Marne</span>
-            </h1>
-            <p className="text-xl mb-8 max-w-3xl mx-auto opacity-90">
-              Restez informé des dernières nouveautés, événements et réglementations 
-              concernant l'immatriculation temporaire dans la région Reims-Marne.
-            </p>
-            <div className="flex flex-wrap justify-center gap-4">
-              <span className="bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full">Nouvelles Réglementations</span>
-              <span className="bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full">Événements Locaux</span>
-              <span className="bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full">Services & Innovations</span>
-            </div>
-          </div>
-        </section>
 
-        {/* Featured Articles */}
-        <section className="py-16 px-4 bg-white">
-          <div className="max-w-7xl mx-auto">
-            <h2 className="text-3xl font-bold text-center mb-12">À la Une</h2>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {featuredArticles.map((article) => (
-                <div key={article.id} className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group border-2 border-blue-200">
-                  <div className="p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-600 text-white">
-                        {article.category}
-                      </span>
-                      <div className="text-blue-600 group-hover:scale-110 transition-transform duration-300">
-                        {article.icon}
-                      </div>
-                    </div>
-                    
-                    <h3 className="text-xl font-bold mb-3 group-hover:text-blue-600 transition-colors duration-300">
-                      {article.title}
-                    </h3>
-                    
-                    <p className="text-gray-600 mb-4 line-clamp-3">
-                      {article.excerpt}
-                    </p>
-                    
-                    <div className="space-y-2 text-sm text-gray-500 mb-4">
-                      <div className="flex items-center gap-2">
-                        <Calendar className="h-4 w-4" />
-                        <span>{article.date}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4" />
-                        <span>{article.location}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <User className="h-4 w-4" />
-                        <span>{article.author}</span>
-                      </div>
-                    </div>
-                    
-                    <Button asChild className="w-full bg-blue-600 hover:bg-blue-700">
-                      <Link href={`/actualites/${article.id}`}>
-                        Lire la suite
-                        <ArrowRight className="ml-2 h-4 w-4" />
-                      </Link>
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* All Articles */}
-        <section className="py-16 px-4 bg-gray-50">
-          <div className="max-w-7xl mx-auto">
-            <h2 className="text-3xl font-bold text-center mb-12">Toutes les Actualités</h2>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {regularArticles.map((article) => (
-                <div key={article.id} className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group">
-                  <div className="p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800">
-                        {article.category}
-                      </span>
-                      <div className="text-blue-600 group-hover:scale-110 transition-transform duration-300">
-                        {article.icon}
-                      </div>
-                    </div>
-                    
-                    <h3 className="text-xl font-bold mb-3 group-hover:text-blue-600 transition-colors duration-300">
-                      {article.title}
-                    </h3>
-                    
-                    <p className="text-gray-600 mb-4 line-clamp-3">
-                      {article.excerpt}
-                    </p>
-                    
-                    <div className="space-y-2 text-sm text-gray-500 mb-4">
-                      <div className="flex items-center gap-2">
-                        <Calendar className="h-4 w-4" />
-                        <span>{article.date}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4" />
-                        <span>{article.location}</span>
-                      </div>
-                    </div>
-                    
-                    <Button asChild variant="outline" className="w-full">
-                      <Link href={`/actualites/${article.id}`}>
-                        Lire l'article
-                        <ArrowRight className="ml-2 h-4 w-4" />
-                      </Link>
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Newsletter Subscription */}
-        <section className="py-16 px-4 bg-blue-600 text-white">
-          <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-3xl font-bold mb-6">Restez Informé</h2>
-            <p className="text-xl mb-8 opacity-90">
-              Abonnez-vous à notre newsletter pour recevoir les dernières actualités CPI WW directement dans votre boîte mail.
-            </p>
-            <div className="flex flex-col md:flex-row gap-4 max-w-md mx-auto">
-              <input 
-                type="email" 
-                placeholder="Votre adresse email"
-                className="flex-1 px-4 py-3 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-300"
-              />
-              <Button className="bg-white text-blue-600 hover:bg-gray-100 px-6 py-3">
-                S'abonner
-              </Button>
-            </div>
-          </div>
-        </section>
-
-        {/* Contact Section */}
-        <section className="py-16 px-4 bg-white">
-          <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-3xl font-bold mb-8">Une Question sur nos Services ?</h2>
-            <p className="text-xl text-gray-600 mb-8">
-              Notre équipe est à votre disposition pour répondre à toutes vos questions sur l'immatriculation temporaire.
-            </p>
-            <div className="grid md:grid-cols-2 gap-8">
-              <div className="flex items-center justify-center gap-3">
-                <Phone className="h-6 w-6 text-blue-600" />
-                <div>
-                  <p className="font-semibold">Téléphone</p>
-                  <p className="text-gray-600">+33 07 56 89 89 50</p>
-                </div>
+      <main className="bg-slate-50 text-slate-950">
+        <section className="relative overflow-hidden bg-blue-950">
+          <div className="absolute inset-0 bg-[url('/european-car-registration-office-professional.jpg')] bg-cover bg-center opacity-18" />
+          <div className="absolute inset-0 bg-blue-950/86" />
+          <div className="relative mx-auto max-w-7xl px-4 py-20 text-white sm:px-6 lg:px-8">
+            <div className="max-w-4xl">
+              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold">
+                <BookOpen className="h-4 w-4 text-amber-300" />
+                Guides pratiques et actualités
               </div>
-              <div className="flex items-center justify-center gap-3">
-                <Mail className="h-6 w-6 text-blue-600" />
-                <div>
-                  <p className="font-semibold">Email</p>
-                  <p className="text-gray-600">contact@bureau-immatriculation.fr</p>
-                </div>
+              <h1 className="text-4xl font-black tracking-tight sm:text-6xl">
+                Actualités et conseils démarches automobiles
+              </h1>
+              <p className="mt-6 max-w-3xl text-lg leading-8 text-blue-50">
+                Retrouvez des contenus utiles pour comprendre les démarches de carte grise, l'importation d'un véhicule, le certificat de conformité, le CPI WW, le quitus fiscal et les erreurs qui peuvent retarder un dossier.
+              </p>
+              <p className="mt-4 max-w-3xl leading-7 text-blue-100">
+                Bureau Immatriculation est un service privé indépendant de l'ANTS, de l'administration, des impôts, des DREAL et des constructeurs. Vous pouvez aussi effectuer vos démarches directement auprès des organismes officiels.
+              </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Button asChild size="lg" className="bg-amber-300 text-slate-950 hover:bg-amber-200">
+                  <Link href="#articles">
+                    Lire les conseils
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button asChild size="lg" variant="outline" className="border-white/40 bg-white/10 text-white hover:bg-white hover:text-blue-950">
+                  <Link href="/services">Voir nos services</Link>
+                </Button>
               </div>
             </div>
-            <div className="mt-8">
-              <Button asChild className="bg-blue-600 hover:bg-blue-700">
-                <Link href="/contact">
-                  Nous Contacter
-                  <ArrowRight className="ml-2 h-4 w-4" />
+          </div>
+        </section>
+
+        <section className="px-4 py-14 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl">
+            <div className="max-w-3xl">
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue-700">Ligne éditoriale</p>
+              <h2 className="mt-2 text-3xl font-black text-slate-950">Des conseils pour comprendre avant de déposer un dossier</h2>
+              <p className="mt-3 text-slate-600">
+                Les actualités ne remplacent pas les pages services. Elles expliquent les cas concrets, les erreurs fréquentes, les documents à vérifier et les changements sourcés.
+              </p>
+            </div>
+            <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+              {editorialPillars.map((pillar) => {
+                const Icon = pillar.icon
+                return (
+                  <Link
+                    key={pillar.title}
+                    href={pillar.href}
+                    className="group rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-200 hover:bg-blue-50"
+                  >
+                    <Icon className="h-7 w-7 text-blue-800" />
+                    <h3 className="mt-4 text-lg font-black text-slate-950 group-hover:text-blue-900">{pillar.title}</h3>
+                    <p className="mt-2 text-sm leading-6 text-slate-600">{pillar.text}</p>
+                  </Link>
+                )
+              })}
+            </div>
+          </div>
+        </section>
+
+        <section id="articles" className="bg-white px-4 py-14 sm:px-6 lg:px-8">
+          <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.75fr_1.25fr]">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue-700">Articles publiés</p>
+              <h2 className="mt-2 text-3xl font-black text-slate-950">Contenus utiles et vérifiés</h2>
+              <p className="mt-3 text-slate-600">
+                Les anciens articles promotionnels ou datés ont été sortis de l'index afin de privilégier les contenus durables.
+              </p>
+            </div>
+            <div className="space-y-4">
+              {publishedArticles.map((article) => (
+                <Link
+                  key={article.href}
+                  href={article.href}
+                  className="group block rounded-lg border border-slate-200 bg-slate-50 p-5 transition hover:border-blue-200 hover:bg-blue-50"
+                >
+                  <div className="flex flex-wrap items-center gap-3 text-xs font-bold uppercase tracking-[0.12em] text-blue-700">
+                    <span>{article.category}</span>
+                    <span className="text-slate-400">•</span>
+                    <span>{article.date}</span>
+                  </div>
+                  <h3 className="mt-3 text-xl font-black text-slate-950 group-hover:text-blue-900">{article.title}</h3>
+                  <p className="mt-2 text-sm leading-7 text-slate-600">{article.excerpt}</p>
+                  <span className="mt-4 inline-flex items-center text-sm font-bold text-blue-800">
+                    Lire l'article
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </span>
                 </Link>
-              </Button>
+              ))}
             </div>
           </div>
         </section>
-      </div>
+
+        <section className="px-4 py-14 sm:px-6 lg:px-8">
+          <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1fr_1fr]">
+            <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="flex items-start gap-3">
+                <ShieldCheck className="mt-1 h-6 w-6 shrink-0 text-blue-800" />
+                <div>
+                  <h2 className="text-2xl font-black text-slate-950">Notre cadre de publication</h2>
+                  <p className="mt-3 text-sm leading-7 text-slate-600">
+                    Les articles doivent être utiles, sourcés et distincts des pages services. Ils ne promettent pas de validation administrative, de délai garanti ou de résultat automatique.
+                  </p>
+                </div>
+              </div>
+              <div className="mt-5 space-y-3">
+                {[
+                  "Mention claire du caractère privé et indépendant du service.",
+                  "Sources officielles lorsque le sujet est réglementaire.",
+                  "Lien discret vers la démarche adaptée, sans transformer l'article en page commerciale.",
+                ].map((item) => (
+                  <div key={item} className="flex items-start gap-2 text-sm font-semibold leading-6 text-slate-800">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                    {item}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-lg border border-amber-200 bg-amber-50 p-6">
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-amber-800">À venir</p>
+              <h2 className="mt-2 text-2xl font-black text-amber-950">Sujets prioritaires</h2>
+              <div className="mt-5 space-y-3">
+                {upcomingTopics.map((topic) => (
+                  <div key={topic} className="flex items-start gap-3 rounded-lg bg-white/70 p-3">
+                    <FileText className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+                    <span className="text-sm font-semibold leading-6 text-amber-950">{topic}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-white px-4 py-14 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl">
+            <div className="max-w-3xl">
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue-700">Maillage interne</p>
+              <h2 className="mt-2 text-3xl font-black text-slate-950">Démarches utiles à consulter</h2>
+            </div>
+            <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {serviceLinks.map(([label, href]) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 p-4 font-bold text-slate-950 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-900"
+                >
+                  <span>{label}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
     </>
   )
 }

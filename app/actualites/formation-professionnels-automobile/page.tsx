@@ -7,6 +7,10 @@ import Link from "next/link"
 export const metadata: Metadata = {
   title: "Formation Gratuite Professionnels Automobile - CPI WW Reims",
   description: "Session de formation gratuite destinée aux professionnels de l'automobile sur les nouvelles procédures d'immatriculation. Inscrivez-vous dès maintenant.",
+  robots: {
+    index: false,
+    follow: true,
+  },
   openGraph: {
     title: "Formation Gratuite pour les Professionnels de l'Automobile",
     description: "Session de formation gratuite sur les nouvelles procédures d'immatriculation destinée aux professionnels.",

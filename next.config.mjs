@@ -68,23 +68,28 @@ const nextConfig = {
       },
       {
         source: '/cpi-ww-reims/certificat-provisoire',
-        destination: '/certificat-provisoire',
+        destination: '/cpi-ww',
         permanent: true,
       },
       {
         source: '/cpi-ww-chalons-en-champagne/certificat-provisoire',
-        destination: '/certificat-provisoire',
+        destination: '/cpi-ww',
         permanent: true,
       },
       {
         source: '/cpi-ww-epernay/certificat-provisoire',
-        destination: '/certificat-provisoire',
+        destination: '/cpi-ww',
         permanent: true,
       },
       // Synonyms and legacy slugs
       {
+        source: '/certificat-provisoire',
+        destination: '/cpi-ww',
+        permanent: true,
+      },
+      {
         source: '/certificat-provisoire-immatriculation',
-        destination: '/certificat-provisoire',
+        destination: '/cpi-ww',
         permanent: true,
       },
       {

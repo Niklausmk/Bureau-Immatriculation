@@ -1,8 +1,13 @@
-import type { MetadataRoute } from "next"
-
 import { serviceLandingPageList } from "@/lib/service-landing-pages"
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export type SitemapEntry = {
+  url: string
+  lastModified: Date
+  changeFrequency: "daily" | "weekly" | "monthly" | "yearly"
+  priority: number
+}
+
+export function getSitemapEntries(): SitemapEntry[] {
   const baseUrl = "https://bureau-immatriculation.fr"
   const currentDate = new Date()
   const servicePages = serviceLandingPageList.map((page) => ({
@@ -444,48 +449,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const newsPages = [
     {
       url: `${baseUrl}/actualites/certification-iso-9001`,
-      lastModified: currentDate,
-      changeFrequency: "yearly" as const,
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/actualites/extension-reseau-partenaires`,
-      lastModified: currentDate,
-      changeFrequency: "yearly" as const,
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/actualites/formation-professionnels-automobile`,
-      lastModified: currentDate,
-      changeFrequency: "yearly" as const,
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/actualites/nouveau-service-epernay`,
-      lastModified: currentDate,
-      changeFrequency: "yearly" as const,
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/actualites/nouvelle-reglementation-2024`,
-      lastModified: currentDate,
-      changeFrequency: "yearly" as const,
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/actualites/partenariat-assureurs-locaux`,
-      lastModified: currentDate,
-      changeFrequency: "yearly" as const,
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/actualites/plateforme-digitale`,
-      lastModified: currentDate,
-      changeFrequency: "yearly" as const,
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/actualites/salon-automobile-reims-2024`,
       lastModified: currentDate,
       changeFrequency: "yearly" as const,
       priority: 0.6,

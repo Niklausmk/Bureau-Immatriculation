@@ -7,6 +7,10 @@ import Link from "next/link"
 export const metadata: Metadata = {
   title: "Nouvelle Plateforme Digitale CPI WW - Innovation 2024 | CPI WW Reims",
   description: "Découvrez notre nouvelle plateforme digitale qui révolutionne vos démarches d'immatriculation temporaire. Interface moderne, suivi en temps réel.",
+  robots: {
+    index: false,
+    follow: true,
+  },
   openGraph: {
     title: "Nouvelle Plateforme Digitale CPI WW - Innovation 2024",
     description: "Découvrez notre nouvelle plateforme digitale qui simplifie encore plus vos démarches d'immatriculation temporaire.",

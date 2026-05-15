@@ -7,6 +7,10 @@ import Link from "next/link"
 export const metadata: Metadata = {
   title: "Nouvelle Réglementation 2024 - CPI WW Reims",
   description: "Découvrez les nouvelles réglementations 2024 en matière d'immatriculation temporaire et leurs impacts sur vos démarches administratives.",
+  robots: {
+    index: false,
+    follow: true,
+  },
   openGraph: {
     title: "Nouvelle Réglementation 2024 - CPI WW",
     description: "Découvrez les nouvelles réglementations 2024 en matière d'immatriculation temporaire.",
