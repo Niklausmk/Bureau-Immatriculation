@@ -219,6 +219,24 @@ export function CarteGriseSimulator({
     trackEvent("calculator_step_completed", { step: 2, journey, product: selectedProduct.value })
   }
 
+  function startSelectedProductOrder() {
+    markStarted()
+    setError("")
+
+    if (!selectedProduct) {
+      setError("Sélectionnez un service pour continuer.")
+      return
+    }
+
+    if (usesCarteGriseSimulator) {
+      goToStep3()
+      return
+    }
+
+    trackEvent("calculator_completed", { product: selectedProduct.value, journey })
+    openOrderForm({ serviceType: selectedProduct.serviceType })
+  }
+
   function handleSubmit() {
     markStarted()
     setError("")
@@ -230,28 +248,6 @@ export function CarteGriseSimulator({
     }
 
     try {
-      if (!usesCarteGriseSimulator) {
-        const total = selectedProduct.fixedPrice || 0
-        const summary = [
-          "Simulation formulaire homepage",
-          `Contexte: ${selectedJourney.label}`,
-          `Service: ${selectedProduct.serviceType}`,
-          requestDetails ? `Précisions: ${requestDetails}` : null,
-          `Tarif TTC: ${formatEuro(total)}`,
-        ]
-          .filter(Boolean)
-          .join("\n")
-
-        setResult({
-          total,
-          serviceType: selectedProduct.serviceType,
-          detail: "Tarif de prestation Bureau Immatriculation",
-          summary,
-        })
-        trackEvent("calculator_completed", { product: selectedProduct.value, journey })
-        return
-      }
-
       const estimate = calculateCarteGriseEstimate({
         demarche: vehicleCondition,
         departmentCode,
@@ -353,11 +349,11 @@ export function CarteGriseSimulator({
             </div>
             <Button
               type="button"
-              onClick={usesCarteGriseSimulator ? goToStep3 : handleSubmit}
+              onClick={startSelectedProductOrder}
               disabled={!canContinueToDetails}
               className="w-full"
             >
-              {selectedProduct ? (usesCarteGriseSimulator ? "Continuer" : "Voir mon tarif") : "Continuer"}
+              {selectedProduct ? (usesCarteGriseSimulator ? "Continuer" : "Démarrer mon dossier") : "Continuer"}
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
 
@@ -367,19 +363,6 @@ export function CarteGriseSimulator({
               </p>
             ) : null}
 
-            {selectedProduct && !usesCarteGriseSimulator && result ? (
-              <div className="space-y-4 rounded-lg border border-blue-200 bg-blue-50 p-5">
-                <div>
-                  <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-700">Tarif</p>
-                  <p className="mt-1 text-3xl font-black text-blue-950">{formatEuro(result.total)}</p>
-                  <p className="mt-2 text-sm leading-6 text-blue-900">{result.detail}</p>
-                </div>
-                <Button type="button" onClick={startOrder} className="w-full">
-                  Démarrer mon dossier
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </div>
-            ) : null}
           </div>
         ) : null}
 
