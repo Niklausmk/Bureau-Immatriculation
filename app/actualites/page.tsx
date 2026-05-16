@@ -105,10 +105,10 @@ const publishedArticles = [
 const upcomingTopics = [
   "COC, attestation d'identification ou RTI : quel justificatif technique fournir ?",
   "Quitus fiscal : les erreurs fréquentes qui retardent l'immatriculation",
-  "Changement d'adresse carte grise impossible : que vérifier ?",
-  "Duplicata carte grise : leasing, cotitulaire, mandat",
-  "Succession : que faire de la carte grise d'un véhicule hérité ?",
   "Véhicule transformé : quand faut-il modifier le certificat d'immatriculation ?",
+  "Véhicule UE ou hors UE : quitus, 846 A, COC, comment s'y retrouver ?",
+  "Véhicule importé : dans quel ordre préparer la carte grise définitive ?",
+  "Déclaration d'achat : à quoi sert le récépissé pour un professionnel ?",
 ]
 
 export default function ActualitesPage() {

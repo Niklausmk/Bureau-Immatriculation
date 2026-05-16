@@ -488,6 +488,323 @@ export const newsArticles: NewsArticle[] = [
       { label: "France Titres / ANTS : permis de conduire", href: "https://permisdeconduire.ants.gouv.fr/" },
     ],
   },
+  {
+    slug: "changement-adresse-carte-grise-impossible",
+    title: "Changement d'adresse carte grise impossible : que vérifier ?",
+    metaTitle: "Changement d'adresse carte grise impossible : vérifications",
+    metaDescription:
+      "Votre changement d'adresse carte grise ne passe pas ? Vérifiez adresse, justificatif, boîte aux lettres, format d'immatriculation et titulaire.",
+    h1: "Changement d'adresse carte grise impossible : les causes fréquentes",
+    category: "Changement d'adresse",
+    dateLabel: "Mis à jour le 16 mai 2026",
+    datePublished: "2026-05-16",
+    dateModified: "2026-05-16",
+    excerpt:
+      "Les points à contrôler lorsqu'une demande de changement d'adresse est bloquée ou demande une correction.",
+    intro: [
+      "Un changement d'adresse de carte grise peut être refusé, bloqué ou retardé si l'adresse, le justificatif de domicile ou les informations du titulaire ne sont pas cohérents.",
+      "Avant de relancer une demande, il est utile de vérifier les éléments simples qui provoquent le plus souvent une demande de complément.",
+      independentDisclaimer,
+    ],
+    takeaways: [
+      "Le changement d'adresse doit être demandé dans le délai prévu après le déménagement.",
+      "L'adresse saisie doit correspondre au justificatif de domicile.",
+      "Le nom du titulaire doit permettre la bonne distribution du courrier.",
+      "Un ancien format d'immatriculation ou un 4e changement peut entraîner un nouveau certificat.",
+    ],
+    sections: [
+      {
+        title: "Vérifier l'adresse saisie",
+        paragraphs: [
+          "Une adresse trop courte ou différente du justificatif peut bloquer la demande. Il faut saisir l'adresse complète, sans oublier les compléments indispensables à la distribution.",
+        ],
+        bullets: [
+          "Numéro, voie, bâtiment, étage ou appartement si nécessaire.",
+          "Lieu-dit ou complément d'adresse quand il figure sur le justificatif.",
+          "Code postal et commune exacts.",
+          "Nom du titulaire visible sur la boîte aux lettres.",
+        ],
+      },
+      {
+        title: "Contrôler le justificatif de domicile",
+        paragraphs: [
+          "Le justificatif doit être lisible, récent et cohérent avec le titulaire ou la situation d'hébergement. Un document au mauvais nom peut nécessiter des pièces complémentaires.",
+        ],
+        bullets: [
+          "Adresse identique ou clairement compatible avec celle saisie.",
+          "Nom et prénom cohérents avec le demandeur.",
+          "Document complet, non coupé et lisible.",
+          "Attestation d'hébergement et pièce de l'hébergeant si la situation l'exige.",
+        ],
+      },
+      {
+        title: "Comprendre le format de l'immatriculation",
+        paragraphs: [
+          "Pour un véhicule au format SIV, les premiers changements d'adresse donnent généralement lieu à une étiquette. Pour un ancien format FNI ou un 4e changement, un nouveau certificat peut être nécessaire.",
+          "Cette différence peut créer une confusion si l'utilisateur attend une simple étiquette alors que la démarche déclenche une édition de titre.",
+        ],
+      },
+      {
+        title: "Les erreurs qui ralentissent souvent la demande",
+        bullets: [
+          "Adresse saisie avec une abréviation différente du justificatif.",
+          "Justificatif au nom d'un conjoint, parent ou hébergeant sans document complémentaire.",
+          "Titulaire différent de la personne qui réalise la démarche.",
+          "Carte grise déjà concernée par plusieurs changements d'adresse.",
+          "Ancienne immatriculation nécessitant une bascule au format SIV.",
+        ],
+      },
+      {
+        title: "Quand demander de l'aide ?",
+        paragraphs: [
+          "Si la demande bloque malgré des documents corrects, un accompagnement peut aider à identifier l'incohérence avant un nouveau dépôt. Bureau Immatriculation intervient comme service privé d'accompagnement, distinct des téléservices officiels.",
+        ],
+      },
+    ],
+    internalLinks: [
+      { label: "Changement d'adresse carte grise", href: "/changement-adresse" },
+      { label: "Étiquette ou nouveau certificat", href: "/actualites/changement-adresse-etiquette-nouveau-certificat" },
+      { label: "Carte grise en ligne", href: "/carte-grise" },
+    ],
+    sourceLinks: [
+      { label: "Service-Public : changer l'adresse sur son certificat d'immatriculation", href: "https://www.service-public.fr/particuliers/vosdroits/F12118" },
+      { label: "Service-Public : choisir son adresse sur la carte grise", href: "https://www.service-public.fr/particuliers/vosdroits/F34300" },
+    ],
+  },
+  {
+    slug: "duplicata-carte-grise-leasing-cotitulaire-mandat",
+    title: "Duplicata carte grise : leasing, cotitulaire, mandat",
+    metaTitle: "Duplicata carte grise : leasing, cotitulaire, mandat",
+    metaDescription:
+      "Qui peut demander un duplicata de carte grise ? Comprendre titulaire, cotitulaire, leasing, organisme propriétaire et mandat.",
+    h1: "Qui peut demander un duplicata de carte grise ?",
+    category: "Duplicata",
+    dateLabel: "Mis à jour le 16 mai 2026",
+    datePublished: "2026-05-16",
+    dateModified: "2026-05-16",
+    excerpt:
+      "Titulaire, cotitulaire, leasing, mandataire : les cas particuliers à vérifier avant une demande de duplicata.",
+    intro: [
+      "Une demande de duplicata ne peut pas être faite par n'importe qui. Le demandeur doit avoir un lien avec le certificat d'immatriculation ou disposer d'un mandat adapté.",
+      "Les cas de leasing, de cotitulaire ou de mandataire sont fréquents et peuvent bloquer une demande si les documents ne sont pas préparés correctement.",
+      independentDisclaimer,
+    ],
+    takeaways: [
+      "Le titulaire ou le cotitulaire peut demander un duplicata.",
+      "Un mandataire peut intervenir avec un mandat signé.",
+      "En leasing, l'organisme propriétaire doit être informé ou impliqué.",
+      "Les justificatifs doivent correspondre au titulaire indiqué sur le certificat.",
+    ],
+    sections: [
+      {
+        title: "Le cas simple : titulaire ou cotitulaire",
+        paragraphs: [
+          "Lorsque la carte grise est perdue, volée ou détériorée, la demande est en principe réalisée par le titulaire ou par un cotitulaire figurant sur le certificat d'immatriculation.",
+          "Il faut donc vérifier l'identité exacte indiquée sur le titre avant de préparer les justificatifs.",
+        ],
+      },
+      {
+        title: "Le cas du leasing ou de la LOA",
+        paragraphs: [
+          "Pour un véhicule acheté en leasing ou en location avec option d'achat, la carte grise peut être au nom de l'organisme propriétaire. L'utilisateur du véhicule ne peut pas toujours agir seul.",
+          "Il faut généralement signaler la perte, le vol ou la détérioration à l'organisme concerné. Celui-ci peut effectuer la démarche ou fournir un mandat permettant de la réaliser.",
+        ],
+      },
+      {
+        title: "Le mandat : quand un tiers intervient",
+        paragraphs: [
+          "Un professionnel ou un tiers peut être mandaté pour effectuer certaines formalités d'immatriculation. Le mandat doit être signé et cohérent avec le dossier.",
+          "Le formulaire Cerfa 13757 est le mandat administratif utilisé pour les formalités d'immatriculation auprès d'un professionnel habilité.",
+        ],
+      },
+      {
+        title: "Documents à vérifier avant de commencer",
+        bullets: [
+          "Identité du titulaire ou du cotitulaire.",
+          "Justificatif d'identité lisible.",
+          "Contrôle technique valide si le véhicule y est soumis.",
+          "Déclaration de vol lorsque le titre a été volé.",
+          "Mandat signé si un tiers ou un professionnel intervient.",
+          "Accord ou mandat de l'organisme propriétaire en cas de leasing.",
+        ],
+      },
+      {
+        title: "Erreurs fréquentes",
+        bullets: [
+          "Demande réalisée par l'utilisateur du véhicule alors que le propriétaire est un organisme de financement.",
+          "Mandat absent, incomplet ou signé par la mauvaise personne.",
+          "Justificatif au nom d'une personne qui ne figure pas sur la carte grise.",
+          "Confusion entre perte, vol et détérioration.",
+        ],
+      },
+    ],
+    internalLinks: [
+      { label: "Demander un duplicata", href: "/duplicata-carte-grise" },
+      { label: "Perte, vol ou détérioration", href: "/actualites/carte-grise-perdue-volee-deterioree" },
+    ],
+    sourceLinks: [
+      { label: "Service-Public : perte, vol ou détérioration de la carte grise", href: "https://www.service-public.fr/particuliers/vosdroits/F1726" },
+      { label: "Service-Public : mandat Cerfa 13757*03", href: "https://www.service-public.fr/particuliers/vosdroits/R1137" },
+    ],
+  },
+  {
+    slug: "declaration-cession-oubliee-bloquee",
+    title: "Déclaration de cession oubliée ou bloquée : que faire ?",
+    metaTitle: "Déclaration de cession oubliée ou bloquée : que faire",
+    metaDescription:
+      "Vendeur absent, code de cession perdu, cession non enregistrée : les vérifications utiles quand une vente de véhicule bloque.",
+    h1: "Cession non déclarée : conséquences pour le vendeur et l'acheteur",
+    category: "Vente et cession",
+    dateLabel: "Mis à jour le 16 mai 2026",
+    datePublished: "2026-05-16",
+    dateModified: "2026-05-16",
+    excerpt:
+      "Que vérifier lorsqu'une déclaration de cession n'a pas été enregistrée ou bloque la carte grise de l'acheteur.",
+    intro: [
+      "Après la vente ou le don d'un véhicule, la déclaration de cession est une étape importante. Si elle est oubliée ou mal enregistrée, le vendeur et l'acheteur peuvent tous les deux rencontrer des difficultés.",
+      "L'acheteur peut être bloqué pour demander la carte grise, tandis que le vendeur peut rester associé administrativement au véhicule.",
+      independentDisclaimer,
+    ],
+    takeaways: [
+      "Le vendeur doit déclarer la cession dans le délai prévu après la vente.",
+      "Le code de cession facilite la démarche de l'acheteur, mais il n'est pas le certificat de cession.",
+      "Une carte grise mal barrée ou une cession incohérente peut ralentir le dossier.",
+      "Simplimmat peut éviter certaines erreurs lorsque la situation est éligible.",
+    ],
+    sections: [
+      {
+        title: "Pourquoi la déclaration de cession est importante",
+        paragraphs: [
+          "La déclaration de cession informe l'administration que le véhicule a été vendu ou donné. Elle permet de dater la transaction et de sécuriser la situation du vendeur.",
+          "Pour l'acheteur, elle facilite la demande de certificat d'immatriculation à son nom.",
+        ],
+      },
+      {
+        title: "Conséquences pour le vendeur",
+        bullets: [
+          "Risque de rester associé au véhicule dans les fichiers administratifs.",
+          "Difficulté à prouver rapidement la date de cession en cas de litige.",
+          "Besoin de retrouver les informations de l'acheteur pour régulariser la déclaration.",
+        ],
+      },
+      {
+        title: "Conséquences pour l'acheteur",
+        bullets: [
+          "Demande de carte grise impossible ou plus longue.",
+          "Code de cession absent ou expiré.",
+          "Certificat de cession incomplet ou incohérent avec l'ancienne carte grise.",
+          "Besoin de recontacter le vendeur pour compléter le dossier.",
+        ],
+      },
+      {
+        title: "Que vérifier avant de relancer la démarche ?",
+        bullets: [
+          "Certificat de cession signé par les bonnes personnes.",
+          "Carte grise barrée, datée, signée et remise à l'acheteur.",
+          "Présence de tous les cotitulaires lorsque leur signature est nécessaire.",
+          "Contrôle technique valide si le véhicule y est soumis.",
+          "Certificat de situation administrative remis avant la vente.",
+        ],
+      },
+      {
+        title: "Simplimmat peut-il aider ?",
+        paragraphs: [
+          "Simplimmat permet au vendeur et à l'acheteur de réaliser certaines démarches ensemble depuis l'application officielle. Elle peut limiter les erreurs de saisie lorsque la vente est réalisée en présence des deux parties.",
+          "Elle ne couvre toutefois pas tous les véhicules ni toutes les situations. Si le dossier sort de son périmètre, il faut utiliser une autre voie de déclaration ou demander un accompagnement adapté.",
+        ],
+      },
+    ],
+    internalLinks: [
+      { label: "Cession de véhicule", href: "/cession-vehicule" },
+      { label: "Code de cession et Simplimmat", href: "/actualites/code-cession-certificat-cession-simplimmat" },
+      { label: "Carte grise changement de titulaire", href: "/carte-grise" },
+    ],
+    sourceLinks: [
+      { label: "Service-Public : vendre ou donner son véhicule", href: "https://www.service-public.fr/particuliers/vosdroits/F1707" },
+      { label: "Service-Public : déclarer la vente ou le don", href: "https://www.service-public.fr/particuliers/vosdroits/R41137" },
+      { label: "Service-Public : application Simplimmat", href: "https://www.service-public.fr/particuliers/vosdroits/R66200" },
+    ],
+  },
+  {
+    slug: "succession-carte-grise-vehicule-herite",
+    title: "Carte grise après décès : vendre ou conserver le véhicule",
+    metaTitle: "Carte grise succession : vendre ou conserver un véhicule",
+    metaDescription:
+      "Vous héritez d'un véhicule ? Comprenez les cas où il faut modifier la carte grise, vendre le véhicule ou fournir des documents de succession.",
+    h1: "Succession : que faire de la carte grise d'un véhicule hérité ?",
+    category: "Succession",
+    dateLabel: "Mis à jour le 16 mai 2026",
+    datePublished: "2026-05-16",
+    dateModified: "2026-05-16",
+    excerpt:
+      "Les options possibles après le décès du titulaire : conserver, vendre, donner ou faire détruire le véhicule hérité.",
+    intro: [
+      "Après le décès du titulaire d'une carte grise, les héritiers doivent choisir ce qu'ils veulent faire du véhicule : le conserver, le vendre, le donner ou le faire détruire.",
+      "La démarche dépend notamment de l'utilisation du véhicule depuis le décès, de la présence de plusieurs héritiers et des documents de succession disponibles.",
+      independentDisclaimer,
+    ],
+    takeaways: [
+      "Si les héritiers ne conservent pas le véhicule, la carte grise n'a pas toujours besoin d'être modifiée avant vente ou don.",
+      "Les signatures et documents de succession sont essentiels.",
+      "La carte grise doit être barrée, datée et signée selon la situation.",
+      "Si un héritier conserve le véhicule, une demande de carte grise à son nom peut être nécessaire.",
+    ],
+    sections: [
+      {
+        title: "Première question : conserver ou céder le véhicule ?",
+        paragraphs: [
+          "La première étape consiste à décider si le véhicule reste dans la succession ou s'il est vendu, donné ou détruit. Les pièces à fournir ne sont pas les mêmes selon cette décision.",
+          "Si un héritier souhaite conserver le véhicule, la situation se rapproche d'un changement de titulaire lié à un héritage.",
+        ],
+      },
+      {
+        title: "Si les héritiers vendent ou donnent le véhicule",
+        paragraphs: [
+          "Service-Public indique que lorsque les héritiers ne conservent pas le véhicule, ils n'ont pas nécessairement à faire modifier la carte grise avant de vendre ou donner le véhicule, sous certaines conditions.",
+          "Le dossier de vente doit toutefois être complet : certificat de cession, carte grise, certificat de situation administrative et document lié à la succession.",
+        ],
+        bullets: [
+          "Certificat de cession au nom du ou des héritiers.",
+          "Carte grise barrée avec la mention de vente ou de cession, datée et signée.",
+          "Certificat de situation administrative récent.",
+          "Attestation du notaire, acte de notoriété ou justificatif successoral adapté.",
+        ],
+      },
+      {
+        title: "Si un héritier conserve le véhicule",
+        paragraphs: [
+          "Lorsque le véhicule est conservé par un héritier, une demande de carte grise liée à l'héritage peut être nécessaire. L'objectif est de mettre le certificat d'immatriculation au nom du nouveau titulaire.",
+          "Il faut alors préparer les justificatifs habituels et les documents prouvant la qualité d'héritier ou la répartition du véhicule.",
+        ],
+      },
+      {
+        title: "Les points de blocage fréquents",
+        bullets: [
+          "Tous les héritiers ne sont pas d'accord ou n'ont pas signé les documents nécessaires.",
+          "La carte grise originale est absente ou illisible.",
+          "Le véhicule a circulé après le décès alors que le dossier n'est pas régularisé.",
+          "Le contrôle technique n'est pas adapté à la vente ou à la nouvelle demande.",
+          "Le document successoral ne mentionne pas clairement le véhicule ou les héritiers.",
+        ],
+      },
+      {
+        title: "Quand se faire accompagner ?",
+        paragraphs: [
+          "Les dossiers de succession peuvent être sensibles car ils touchent à la fois l'état civil, la propriété du véhicule et les signatures des héritiers. Un accompagnement peut aider à vérifier la cohérence des pièces avant le dépôt.",
+        ],
+      },
+    ],
+    internalLinks: [
+      { label: "Succession et héritage", href: "/succession-heritage" },
+      { label: "Cession de véhicule", href: "/cession-vehicule" },
+      { label: "Carte grise en ligne", href: "/carte-grise" },
+    ],
+    sourceLinks: [
+      { label: "Service-Public : hériter d'un véhicule immatriculé en France", href: "https://www.service-public.fr/particuliers/vosdroits/F1480" },
+      { label: "Service-Public : les héritiers ne conservent pas le véhicule", href: "https://www.service-public.fr/particuliers/vosdroits/F36517/0_0_1_0_0?idFicheParent=F1480" },
+      { label: "Service-Public : demander une carte grise d'un véhicule faisant l'objet d'un héritage", href: "https://www.service-public.fr/particuliers/vosdroits/R49259" },
+    ],
+  },
 ]
 
 export const publishedNewsArticles = newsArticles
