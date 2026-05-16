@@ -805,6 +805,755 @@ export const newsArticles: NewsArticle[] = [
       { label: "Service-Public : demander une carte grise d'un véhicule faisant l'objet d'un héritage", href: "https://www.service-public.fr/particuliers/vosdroits/R49259" },
     ],
   },
+  {
+    slug: "quitus-fiscal-incomplet-refuse",
+    title: "Quitus fiscal incomplet ou refusé : les points à contrôler",
+    metaTitle: "Quitus fiscal refusé : documents à vérifier",
+    metaDescription:
+      "Quitus fiscal incomplet, refusé ou retardé : vérifiez facture, carte grise étrangère, identité, TVA, mandat et département compétent.",
+    h1: "Quitus fiscal incomplet ou refusé : les points à contrôler",
+    category: "Import et fiscalité",
+    dateLabel: "Mis à jour le 16 mai 2026",
+    datePublished: "2026-05-16",
+    dateModified: "2026-05-16",
+    excerpt:
+      "Les erreurs fréquentes qui retardent une demande de quitus fiscal pour un véhicule acheté dans l'Union européenne.",
+    intro: [
+      "Le quitus fiscal permet de justifier la situation du véhicule au regard de la TVA lorsqu'il a été acheté dans un autre pays de l'Union européenne.",
+      "Un dossier incomplet, une facture incohérente ou une mauvaise voie de dépôt peut retarder l'immatriculation française du véhicule.",
+      independentDisclaimer,
+    ],
+    takeaways: [
+      "Le quitus fiscal concerne les véhicules achetés dans un pays de l'Union européenne autre que la France.",
+      "Les départements 57, 59, 62 et 67 utilisent une téléprocédure liée à l'ANTS pour les particuliers.",
+      "La facture, la carte grise étrangère et l'identité de l'acheteur doivent être cohérentes.",
+      "Un véhicule neuf au sens fiscal peut entraîner une analyse spécifique de la TVA.",
+    ],
+    sections: [
+      {
+        title: "À quoi sert le quitus fiscal ?",
+        paragraphs: [
+          "Le quitus fiscal est un certificat d'acquisition intracommunautaire. Il indique que le véhicule est en situation régulière au regard de la TVA pour pouvoir demander une carte grise française.",
+          "Il ne remplace pas les autres justificatifs nécessaires à l'immatriculation, comme le certificat de conformité ou la carte grise étrangère.",
+        ],
+      },
+      {
+        title: "Les documents qui bloquent souvent",
+        bullets: [
+          "Facture ou certificat de cession absent, incomplet ou au mauvais nom.",
+          "Carte grise étrangère illisible, incomplète ou en plusieurs parties non fournies.",
+          "Justificatif d'identité ou de domicile non cohérent avec l'acheteur.",
+          "Mandat absent si une personne agit pour le compte de l'acheteur.",
+          "Informations du vendeur étranger incomplètes.",
+        ],
+      },
+      {
+        title: "Attention au véhicule neuf au sens fiscal",
+        paragraphs: [
+          "Un véhicule peut être considéré comme neuf au sens fiscal même s'il a déjà roulé. Les règles tiennent notamment compte de l'âge du véhicule et de son kilométrage.",
+          "Cette situation peut entraîner une vérification particulière de la TVA. Il faut donc éviter de se baser uniquement sur l'expression commerciale véhicule neuf ou véhicule d'occasion.",
+        ],
+      },
+      {
+        title: "Département compétent et téléprocédure",
+        paragraphs: [
+          "Les modalités de demande varient selon le département du domicile de l'acheteur. impots.gouv.fr précise notamment une téléprocédure spécifique pour les particuliers domiciliés dans le Nord, le Pas-de-Calais, la Moselle et le Bas-Rhin.",
+          "Dans les autres départements, la demande est généralement transmise au service des impôts compétent selon les modalités publiées par l'administration fiscale.",
+        ],
+      },
+      {
+        title: "Lien avec la carte grise définitive",
+        paragraphs: [
+          "Sans numéro de quitus ou preuve fiscale adaptée, la demande de carte grise française peut rester bloquée. Il est donc préférable de préparer ce document avant de lancer la demande définitive.",
+        ],
+      },
+    ],
+    internalLinks: [
+      { label: "Quitus fiscal", href: "/quitus-fiscal" },
+      { label: "Véhicules importés", href: "/vehicules-importes" },
+      { label: "Carte grise définitive import", href: "/carte-grise-finale-voiture-importee" },
+    ],
+    sourceLinks: [
+      { label: "Service-Public : obtenir un quitus fiscal", href: "https://www.service-public.fr/particuliers/vosdroits/F179" },
+      { label: "impots.gouv.fr : obtenir un quitus fiscal", href: "https://www.impots.gouv.fr/vous-etes-un-particulier-et-vous-souhaitez-obtenir-un-quitus-fiscal" },
+      { label: "impots.gouv.fr : FAQ quitus fiscal", href: "https://www.impots.gouv.fr/foire-aux-questions-sur-le-quitus-fiscal" },
+    ],
+  },
+  {
+    slug: "vehicule-ue-hors-ue-quitus-846a-coc",
+    title: "Véhicule UE ou hors UE : quitus, 846 A, COC, comment s'y retrouver ?",
+    metaTitle: "Véhicule UE ou hors UE : quitus, 846 A, COC",
+    metaDescription:
+      "Import véhicule UE ou hors UE : comprendre la différence entre quitus fiscal, certificat 846 A et justificatif de conformité COC.",
+    h1: "Véhicule UE ou hors UE : quitus, 846 A, COC, comment s'y retrouver ?",
+    category: "Import et fiscalité",
+    dateLabel: "Mis à jour le 16 mai 2026",
+    datePublished: "2026-05-16",
+    dateModified: "2026-05-16",
+    excerpt:
+      "Un guide simple pour distinguer les justificatifs fiscaux, douaniers et techniques selon l'origine du véhicule.",
+    intro: [
+      "Lorsqu'un véhicule arrive de l'étranger, trois familles de justificatifs peuvent être confondues : le fiscal, le douanier et le technique.",
+      "Le quitus fiscal, le certificat 846 A et le COC ne répondent pas au même besoin. Les mélanger peut créer un dossier incomplet ou incohérent.",
+      independentDisclaimer,
+    ],
+    takeaways: [
+      "Le quitus fiscal concerne les véhicules acquis dans l'Union européenne.",
+      "Le certificat 846 A concerne le dédouanement de véhicules importés hors Union européenne dans certains cas.",
+      "Le COC ou un justificatif équivalent concerne la conformité technique du véhicule.",
+      "Un dossier de carte grise définitive peut demander plusieurs de ces pièces en même temps.",
+    ],
+    sections: [
+      {
+        title: "Quitus fiscal : le justificatif fiscal UE",
+        paragraphs: [
+          "Le quitus fiscal indique que le véhicule acheté dans un autre pays de l'Union européenne est en situation régulière au regard de la TVA.",
+          "Il est demandé pour l'immatriculation française de nombreux véhicules acquis dans l'UE, qu'ils soient neufs ou d'occasion selon la situation.",
+        ],
+      },
+      {
+        title: "Certificat 846 A : le justificatif douanier hors UE",
+        paragraphs: [
+          "Le certificat 846 A est lié au dédouanement. La Douane indique qu'il justifie le paiement des droits et taxes lorsque le véhicule a été importé hors Union européenne dans les situations concernées.",
+          "Il ne remplace pas le certificat de conformité ni les autres pièces administratives du dossier.",
+        ],
+      },
+      {
+        title: "COC ou justificatif de conformité : le volet technique",
+        paragraphs: [
+          "Le certificat de conformité européen, souvent appelé COC, permet d'identifier techniquement le véhicule et sa conformité à un type homologué.",
+          "Selon le véhicule, un autre justificatif peut être demandé : attestation d'identification, réception à titre isolé ou document technique spécifique.",
+        ],
+      },
+      {
+        title: "Tableau de lecture rapide",
+        bullets: [
+          "Véhicule acheté dans l'UE : vérifier le quitus fiscal et le justificatif de conformité.",
+          "Véhicule acheté hors UE : vérifier le dédouanement, le certificat 846 A et la conformité technique.",
+          "Véhicule modifié : vérifier si un COC suffit ou si une procédure DREAL/RTI est nécessaire.",
+          "Carte grise étrangère incomplète : anticiper une demande de pièce complémentaire.",
+        ],
+      },
+      {
+        title: "Pourquoi l'ordre de préparation compte",
+        paragraphs: [
+          "Lancer une carte grise définitive sans avoir clarifié l'origine fiscale, douanière et technique du véhicule peut entraîner une demande complémentaire. Préparer les justificatifs dans le bon ordre limite ce risque.",
+        ],
+      },
+    ],
+    internalLinks: [
+      { label: "Véhicules importés", href: "/vehicules-importes" },
+      { label: "Quitus fiscal", href: "/quitus-fiscal" },
+      { label: "Certificat de conformité COC", href: "/certificat-de-conformite-vehicule" },
+    ],
+    sourceLinks: [
+      { label: "Service-Public : véhicule acheté à l'étranger", href: "https://www.service-public.fr/particuliers/vosdroits/F20992" },
+      { label: "Douane : achat d'un véhicule à l'étranger", href: "https://www.douane.gouv.fr/fiche/importation-par-un-particulier-dun-vehicule-achete-letranger-generalites" },
+      { label: "Douane : certificat de dédouanement 846 A", href: "https://www.douane.gouv.fr/articles/a10757-introduction-d-un-vehicule-achete-dans-l-union-europeenne" },
+    ],
+  },
+  {
+    slug: "coc-attestation-identification-rti",
+    title: "COC, attestation d'identification ou RTI : quel justificatif de conformité ?",
+    metaTitle: "COC, attestation d'identification ou RTI",
+    metaDescription:
+      "Comprendre la différence entre certificat de conformité COC, attestation d'identification et réception à titre isolé pour un véhicule importé.",
+    h1: "COC, attestation d'identification ou RTI : quel justificatif de conformité ?",
+    category: "Conformité véhicule",
+    dateLabel: "Mis à jour le 16 mai 2026",
+    datePublished: "2026-05-16",
+    dateModified: "2026-05-16",
+    excerpt:
+      "Les différences entre COC, attestation d'identification et RTI pour préparer un dossier de véhicule importé.",
+    intro: [
+      "Pour immatriculer certains véhicules importés, il faut prouver que le véhicule peut être identifié techniquement et qu'il respecte les règles applicables.",
+      "Selon le véhicule, le justificatif attendu peut être un certificat de conformité européen, une attestation d'identification ou une réception à titre isolé.",
+      independentDisclaimer,
+    ],
+    takeaways: [
+      "Le COC est lié à la conformité européenne du véhicule.",
+      "L'attestation d'identification peut être utile lorsque le COC n'est pas disponible ou pas suffisant.",
+      "La RTI concerne un véhicule donné et passe par le réseau DREAL/DRIEAT/DEAL selon la région.",
+      "Un véhicule modifié ou non européen peut sortir du parcours COC standard.",
+    ],
+    sections: [
+      {
+        title: "Le certificat de conformité européen COC",
+        paragraphs: [
+          "Le COC est un document technique lié au véhicule et à son homologation européenne. Il permet d'identifier des informations nécessaires à l'immatriculation.",
+          "Il est souvent adapté aux véhicules européens non modifiés, lorsque les données techniques sont cohérentes avec la carte grise étrangère.",
+        ],
+      },
+      {
+        title: "L'attestation d'identification",
+        paragraphs: [
+          "L'attestation d'identification au type communautaire peut être utilisée dans certains dossiers lorsque le COC n'est pas disponible ou lorsque l'administration demande un document technique alternatif.",
+          "Elle ne doit pas être confondue avec une simple attestation commerciale. Sa valeur dépend de l'organisme qui la délivre et du dossier.",
+        ],
+      },
+      {
+        title: "La réception à titre isolé RTI",
+        paragraphs: [
+          "La réception à titre isolé concerne un véhicule donné. Le ministère chargé de l'homologation précise qu'elle peut concerner un véhicule neuf, transformé, importé ou démuni de certificat d'immatriculation.",
+          "Elle est réalisée par les services compétents du réseau DRIEAT, DREAL, DEAL, DEALM ou DGTM selon la région.",
+        ],
+      },
+      {
+        title: "Quand le COC peut ne pas suffire",
+        bullets: [
+          "Véhicule modifié ou transformé.",
+          "Véhicule hors Union européenne ou homologation non européenne.",
+          "Carte grise étrangère incomplète ou incohérente.",
+          "Données techniques manquantes pour l'immatriculation.",
+          "Véhicule nécessitant une vérification spécifique par l'administration.",
+        ],
+      },
+      {
+        title: "Comment éviter un mauvais choix de justificatif ?",
+        paragraphs: [
+          "Avant de commander un document, il faut vérifier l'origine du véhicule, son année, sa marque, sa carte grise étrangère, son état technique et l'existence d'éventuelles modifications.",
+        ],
+      },
+    ],
+    internalLinks: [
+      { label: "Certificat de conformité COC", href: "/certificat-de-conformite-vehicule" },
+      { label: "Véhicules importés", href: "/vehicules-importes" },
+      { label: "Véhicule transformé", href: "/transformation-2-5-places" },
+    ],
+    sourceLinks: [
+      { label: "Ministère Écologie : homologation des véhicules", href: "https://www.ecologie.gouv.fr/politiques-publiques/homologation-vehicules" },
+      { label: "Service-Public : immatriculer un véhicule d'occasion", href: "https://www.service-public.fr/particuliers/vosdroits/F1050" },
+      { label: "Service-Public : véhicule modifié", href: "https://www.service-public.fr/particuliers/vosdroits/F1478" },
+    ],
+  },
+  {
+    slug: "vehicule-transforme-modifier-carte-grise",
+    title: "Véhicule transformé : quand faut-il modifier la carte grise ?",
+    metaTitle: "Véhicule transformé : modifier la carte grise",
+    metaDescription:
+      "Transformation de véhicule : carrosserie, énergie, places, poids, débridage. Comprendre quand actualiser la carte grise.",
+    h1: "Véhicule transformé : quand faut-il modifier le certificat d'immatriculation ?",
+    category: "Cas particuliers",
+    dateLabel: "Mis à jour le 16 mai 2026",
+    datePublished: "2026-05-16",
+    dateModified: "2026-05-16",
+    excerpt:
+      "Les transformations qui peuvent nécessiter une mise à jour de la carte grise et parfois une RTI.",
+    intro: [
+      "Une modification technique du véhicule peut rendre la carte grise inexacte. Dans ce cas, le titulaire doit demander l'actualisation des caractéristiques du certificat d'immatriculation.",
+      "Toutes les modifications ne se traitent pas de la même façon : certaines nécessitent un certificat du transformateur, d'autres une réception à titre isolé.",
+      independentDisclaimer,
+    ],
+    takeaways: [
+      "Une modification des caractéristiques techniques inscrites sur la carte grise doit être déclarée.",
+      "Le délai officiel indiqué par Service-Public est d'un mois pour demander l'actualisation.",
+      "Les documents varient selon la transformation : carrosserie, énergie, poids, places, débridage.",
+      "Une RTI DREAL peut être nécessaire selon le cas.",
+    ],
+    sections: [
+      {
+        title: "Quelles transformations sont concernées ?",
+        paragraphs: [
+          "Service-Public vise les transformations qui entraînent un changement des caractéristiques techniques inscrites sur la carte grise.",
+          "Cela peut concerner la carrosserie, le nombre de places, l'énergie, le poids, les dimensions, certaines caractéristiques de sécurité ou le débridage d'une moto dans les conditions prévues.",
+        ],
+      },
+      {
+        title: "Exemples de situations fréquentes",
+        bullets: [
+          "Transformation d'un utilitaire en véhicule particulier.",
+          "Passage de 2 à 5 places ou modification inverse.",
+          "Aménagement en camping-car ou changement de carrosserie.",
+          "Modification du poids à vide ou des masses.",
+          "Débridage d'une moto lorsque le cas est prévu par la réglementation.",
+        ],
+      },
+      {
+        title: "Quels justificatifs prévoir ?",
+        paragraphs: [
+          "Les pièces dépendent de la transformation. Elles peuvent inclure la carte grise, le formulaire de demande, un justificatif d'identité, un justificatif de domicile, un contrôle technique valide, un certificat du professionnel ou un procès-verbal de RTI.",
+          "Il est important de ne pas supposer qu'un simple courrier ou une facture suffit pour modifier les données techniques du titre.",
+        ],
+      },
+      {
+        title: "Lien avec le COC et la RTI",
+        paragraphs: [
+          "Un véhicule transformé peut sortir du cadre d'un COC standard, car le COC décrit le véhicule tel qu'il correspond au type homologué.",
+          "Si la transformation change les caractéristiques techniques, une réception à titre isolé ou un document spécifique peut être demandé.",
+        ],
+      },
+      {
+        title: "Erreurs à éviter",
+        bullets: [
+          "Vendre un véhicule transformé sans mettre à jour les caractéristiques.",
+          "Demander une carte grise classique alors que le genre ou la carrosserie a changé.",
+          "Fournir un contrôle technique non cohérent avec la nouvelle configuration.",
+          "Confondre facture d'aménagement et justificatif d'homologation.",
+        ],
+      },
+    ],
+    internalLinks: [
+      { label: "Transformation 2 à 5 places", href: "/transformation-2-5-places" },
+      { label: "Certificat de conformité COC", href: "/certificat-de-conformite-vehicule" },
+      { label: "Carte grise en ligne", href: "/carte-grise" },
+    ],
+    sourceLinks: [
+      { label: "Service-Public : véhicule modifié et carte grise", href: "https://www.service-public.fr/particuliers/vosdroits/F1478" },
+      { label: "Ministère Écologie : homologation des véhicules", href: "https://www.ecologie.gouv.fr/politiques-publiques/homologation-vehicules" },
+      { label: "France Titres / ANTS : signaler un changement sur le véhicule", href: "https://immatriculation.ants.gouv.fr/demarches-en-ligne/signaler-un-changement-sur-la-situation-de-votre-vehicule" },
+    ],
+  },
+  {
+    slug: "ordre-pieces-carte-grise-definitive-vehicule-importe",
+    title: "Carte grise définitive véhicule importé : ordre des pièces",
+    metaTitle: "Carte grise définitive véhicule importé : ordre des documents",
+    metaDescription:
+      "Véhicule importé : dans quel ordre préparer quitus fiscal, 846 A, COC, contrôle technique et carte grise définitive.",
+    h1: "Véhicule importé : dans quel ordre préparer la carte grise définitive ?",
+    category: "Import véhicule",
+    dateLabel: "Mis à jour le 16 mai 2026",
+    datePublished: "2026-05-16",
+    dateModified: "2026-05-16",
+    excerpt:
+      "Un ordre pratique pour préparer les justificatifs d'un véhicule importé avant la demande de carte grise définitive.",
+    intro: [
+      "L'immatriculation définitive d'un véhicule importé se prépare rarement en une seule pièce. Il faut souvent réunir des justificatifs fiscaux, douaniers, techniques et administratifs.",
+      "Préparer les documents dans le bon ordre limite les blocages et évite de payer ou commander une pièce qui ne correspond pas à la situation réelle du véhicule.",
+      independentDisclaimer,
+    ],
+    takeaways: [
+      "La carte grise étrangère complète est le point de départ du dossier.",
+      "Le document fiscal dépend de l'origine UE ou hors UE du véhicule.",
+      "Le justificatif technique peut être un COC, une attestation ou une RTI selon le cas.",
+      "Le contrôle technique doit être cohérent avec l'âge, la catégorie et l'origine du véhicule.",
+    ],
+    sections: [
+      {
+        title: "Étape 1 : vérifier les documents étrangers",
+        bullets: [
+          "Carte grise étrangère complète, recto verso ou toutes les parties disponibles.",
+          "Identité du vendeur et de l'acheteur cohérente avec facture ou certificat de cession.",
+          "VIN lisible et identique sur les documents.",
+          "Plaques, radiation ou document de circulation selon le pays d'origine.",
+        ],
+      },
+      {
+        title: "Étape 2 : clarifier le volet fiscal ou douanier",
+        paragraphs: [
+          "Pour un véhicule acheté dans l'Union européenne, il faut vérifier le quitus fiscal. Pour un véhicule hors Union européenne, le dédouanement et le certificat 846 A peuvent être nécessaires.",
+          "Cette étape doit être clarifiée avant la demande définitive, car elle conditionne l'acceptation du dossier.",
+        ],
+      },
+      {
+        title: "Étape 3 : préparer le justificatif de conformité",
+        paragraphs: [
+          "Le certificat de conformité européen peut suffire pour certains véhicules européens non modifiés. Dans d'autres cas, une attestation d'identification ou une réception à titre isolé peut être nécessaire.",
+        ],
+      },
+      {
+        title: "Étape 4 : vérifier le contrôle technique",
+        paragraphs: [
+          "Le contrôle technique dépend de l'âge du véhicule, de sa catégorie et des règles applicables. Un contrôle étranger peut parfois être accepté dans certaines conditions, mais il doit être cohérent avec le dossier.",
+        ],
+      },
+      {
+        title: "Étape 5 : déposer la demande définitive",
+        bullets: [
+          "Identité et domicile du demandeur.",
+          "Assurance et permis correspondant à la catégorie du véhicule.",
+          "Ancien certificat d'immatriculation étranger.",
+          "Justificatif fiscal ou douanier.",
+          "Justificatif technique de conformité.",
+          "Contrôle technique si nécessaire.",
+        ],
+      },
+    ],
+    internalLinks: [
+      { label: "Carte grise définitive import", href: "/carte-grise-finale-voiture-importee" },
+      { label: "Véhicules importés", href: "/vehicules-importes" },
+      { label: "CPI WW", href: "/cpi-ww" },
+    ],
+    sourceLinks: [
+      { label: "Service-Public : immatriculer un véhicule d'occasion", href: "https://www.service-public.fr/particuliers/vosdroits/F1050" },
+      { label: "Service-Public : véhicule acheté à l'étranger", href: "https://www.service-public.fr/particuliers/vosdroits/F20992" },
+      { label: "France Titres / ANTS : immatriculation", href: "https://immatriculation.ants.gouv.fr/" },
+    ],
+  },
+  {
+    slug: "achat-vehicule-etranger-documents-vigilance",
+    title: "Acheter un véhicule étranger : les documents à vérifier avant paiement",
+    metaTitle: "Achat véhicule étranger : documents à vérifier",
+    metaDescription:
+      "Avant d'acheter un véhicule étranger, vérifiez carte grise, VIN, facture, plaques, fiscalité, douane, conformité et contrôle technique.",
+    h1: "Achat d'un véhicule étranger : points de vigilance avant de déposer un dossier",
+    category: "Import véhicule",
+    dateLabel: "Mis à jour le 16 mai 2026",
+    datePublished: "2026-05-16",
+    dateModified: "2026-05-16",
+    excerpt:
+      "Les vérifications utiles avant d'acheter un véhicule étranger et de préparer son immatriculation française.",
+    intro: [
+      "Avant de payer un véhicule immatriculé à l'étranger, il est utile de vérifier les documents disponibles. Certaines erreurs ne se découvrent qu'au moment de la carte grise française, quand il est déjà difficile de corriger le dossier.",
+      "Cette checklist aide à repérer les points de vigilance avant la demande de quitus, de COC, de CPI WW ou de carte grise définitive.",
+      independentDisclaimer,
+    ],
+    takeaways: [
+      "La carte grise étrangère complète est indispensable dans la plupart des dossiers.",
+      "Le VIN doit être cohérent entre véhicule, carte grise et facture.",
+      "L'origine UE ou hors UE change les justificatifs fiscaux ou douaniers.",
+      "Un véhicule modifié peut nécessiter une procédure de conformité plus lourde.",
+    ],
+    sections: [
+      {
+        title: "Vérifier la carte grise étrangère",
+        bullets: [
+          "Toutes les parties du certificat étranger sont disponibles.",
+          "Le vendeur est cohérent avec le document de propriété.",
+          "Le VIN et l'immatriculation correspondent au véhicule.",
+          "Aucune mention bloquante n'est visible sans explication.",
+        ],
+      },
+      {
+        title: "Contrôler la facture ou le certificat de cession",
+        paragraphs: [
+          "Le document d'achat doit identifier clairement le vendeur, l'acheteur, le véhicule, le prix et la date. Il doit être cohérent avec la carte grise étrangère.",
+          "Une facture au mauvais nom ou un vendeur différent du titulaire étranger peut entraîner des demandes de justificatifs complémentaires.",
+        ],
+      },
+      {
+        title: "Clarifier l'origine fiscale et douanière",
+        bullets: [
+          "Pays de l'Union européenne : vérifier la nécessité du quitus fiscal.",
+          "Pays hors Union européenne : vérifier le dédouanement et le certificat 846 A.",
+          "Suisse et Royaume-Uni : anticiper les différences fiscales, douanières et techniques.",
+          "DOM-COM : vérifier les règles de douane applicables selon la situation.",
+        ],
+      },
+      {
+        title: "Anticiper la conformité technique",
+        paragraphs: [
+          "Un véhicule européen non modifié peut être éligible à un COC standard. Un véhicule modifié, transformé ou importé hors UE peut nécessiter une attestation ou une RTI.",
+          "Il vaut mieux vérifier ce point avant l'achat lorsque le véhicule présente une transformation, une origine complexe ou une carte grise étrangère incomplète.",
+        ],
+      },
+      {
+        title: "Questions à poser avant paiement",
+        bullets: [
+          "Le vendeur dispose-t-il de la carte grise complète ?",
+          "Le véhicule a-t-il été modifié techniquement ?",
+          "Le contrôle technique est-il disponible et cohérent ?",
+          "Les plaques étrangères sont-elles encore valides pour circuler ?",
+          "Le vendeur peut-il fournir une facture ou un certificat de cession complet ?",
+        ],
+      },
+    ],
+    internalLinks: [
+      { label: "Véhicules importés", href: "/vehicules-importes" },
+      { label: "Certificat de conformité COC", href: "/certificat-de-conformite-vehicule" },
+      { label: "Carte grise définitive import", href: "/carte-grise-finale-voiture-importee" },
+    ],
+    sourceLinks: [
+      { label: "Service-Public : véhicule acheté à l'étranger", href: "https://www.service-public.fr/particuliers/vosdroits/F20992" },
+      { label: "Douane : importer un véhicule acheté à l'étranger", href: "https://www.douane.gouv.fr/fiche/importation-par-un-particulier-dun-vehicule-achete-letranger-generalites" },
+      { label: "Service-Public : immatriculer un véhicule d'occasion", href: "https://www.service-public.fr/particuliers/vosdroits/F1050" },
+    ],
+  },
+  {
+    slug: "declaration-achat-recepisse-professionnel",
+    title: "Déclaration d'achat : à quoi sert le récépissé pour un professionnel ?",
+    metaTitle: "Déclaration d'achat véhicule : rôle du récépissé",
+    metaDescription:
+      "Professionnels auto : comprendre la déclaration d'achat, le rôle du récépissé, la chaîne de propriété et les erreurs à éviter.",
+    h1: "Déclaration d'achat : à quoi sert le récépissé pour un professionnel ?",
+    category: "Professionnels auto",
+    dateLabel: "Mis à jour le 16 mai 2026",
+    datePublished: "2026-05-16",
+    dateModified: "2026-05-16",
+    excerpt:
+      "Pourquoi la déclaration d'achat sécurise la reprise ou l'achat d'un véhicule par un professionnel avant revente.",
+    intro: [
+      "La déclaration d'achat concerne les professionnels de l'automobile lorsqu'ils achètent ou reprennent un véhicule destiné à être revendu.",
+      "Elle permet d'inscrire l'achat dans la chaîne administrative sans demander immédiatement une carte grise au nom du professionnel, lorsque la situation le permet.",
+      independentDisclaimer,
+    ],
+    takeaways: [
+      "La déclaration d'achat concerne principalement les professionnels de l'automobile.",
+      "Le récépissé sert à justifier l'enregistrement administratif de l'achat.",
+      "La chaîne vendeur professionnel acquéreur final doit rester cohérente.",
+      "Une erreur dans la déclaration peut bloquer la carte grise du futur acheteur.",
+    ],
+    sections: [
+      {
+        title: "Qu'est-ce qu'une déclaration d'achat ?",
+        paragraphs: [
+          "La déclaration d'achat est une formalité utilisée lorsqu'un professionnel achète un véhicule, notamment dans le cadre d'une reprise, d'un achat en stock ou d'une revente.",
+          "Elle ne doit pas être confondue avec une déclaration de cession classique entre particuliers ni avec une demande de carte grise au nom de l'acquéreur final.",
+        ],
+      },
+      {
+        title: "À quoi sert le récépissé ?",
+        paragraphs: [
+          "Le récépissé permet de matérialiser l'enregistrement de la déclaration d'achat. Il peut être utile pour prouver que le professionnel est intervenu dans la chaîne de propriété du véhicule.",
+          "Lors de la revente, les informations doivent permettre de relier correctement l'ancien titulaire, le professionnel et le nouvel acquéreur.",
+        ],
+      },
+      {
+        title: "Les documents à vérifier",
+        bullets: [
+          "Ancienne carte grise barrée, datée et signée selon la situation.",
+          "Certificat de cession ou document d'achat cohérent avec le vendeur.",
+          "Identité ou informations professionnelles du vendeur et de l'acheteur professionnel.",
+          "Numéro VIN et immatriculation identiques sur les documents.",
+          "Certificat de situation administrative lorsque nécessaire.",
+        ],
+      },
+      {
+        title: "Les erreurs qui bloquent la revente",
+        bullets: [
+          "Déclaration réalisée au mauvais nom professionnel.",
+          "Informations du véhicule mal saisies.",
+          "Vendeur différent de celui figurant sur la carte grise sans justificatif.",
+          "Absence de continuité entre achat professionnel et revente.",
+          "Confusion entre déclaration d'achat, déclaration de cession et destruction VHU.",
+        ],
+      },
+      {
+        title: "Professionnel habilité et accompagnement",
+        paragraphs: [
+          "Service-Public rappelle qu'un professionnel de l'automobile habilité peut se charger de certaines démarches liées à la carte grise, dont la déclaration de l'achat ou de la cession d'un véhicule.",
+          "Bureau Immatriculation peut accompagner la préparation de ces dossiers, mais ne se substitue pas aux obligations propres aux professionnels.",
+        ],
+      },
+    ],
+    internalLinks: [
+      { label: "Déclaration d'achat", href: "/declaration-achat" },
+      { label: "Cession de véhicule", href: "/cession-vehicule" },
+      { label: "Code de cession et Simplimmat", href: "/actualites/code-cession-certificat-cession-simplimmat" },
+    ],
+    sourceLinks: [
+      { label: "Service-Public : professionnel automobile et carte grise", href: "https://www.service-public.fr/particuliers/vosdroits/F20324" },
+      { label: "Service-Public : vendre ou donner son véhicule", href: "https://www.service-public.fr/particuliers/vosdroits/F1707" },
+      { label: "France Titres / ANTS : immatriculation", href: "https://immatriculation.ants.gouv.fr/" },
+    ],
+  },
+  {
+    slug: "renouvellement-permis-points-bloquants",
+    title: "Renouvellement du permis : les points qui bloquent souvent un dossier",
+    metaTitle: "Renouvellement permis : e-photo, ADCS, suivi",
+    metaDescription:
+      "Renouvellement du permis : e-photo, justificatif, adresse, erreur sur titre, ADCS, suivi d'envoi et cas de visite médicale.",
+    h1: "Renouvellement du permis : les points qui bloquent souvent un dossier",
+    category: "Permis de conduire",
+    dateLabel: "Mis à jour le 16 mai 2026",
+    datePublished: "2026-05-16",
+    dateModified: "2026-05-16",
+    excerpt:
+      "Les erreurs fréquentes qui ralentissent une demande de renouvellement de permis de conduire.",
+    intro: [
+      "Une demande de renouvellement de permis peut être ralentie par une e-photo non conforme, un justificatif incomplet, une adresse imprécise ou une situation mal sélectionnée.",
+      "Selon le motif du renouvellement, les pièces et les contrôles ne sont pas les mêmes : perte, vol, détérioration, erreur sur titre ou catégorie nécessitant une visite médicale.",
+      independentDisclaimer,
+    ],
+    takeaways: [
+      "L'e-photo doit être récente, conforme et liée à une signature exploitable.",
+      "L'adresse doit permettre l'expédition du titre.",
+      "Une erreur sur un permis reçu récemment ne se traite pas comme une détérioration ancienne.",
+      "Certains permis ou catégories peuvent nécessiter un avis médical.",
+    ],
+    sections: [
+      {
+        title: "L'e-photo ou photo-signature",
+        paragraphs: [
+          "La photo-signature numérique est souvent un point de blocage. Si le code e-photo est incorrect, expiré, déjà utilisé de manière incompatible ou si la photo n'est pas conforme, la demande peut être retardée.",
+          "Il faut conserver le code exact remis par le photographe ou la cabine agréée, et vérifier que la signature est bien associée.",
+        ],
+      },
+      {
+        title: "Adresse et suivi d'envoi",
+        paragraphs: [
+          "Le permis est envoyé à l'adresse indiquée dans la demande. Une adresse incomplète, un nom absent de la boîte aux lettres ou une erreur de saisie peuvent compliquer la réception.",
+          "Service-Public propose des informations pour suivre l'avancement d'une demande et l'envoi du permis.",
+        ],
+      },
+      {
+        title: "Erreur sur un permis reçu",
+        paragraphs: [
+          "Une erreur constatée sur un permis reçu récemment peut relever d'une démarche de signalement spécifique. Service-Public précise que ce téléservice ne s'applique pas à toutes les situations.",
+          "Si le permis est ancien, détérioré ou si le délai prévu est dépassé, il peut falloir utiliser une autre démarche.",
+        ],
+      },
+      {
+        title: "ADCS et droit à conduire",
+        paragraphs: [
+          "L'attestation de droits à conduire sécurisé peut être utile pendant certaines démarches, mais elle ne remplace pas le permis définitif.",
+          "Ses conditions d'utilisation et sa validité doivent être vérifiées selon le motif de la demande et le pays dans lequel vous conduisez.",
+        ],
+      },
+      {
+        title: "Cas avec visite médicale ou catégorie spécifique",
+        bullets: [
+          "Permis poids lourd ou catégorie soumise à renouvellement périodique.",
+          "Suspension, annulation ou invalidation selon la situation.",
+          "Avis médical ou formulaire spécifique incomplet.",
+          "Documents médicaux non signés ou non cachetés lorsque requis.",
+        ],
+      },
+    ],
+    internalLinks: [
+      { label: "Permis de conduire", href: "/permis-de-conduire" },
+      { label: "Permis perdu, volé ou détérioré", href: "/actualites/permis-perdu-vole-deteriore" },
+    ],
+    sourceLinks: [
+      { label: "Service-Public : suivre une demande de permis", href: "https://www.service-public.fr/particuliers/vosdroits/F33352" },
+      { label: "Service-Public : signaler une erreur sur un permis", href: "https://www.service-public.fr/particuliers/vosdroits/F173" },
+      { label: "France Titres / ANTS : permis de conduire", href: "https://permisdeconduire.ants.gouv.fr/" },
+    ],
+  },
+  {
+    slug: "documents-carte-grise-verifications-avant-depot",
+    title: "Documents carte grise : les vérifications avant dépôt",
+    metaTitle: "Documents carte grise : vérifications avant dépôt",
+    metaDescription:
+      "Avant de déposer une demande de carte grise, vérifiez identité, domicile, cession, contrôle technique, assurance, permis et mandat.",
+    h1: "Carte grise d'occasion : les documents à vérifier avant de déposer le dossier",
+    category: "Carte grise",
+    dateLabel: "Mis à jour le 16 mai 2026",
+    datePublished: "2026-05-16",
+    dateModified: "2026-05-16",
+    excerpt:
+      "Une checklist utile pour préparer un dossier de carte grise avant dépôt et réduire le risque de demande complémentaire.",
+    intro: [
+      "La plupart des blocages de carte grise viennent d'un document absent, illisible ou incohérent avec les autres pièces du dossier.",
+      "Avant de déposer une demande, il est utile de vérifier chaque justificatif : identité, domicile, cession, contrôle technique, assurance, permis et mandat.",
+      independentDisclaimer,
+    ],
+    takeaways: [
+      "Le demandeur doit pouvoir justifier son identité et son domicile.",
+      "La cession doit être cohérente avec l'ancienne carte grise.",
+      "Le contrôle technique doit être valide lorsque le véhicule y est soumis.",
+      "Un professionnel doit être mandaté avec le Cerfa adapté.",
+    ],
+    sections: [
+      {
+        title: "Identité et domicile",
+        bullets: [
+          "Pièce d'identité lisible et en cours de validité selon les règles applicables.",
+          "Justificatif de domicile de moins de 6 mois lorsque requis.",
+          "Attestation d'hébergement si le justificatif n'est pas au nom du demandeur.",
+          "Adresse complète avec bâtiment, étage ou complément si nécessaire.",
+        ],
+      },
+      {
+        title: "Cession et ancienne carte grise",
+        paragraphs: [
+          "Le certificat de cession doit correspondre à l'ancienne carte grise : identité du vendeur, informations du véhicule, date de vente et signatures.",
+          "La carte grise doit être barrée, datée et signée selon la situation. Toute incohérence peut ralentir la demande.",
+        ],
+      },
+      {
+        title: "Contrôle technique",
+        paragraphs: [
+          "Pour les véhicules soumis au contrôle technique, la validité du contrôle est vérifiée au moment du dépôt. Le délai applicable dépend du véhicule et de la présence éventuelle d'une contre-visite.",
+          "Il faut aussi vérifier que le contrôle correspond au véhicule concerné et que le numéro d'immatriculation ou VIN ne crée pas d'incohérence.",
+        ],
+      },
+      {
+        title: "Assurance et permis",
+        paragraphs: [
+          "Service-Public indique que le demandeur doit certifier sur l'honneur avoir une assurance du véhicule et un permis de conduire correspondant à la catégorie du véhicule immatriculé.",
+          "Ces éléments ne remplacent pas les autres justificatifs, mais ils font partie des conditions déclarées au moment de la demande.",
+        ],
+      },
+      {
+        title: "Mandat à un professionnel",
+        paragraphs: [
+          "Lorsqu'un professionnel réalise la démarche pour l'usager, un mandat est nécessaire. Le formulaire Cerfa 13757 permet de mandater un professionnel habilité pour les formalités d'immatriculation.",
+        ],
+      },
+    ],
+    internalLinks: [
+      { label: "Carte grise en ligne", href: "/carte-grise" },
+      { label: "Dossier carte grise bloqué", href: "/actualites/dossier-carte-grise-bloque" },
+      { label: "Cession de véhicule", href: "/cession-vehicule" },
+    ],
+    sourceLinks: [
+      { label: "Service-Public : immatriculer un véhicule d'occasion", href: "https://www.service-public.fr/particuliers/vosdroits/F1050" },
+      { label: "Service-Public : mandat Cerfa 13757", href: "https://www.service-public.fr/particuliers/vosdroits/R1137" },
+      { label: "Service-Public : professionnel habilité carte grise", href: "https://www.service-public.fr/particuliers/vosdroits/F20324" },
+    ],
+  },
+  {
+    slug: "titulaire-cotitulaire-mandataire-carte-grise",
+    title: "Qui peut demander une carte grise : titulaire, cotitulaire, mandataire ?",
+    metaTitle: "Carte grise : titulaire, cotitulaire, mandataire",
+    metaDescription:
+      "Comprendre qui peut demander une carte grise ou un duplicata : titulaire, cotitulaire, mandataire, professionnel habilité, leasing.",
+    h1: "Qui peut demander une carte grise ou un duplicata : titulaire, cotitulaire, mandataire ?",
+    category: "Carte grise",
+    dateLabel: "Mis à jour le 16 mai 2026",
+    datePublished: "2026-05-16",
+    dateModified: "2026-05-16",
+    excerpt:
+      "Un article pour comprendre les rôles du titulaire, du cotitulaire, du mandataire et du professionnel habilité.",
+    intro: [
+      "Une demande de carte grise ou de duplicata peut être bloquée si elle est réalisée par la mauvaise personne ou sans mandat adapté.",
+      "La distinction entre titulaire, cotitulaire, mandataire, professionnel habilité et organisme propriétaire est donc essentielle avant de préparer le dossier.",
+      independentDisclaimer,
+    ],
+    takeaways: [
+      "Le titulaire principal est la personne principalement associée au certificat d'immatriculation.",
+      "Un cotitulaire peut être concerné selon la démarche et les signatures nécessaires.",
+      "Un mandataire agit pour le compte du demandeur avec un mandat.",
+      "Un véhicule en leasing peut impliquer l'organisme propriétaire.",
+    ],
+    sections: [
+      {
+        title: "Le titulaire principal",
+        paragraphs: [
+          "Le titulaire principal est la personne dont le nom figure comme titulaire sur le certificat d'immatriculation. C'est généralement lui qui est au centre des démarches liées au véhicule.",
+          "Lors d'un changement de titulaire, les documents doivent permettre de relier l'ancien titulaire au nouvel acquéreur.",
+        ],
+      },
+      {
+        title: "Le cotitulaire",
+        paragraphs: [
+          "Un cotitulaire peut figurer sur la carte grise. Selon la démarche, sa signature ou ses justificatifs peuvent être nécessaires, notamment lorsqu'une cession ou une modification touche la situation du véhicule.",
+          "L'oubli d'un cotitulaire peut créer une incohérence entre la carte grise et les documents de cession.",
+        ],
+      },
+      {
+        title: "Le mandataire",
+        paragraphs: [
+          "Un mandataire agit pour le compte du demandeur. Lorsqu'il s'agit d'un professionnel habilité, le mandat Cerfa 13757 permet d'effectuer les formalités d'immatriculation.",
+          "Le mandat doit être signé par la bonne personne et correspondre à la démarche réellement effectuée.",
+        ],
+      },
+      {
+        title: "Le professionnel habilité",
+        paragraphs: [
+          "Service-Public précise qu'un professionnel de l'automobile habilité peut se charger de certaines démarches de carte grise. En plus des taxes officielles, il facture librement sa prestation.",
+          "Cette intervention ne rend pas le professionnel officiel : il agit comme intermédiaire ou prestataire habilité selon le cadre applicable.",
+        ],
+      },
+      {
+        title: "Le cas du leasing",
+        paragraphs: [
+          "Lorsque le véhicule est en leasing ou en location avec option d'achat, l'organisme propriétaire peut être impliqué dans certaines démarches.",
+          "Avant de demander un duplicata, une cession ou une modification, il faut vérifier qui est réellement propriétaire ou titulaire du certificat.",
+        ],
+      },
+    ],
+    internalLinks: [
+      { label: "Carte grise en ligne", href: "/carte-grise" },
+      { label: "Duplicata carte grise", href: "/duplicata-carte-grise" },
+      { label: "Duplicata, leasing et mandat", href: "/actualites/duplicata-carte-grise-leasing-cotitulaire-mandat" },
+    ],
+    sourceLinks: [
+      { label: "Service-Public : professionnel automobile et carte grise", href: "https://www.service-public.fr/particuliers/vosdroits/F20324" },
+      { label: "Service-Public : mandat Cerfa 13757", href: "https://www.service-public.fr/particuliers/vosdroits/R1137" },
+      { label: "Service-Public : perte, vol ou détérioration de carte grise", href: "https://www.service-public.fr/particuliers/vosdroits/F1726" },
+    ],
+  },
 ]
 
 export const publishedNewsArticles = newsArticles

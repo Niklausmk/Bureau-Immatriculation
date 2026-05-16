@@ -103,12 +103,12 @@ const publishedArticles = [
 ]
 
 const upcomingTopics = [
-  "COC, attestation d'identification ou RTI : quel justificatif technique fournir ?",
-  "Quitus fiscal : les erreurs fréquentes qui retardent l'immatriculation",
-  "Véhicule transformé : quand faut-il modifier le certificat d'immatriculation ?",
-  "Véhicule UE ou hors UE : quitus, 846 A, COC, comment s'y retrouver ?",
-  "Véhicule importé : dans quel ordre préparer la carte grise définitive ?",
-  "Déclaration d'achat : à quoi sert le récépissé pour un professionnel ?",
+  "Contrôle technique étranger : quand est-il accepté pour une carte grise française ?",
+  "Plaques étrangères expirées : peut-on circuler en France ?",
+  "CPI WW et carte grise définitive : l'ordre des démarches",
+  "Véhicule neuf ou d'occasion acheté dans l'UE : quelles différences fiscales ?",
+  "Permis reçu avec erreur : comment réagir ?",
+  "Professionnels auto : erreurs fréquentes dans une chaîne de revente",
 ]
 
 export default function ActualitesPage() {
