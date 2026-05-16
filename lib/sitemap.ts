@@ -1,3 +1,4 @@
+import { publishedNewsArticles } from "@/lib/news-articles"
 import { serviceLandingPageList } from "@/lib/service-landing-pages"
 
 export type SitemapEntry = {
@@ -447,6 +448,12 @@ export function getSitemapEntries(): SitemapEntry[] {
 
   // News articles that actually exist
   const newsPages = [
+    ...publishedNewsArticles.map((article) => ({
+      url: `${baseUrl}/actualites/${article.slug}`,
+      lastModified: currentDate,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
     {
       url: `${baseUrl}/actualites/certification-iso-9001`,
       lastModified: currentDate,

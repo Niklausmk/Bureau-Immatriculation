@@ -15,6 +15,7 @@ import {
 import BreadcrumbSchema from "../../components/breadcrumb-schema"
 import { Button } from "@/components/ui/button"
 import { companyConfig, siteUrl } from "@/lib/config/company"
+import { publishedNewsArticles } from "@/lib/news-articles"
 
 export const metadata: Metadata = {
   title: "Actualités et conseils démarches automobiles | Bureau Immatriculation",
@@ -84,6 +85,13 @@ const serviceLinks = [
 ] as const
 
 const publishedArticles = [
+  ...publishedNewsArticles.map((article) => ({
+    title: article.title,
+    href: `/actualites/${article.slug}`,
+    category: article.category,
+    date: article.dateLabel,
+    excerpt: article.excerpt,
+  })),
   {
     title: "Notre démarche qualité pour vos dossiers d'immatriculation",
     href: "/actualites/certification-iso-9001",
@@ -95,12 +103,12 @@ const publishedArticles = [
 ]
 
 const upcomingTopics = [
-  "Carte grise d'un véhicule importé : les erreurs qui bloquent le dossier",
   "COC, attestation d'identification ou RTI : quel justificatif technique fournir ?",
   "Quitus fiscal : les erreurs fréquentes qui retardent l'immatriculation",
-  "Plaques étrangères expirées : peut-on circuler en France ?",
-  "Contrôle technique étranger : quand est-il accepté pour une carte grise française ?",
-  "Achat hors Union européenne : certificat 846 A, douane et immatriculation",
+  "Changement d'adresse carte grise impossible : que vérifier ?",
+  "Duplicata carte grise : leasing, cotitulaire, mandat",
+  "Succession : que faire de la carte grise d'un véhicule hérité ?",
+  "Véhicule transformé : quand faut-il modifier le certificat d'immatriculation ?",
 ]
 
 export default function ActualitesPage() {
