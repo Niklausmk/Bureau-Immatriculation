@@ -62,6 +62,7 @@ export function Footer({ contactPhone, address }: { contactPhone?: string; addre
             <ul className="mt-6 space-y-3 text-sm text-slate-300">
               {[
                 ["/guide", "Guide et FAQ"],
+                ["/actualites", "Actualités & conseils"],
                 ["/contact", "Contact"],
                 ["/mentions-legales", "Mentions légales"],
                 ["/conditions-generales-vente", "Conditions générales de vente"],
