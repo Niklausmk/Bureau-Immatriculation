@@ -26,6 +26,14 @@ const expectedFaqQuestions = [
   "Le prix affiché inclut-il toutes les taxes de carte grise ?",
   "Puis-je gérer un véhicule importé en ligne ?",
 ]
+const mojibakePatterns = [
+  "\u00c3",
+  "\u00c2",
+  "\ufffd",
+  "\u00e2\u201a\u00ac",
+  "\u00e2\u20ac\u0153",
+  "\u00e2\u20ac",
+]
 
 function fail(message) {
   failures.push(message)
@@ -138,6 +146,10 @@ function assertArrayEqual(label, actual, expected) {
   }
 }
 
+function hasLikelyMojibake(value) {
+  return mojibakePatterns.some((pattern) => value.includes(pattern))
+}
+
 function getUrlPath(value) {
   try {
     return new URL(value).pathname
@@ -210,7 +222,7 @@ if (html) {
     fail("Homepage must include the crawlable carte grise explanatory section")
   }
 
-  if (/[ÃƒÃ‚ï¿½]/.test(html) || html.includes("ï¿½")) {
+  if (hasLikelyMojibake(html)) {
     fail("Homepage HTML contains likely mojibake")
   }
 
