@@ -8,6 +8,7 @@
     "lint": "next lint",
     "start": "next start",
     "seo:check": "node scripts/seo-deployment-check.mjs",
+    "seo:homepage": "node scripts/verify-homepage-seo.mjs",
     "db:init": "node scripts/init-db.mjs",
     "seed:admin": "node scripts/seed-admin.mjs"
   },
