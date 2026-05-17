@@ -1,6 +1,21 @@
 const baseUrl = (process.env.HOMEPAGE_SEO_BASE_URL || "http://localhost:3005").replace(/\/+$/, "")
 const homepageUrl = `${baseUrl}/`
 const failures = []
+const expectedTitle = "Carte grise en ligne | Bureau Immatriculation"
+const expectedDescription =
+  "Faites votre carte grise en ligne avec Bureau Immatriculation : changement de titulaire, duplicata, adresse, véhicule importé et CPI WW. Devis clair avant paiement."
+const expectedOpenGraphDescription =
+  "Démarrez une carte grise en ligne avec devis clair, accompagnement humain et démarches pour changement de titulaire, duplicata, adresse, import et CPI WW."
+const expectedServiceDescription =
+  "Service privé indépendant de carte grise en ligne pour les démarches d'immatriculation en France."
+const expectedServiceTypes = [
+  "Carte grise en ligne",
+  "Changement de titulaire",
+  "Duplicata carte grise",
+  "Changement d'adresse",
+  "Véhicule importé",
+  "CPI WW",
+]
 
 function fail(message) {
   failures.push(message)
@@ -41,6 +56,16 @@ function getMetaContent(html, name) {
     html,
     "meta",
     (tagAttributes) => tagAttributes.name?.toLowerCase() === name,
+  )
+
+  return attributes?.content || ""
+}
+
+function getMetaPropertyContent(html, property) {
+  const attributes = findTagAttributes(
+    html,
+    "meta",
+    (tagAttributes) => tagAttributes.property?.toLowerCase() === property,
   )
 
   return attributes?.content || ""
@@ -87,6 +112,30 @@ function hasJsonLdType(block, type) {
   return Array.isArray(value) ? value.includes(type) : value === type
 }
 
+function assertEqual(label, actual, expected) {
+  if (actual !== expected) {
+    fail(`${label} is ${actual || "(missing)"}`)
+  }
+}
+
+function assertArrayEqual(label, actual, expected) {
+  if (
+    !Array.isArray(actual) ||
+    actual.length !== expected.length ||
+    actual.some((value, index) => value !== expected[index])
+  ) {
+    fail(`${label} is ${JSON.stringify(actual)}`)
+  }
+}
+
+function getUrlPath(value) {
+  try {
+    return new URL(value).pathname
+  } catch {
+    return value
+  }
+}
+
 let html = ""
 
 try {
@@ -105,23 +154,35 @@ if (html) {
   const lowerHtml = html.toLowerCase()
   const title = getTagContent(html, /<title[^>]*>([\s\S]*?)<\/title>/i)
   const description = getMetaContent(html, "description")
+  const ogTitle = getMetaPropertyContent(html, "og:title")
+  const ogDescription = getMetaPropertyContent(html, "og:description")
+  const ogUrl = getMetaPropertyContent(html, "og:url")
+  const ogSiteName = getMetaPropertyContent(html, "og:site_name")
+  const ogType = getMetaPropertyContent(html, "og:type")
+  const ogLocale = getMetaPropertyContent(html, "og:locale")
+  const ogImage = getMetaPropertyContent(html, "og:image")
+  const ogImageWidth = getMetaPropertyContent(html, "og:image:width")
+  const ogImageHeight = getMetaPropertyContent(html, "og:image:height")
+  const ogImageAlt = getMetaPropertyContent(html, "og:image:alt")
   const canonical = getCanonicalHref(html)
   const h1Matches = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)]
   const jsonLdBlocks = getJsonLdBlocks(html)
   const faqSchema = jsonLdBlocks.find((block) => hasJsonLdType(block, "FAQPage"))
   const serviceSchema = jsonLdBlocks.find((block) => hasJsonLdType(block, "ProfessionalService"))
 
-  if (!title.toLowerCase().includes("carte grise en ligne")) {
-    fail(`Title does not target carte grise en ligne: ${title}`)
-  }
-
-  if (!description.toLowerCase().includes("carte grise en ligne")) {
-    fail(`Meta description does not target carte grise en ligne: ${description}`)
-  }
-
-  if (canonical !== "https://bureau-immatriculation.fr") {
-    fail(`Canonical is ${canonical || "(missing)"}`)
-  }
+  assertEqual("Title", title, expectedTitle)
+  assertEqual("Meta description", description, expectedDescription)
+  assertEqual("Canonical", canonical, "https://bureau-immatriculation.fr")
+  assertEqual("Open Graph title", ogTitle, expectedTitle)
+  assertEqual("Open Graph description", ogDescription, expectedOpenGraphDescription)
+  assertEqual("Open Graph URL", ogUrl, "https://bureau-immatriculation.fr")
+  assertEqual("Open Graph site name", ogSiteName, "Bureau Immatriculation")
+  assertEqual("Open Graph type", ogType, "website")
+  assertEqual("Open Graph locale", ogLocale, "fr_FR")
+  assertEqual("Open Graph image", getUrlPath(ogImage), "/european-car-registration-office-professional.jpg")
+  assertEqual("Open Graph image width", ogImageWidth, "1200")
+  assertEqual("Open Graph image height", ogImageHeight, "630")
+  assertEqual("Open Graph image alt", ogImageAlt, "Bureau Immatriculation - carte grise en ligne")
 
   if (h1Matches.length !== 1) {
     fail(`Expected exactly one H1, found ${h1Matches.length}`)
@@ -141,6 +202,13 @@ if (html) {
 
   if (!serviceSchema) {
     fail("ProfessionalService JSON-LD is missing")
+  } else {
+    assertEqual("ProfessionalService description", serviceSchema.description, expectedServiceDescription)
+    assertEqual("ProfessionalService url", serviceSchema.url, "https://bureau-immatriculation.fr")
+    assertEqual("ProfessionalService area served type", serviceSchema.areaServed?.["@type"], "Country")
+    assertEqual("ProfessionalService area served name", serviceSchema.areaServed?.name, "France")
+    assertEqual("ProfessionalService price range", serviceSchema.priceRange, "€€")
+    assertArrayEqual("ProfessionalService service types", serviceSchema.serviceType, expectedServiceTypes)
   }
 
   if (!faqSchema || !Array.isArray(faqSchema.mainEntity) || faqSchema.mainEntity.length < 7) {
