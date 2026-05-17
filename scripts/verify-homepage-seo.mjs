@@ -16,6 +16,16 @@ const expectedServiceTypes = [
   "Véhicule importé",
   "CPI WW",
 ]
+const expectedFaqQuestions = [
+  "Comment faire une carte grise en ligne ?",
+  "Quels documents faut-il pour un changement de titulaire ?",
+  "Combien de temps prend une carte grise en ligne ?",
+  "Que faire si ma carte grise est perdue ou volée ?",
+  "Le service de carte grise en ligne est-il disponible partout en France ?",
+  "Bureau Immatriculation est-il le site officiel de l'ANTS ?",
+  "Le prix affiché inclut-il toutes les taxes de carte grise ?",
+  "Puis-je gérer un véhicule importé en ligne ?",
+]
 
 function fail(message) {
   failures.push(message)
@@ -196,7 +206,11 @@ if (html) {
     fail("Homepage must explain service fees versus official taxes")
   }
 
-  if (/[ÃÂ�]/.test(html) || html.includes("�")) {
+  if (!lowerHtml.includes("une démarche guidée, du devis au dossier complet")) {
+    fail("Homepage must include the crawlable carte grise explanatory section")
+  }
+
+  if (/[ÃƒÃ‚ï¿½]/.test(html) || html.includes("ï¿½")) {
     fail("Homepage HTML contains likely mojibake")
   }
 
@@ -213,6 +227,12 @@ if (html) {
 
   if (!faqSchema || !Array.isArray(faqSchema.mainEntity) || faqSchema.mainEntity.length < 7) {
     fail("FAQPage JSON-LD must include at least 7 homepage FAQ entries")
+  } else {
+    assertArrayEqual(
+      "FAQPage JSON-LD questions",
+      faqSchema.mainEntity.map((entry) => entry.name),
+      expectedFaqQuestions,
+    )
   }
 }
 

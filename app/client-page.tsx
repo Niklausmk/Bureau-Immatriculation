@@ -14,39 +14,49 @@ const homepageFaqs = [
   {
     question: "Comment faire une carte grise en ligne ?",
     answer:
-      "Vous choisissez votre démarche, renseignez les informations nécessaires, puis transmettez vos documents. Bureau Immatriculation vérifie votre dossier et vous accompagne jusqu'à la finalisation.",
+      "Vous sélectionnez votre démarche, renseignez les informations du véhicule, puis transmettez les documents demandés. Bureau Immatriculation vérifie votre dossier et vous accompagne jusqu'à la finalisation de la demande.",
   },
   {
     question: "Quels documents faut-il pour un changement de titulaire ?",
     answer:
-      "Les documents varient selon votre situation, mais il faut généralement l'ancienne carte grise, un justificatif d'identité, un justificatif de domicile, le certificat de cession et le contrôle technique si le véhicule est concerné.",
+      "Les documents varient selon votre situation. Il faut généralement l'ancienne carte grise, une pièce d'identité, un justificatif de domicile, le certificat de cession et le contrôle technique si le véhicule est concerné.",
   },
   {
-    question: "Combien de temps prend le traitement ?",
+    question: "Combien de temps prend une carte grise en ligne ?",
     answer:
-      "Le traitement peut démarrer après réception d'un dossier complet. Les délais dépendent de la démarche, des documents transmis et des délais administratifs.",
+      "Le traitement peut démarrer après réception d'un dossier complet. Les délais dépendent de la démarche, de la qualité des documents transmis et des délais administratifs applicables.",
   },
   {
     question: "Que faire si ma carte grise est perdue ou volée ?",
     answer:
-      "Vous pouvez demander un duplicata. Bureau Immatriculation vous indique les documents nécessaires et vous accompagne dans la constitution du dossier.",
+      "Vous pouvez demander un duplicata de carte grise. Le formulaire vous oriente vers les pièces nécessaires, puis l'équipe vérifie le dossier avant traitement.",
   },
   {
-    question: "Le service est-il disponible partout en France ?",
+    question: "Le service de carte grise en ligne est-il disponible partout en France ?",
     answer:
-      "Oui, le service est réalisé à distance et peut accompagner les usagers dans toute la France, selon les démarches disponibles.",
+      "Oui. Le service est réalisé à distance et peut accompagner les usagers en France pour les démarches disponibles sur le site.",
   },
   {
     question: "Bureau Immatriculation est-il le site officiel de l'ANTS ?",
     answer:
-      "Non. Bureau Immatriculation est un service privé indépendant. Des frais de prestation peuvent s'ajouter aux taxes et redevances officielles.",
+      "Non. Bureau Immatriculation est un service privé indépendant. Des frais de prestation peuvent s'ajouter aux taxes et redevances officielles liées au certificat d'immatriculation.",
+  },
+  {
+    question: "Le prix affiché inclut-il toutes les taxes de carte grise ?",
+    answer:
+      "Le site présente les frais de prestation Bureau Immatriculation et les montants connus avant validation. Selon la démarche, des taxes et redevances officielles peuvent s'ajouter au coût final.",
+  },
+  {
+    question: "Puis-je gérer un véhicule importé en ligne ?",
+    answer:
+      "Oui, certaines démarches liées aux véhicules importés peuvent être préparées en ligne, notamment le quitus fiscal, le certificat de conformité, le CPI WW ou la carte grise définitive selon votre situation.",
   },
 ]
 
 export default function ClientPage({ trustpilotSummary }: { trustpilotSummary?: ReactNode }) {
   const trustItems = [
     isSivApprovalVerified ? "Agréé SIV" : "Accompagnement carte grise en ligne",
-    "Traitement 24-48h après dossier complet",
+    "Traitement après dossier complet",
     "Paiement sécurisé",
     "Accompagnement par téléphone",
   ]
@@ -74,6 +84,42 @@ export default function ClientPage({ trustpilotSummary }: { trustpilotSummary?: 
       />
 
       <HomepageServicesSection className="bg-slate-50 py-20" />
+
+      <section className="bg-white px-4 py-16">
+        <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">Carte grise en ligne</p>
+            <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950 lg:text-4xl">
+              Une démarche guidée, du devis au dossier complet
+            </h2>
+            <p className="mt-4 text-lg leading-8 text-slate-600">
+              Bureau Immatriculation accompagne les particuliers et professionnels pour préparer une carte grise en
+              ligne, vérifier les pièces utiles et suivre les étapes avant traitement administratif.
+            </p>
+          </div>
+          <div className="grid gap-4">
+            {[
+              {
+                title: "Choisir la bonne démarche",
+                text: "Changement de titulaire, duplicata, changement d'adresse, véhicule importé ou CPI WW : le parcours commence par la situation du véhicule.",
+              },
+              {
+                title: "Préparer les documents",
+                text: "Le dossier peut demander une pièce d'identité, un justificatif de domicile, l'ancienne carte grise, une cession, un contrôle technique ou des documents d'import selon le cas.",
+              },
+              {
+                title: "Comprendre le prix",
+                text: "Le devis distingue les frais de prestation du service privé. Des taxes et redevances officielles peuvent s'ajouter selon la démarche et le véhicule.",
+              },
+            ].map((item) => (
+              <article key={item.title} className="rounded-lg border border-slate-200 bg-slate-50 p-5">
+                <h3 className="text-lg font-bold text-slate-950">{item.title}</h3>
+                <p className="mt-2 text-sm leading-7 text-slate-700">{item.text}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <section className="bg-white px-4 py-20">
         <div className="mx-auto max-w-5xl">
@@ -118,7 +164,8 @@ export default function ClientPage({ trustpilotSummary }: { trustpilotSummary?: 
           <div>
             <h2 className="text-3xl font-black">Besoin d'aide avant de démarrer ?</h2>
             <p className="mt-3 max-w-2xl text-slate-300">
-              Un conseiller Bureau Immatriculation peut vous rappeler pour vérifier la démarche adaptée, les documents à préparer et les frais applicables.
+              Un conseiller Bureau Immatriculation peut vous rappeler pour vérifier la démarche adaptée, les documents à
+              préparer et les frais applicables.
             </p>
           </div>
           <CallbackButton source="homepage_final" size="lg" className="bg-amber-300 text-slate-950 hover:bg-amber-200">
