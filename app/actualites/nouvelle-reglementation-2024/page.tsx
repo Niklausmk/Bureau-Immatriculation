@@ -47,7 +47,7 @@ export default function NouvelleReglementation2024Page() {
       "name": "Bureau Immatriculation",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://bureau-immatriculation.fr/logo.png"
+        "url": "https://bureau-immatriculation.fr/icon-512x512.png"
       }
     },
     "datePublished": "2024-01-15",

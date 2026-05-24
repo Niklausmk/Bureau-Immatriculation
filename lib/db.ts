@@ -38,11 +38,19 @@ export async function ensureSchema() {
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS stripe_payment_intent_id TEXT;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS paid_at TIMESTAMPTZ;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS pending_payment_internal_notified_at TIMESTAMPTZ;
-    ALTER TABLE orders ADD COLUMN IF NOT EXISTS order_status TEXT NOT NULL DEFAULT 'in_progress';
-    ALTER TABLE orders ALTER COLUMN order_status SET DEFAULT 'in_progress';
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS order_status TEXT NOT NULL DEFAULT 'waiting_payment';
+    ALTER TABLE orders ALTER COLUMN order_status SET DEFAULT 'waiting_payment';
     UPDATE orders
-    SET order_status = 'in_progress'
-    WHERE order_status IS NULL OR order_status <> 'completed';
+    SET order_status = CASE
+      WHEN COALESCE(payment_status, 'pending') <> 'paid' THEN 'waiting_payment'
+      WHEN order_status = 'completed' THEN 'document_sent_to_client'
+      WHEN order_status IN ('waiting_payment', 'paid', 'sent_to_provider', 'waiting_tax_payment', 'document_sent_to_client') THEN order_status
+      ELSE 'paid'
+    END
+    WHERE order_status IS NULL
+       OR order_status IN ('in_progress', 'completed')
+       OR COALESCE(payment_status, 'pending') <> 'paid'
+       OR order_status NOT IN ('waiting_payment', 'paid', 'sent_to_provider', 'waiting_tax_payment', 'document_sent_to_client');
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS priority TEXT NOT NULL DEFAULT 'normal';
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS is_draft BOOLEAN NOT NULL DEFAULT FALSE;
@@ -104,6 +112,22 @@ export async function ensureSchema() {
       message TEXT NOT NULL,
       metadata JSONB,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS order_generated_documents (
+      id UUID PRIMARY KEY,
+      order_id UUID NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+      kind TEXT NOT NULL,
+      filename TEXT NOT NULL,
+      file_path TEXT NOT NULL,
+      mime_type TEXT NOT NULL,
+      page_count INTEGER NOT NULL DEFAULT 0,
+      size_bytes INTEGER NOT NULL DEFAULT 0,
+      warnings JSONB,
+      generated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      sent_at TIMESTAMPTZ,
+      sent_to TEXT,
+      UNIQUE(order_id, kind)
     );
   `)
 }

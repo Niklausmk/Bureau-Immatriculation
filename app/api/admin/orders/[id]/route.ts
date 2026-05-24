@@ -1,7 +1,14 @@
 import { revalidatePath } from "next/cache"
 import { NextResponse } from "next/server"
 
-import { getOrderPriorityLabel, getOrderStatusLabel, isOrderPriority, isOrderStatus, normalizeOrderStatus } from "@/lib/admin"
+import {
+  canUseWaitingTaxPaymentStatus,
+  getOrderPriorityLabel,
+  getOrderStatusLabel,
+  isOrderPriority,
+  isOrderStatus,
+  normalizeOrderStatus,
+} from "@/lib/admin"
 import { requireAdminSession, insertOrderActivity } from "@/lib/admin-server"
 import { ensureSchema, getPool } from "@/lib/db"
 import { deleteStoredOrderFiles } from "@/lib/storage"
@@ -116,6 +123,14 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
       if (!isOrderStatus(nextOrder.order_status)) {
         await client.query("ROLLBACK")
         return NextResponse.json({ error: "Statut interne invalide." }, { status: 400 })
+      }
+
+      if (
+        nextOrder.order_status === "waiting_tax_payment" &&
+        !canUseWaitingTaxPaymentStatus(nextOrder.service_type || currentOrder.service_type)
+      ) {
+        await client.query("ROLLBACK")
+        return NextResponse.json({ error: "Ce statut est reserve aux dossiers carte grise." }, { status: 400 })
       }
 
       if (!isOrderPriority(nextOrder.priority)) {

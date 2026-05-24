@@ -38,7 +38,7 @@ assert(
 
 assert(
   sources.footer.includes('"/vehicules-importes"') &&
-    sources.footer.includes('"/certificat-provisoire"') &&
+    sources.footer.includes('"/cpi-ww"') &&
     sources.footer.includes('"/conditions-generales-vente"') &&
     sources.footer.includes('"/politique-confidentialite"'),
   "Footer must link important orphan service/legal pages."

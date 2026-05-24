@@ -39,6 +39,10 @@ type TrustpilotBusinessUnitResponse = {
 }
 
 const reviewCountFormatter = new Intl.NumberFormat("fr-FR")
+const trustScoreFormatter = new Intl.NumberFormat("fr-FR", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+})
 const trustpilotRevalidateSeconds = 60 * 60
 
 function numberOrUndefined(value: unknown) {
@@ -137,9 +141,18 @@ export function getTrustpilotDisplayContent(
   displayMode = companyConfig.trustpilot.displayMode,
 ): TrustpilotDisplayContent {
   const total = stats.reviewCount
+  const trustScore = stats.trustScore
   const fiveStarCount = stats.starDistribution?.five
   const hasDistribution = Boolean(stats.starDistribution)
   const allReviewsAreFiveStars = Boolean(total && total > 0 && hasDistribution && fiveStarCount === total)
+
+  if (trustScore && total && total > 0) {
+    return {
+      headline: `TrustScore ${trustScoreFormatter.format(trustScore)}/5 sur Trustpilot`,
+      supportingText: `${reviewCountFormatter.format(total)} avis clients publiés sur notre profil Trustpilot.`,
+      allReviewsAreFiveStars,
+    }
+  }
 
   if (displayMode === "fiveStarReviews" && allReviewsAreFiveStars && total) {
     return {

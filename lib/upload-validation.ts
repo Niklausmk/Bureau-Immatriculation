@@ -7,6 +7,8 @@ type SupportedUploadMimeType =
   | "image/png"
   | "image/webp"
   | "image/avif"
+  | "image/tiff"
+  | "image/bmp"
   | "image/heic"
   | "image/heif"
   | "application/zip"
@@ -51,6 +53,14 @@ function inferMimeTypeFromBytes(bytes: Uint8Array): SupportedUploadMimeType | nu
 
   if (startsWithBytes(bytes, [0xff, 0xd8, 0xff])) {
     return "image/jpeg"
+  }
+
+  if (startsWithBytes(bytes, [0x42, 0x4d])) {
+    return "image/bmp"
+  }
+
+  if (startsWithBytes(bytes, [0x49, 0x49, 0x2a, 0x00]) || startsWithBytes(bytes, [0x4d, 0x4d, 0x00, 0x2a])) {
+    return "image/tiff"
   }
 
   if (startsWithBytes(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) {
@@ -110,13 +120,17 @@ function extensionMatchesMimeType(extension: string, mimeType: SupportedUploadMi
     case "application/pdf":
       return extension === ".pdf"
     case "image/jpeg":
-      return extension === ".jpg" || extension === ".jpeg"
+      return extension === ".jpg" || extension === ".jpeg" || extension === ".jfif"
     case "image/png":
       return extension === ".png"
     case "image/webp":
       return extension === ".webp"
     case "image/avif":
       return extension === ".avif"
+    case "image/tiff":
+      return extension === ".tif" || extension === ".tiff"
+    case "image/bmp":
+      return extension === ".bmp"
     case "image/heic":
       return extension === ".heic"
     case "image/heif":

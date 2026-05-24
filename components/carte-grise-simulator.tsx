@@ -1,7 +1,7 @@
 "use client"
 
-import { type ReactNode, useState } from "react"
-import { ArrowRight, Calculator, Phone } from "lucide-react"
+import { type ReactNode, useRef, useState } from "react"
+import { ArrowLeft, ArrowRight, Calculator, Phone } from "lucide-react"
 
 import { CallbackButton } from "@/components/callback-provider"
 import { useOrderForm } from "@/components/order-form-provider"
@@ -149,6 +149,7 @@ export function CarteGriseSimulator({
   showResultPricingTransparency?: boolean
 }) {
   const { openOrderForm } = useOrderForm()
+  const simulatorCardRef = useRef<HTMLDivElement>(null)
   const [started, setStarted] = useState(false)
   const [step, setStep] = useState<1 | 2 | 3>(1)
   const [journey, setJourney] = useState<SimulatorJourney>("achat")
@@ -171,7 +172,6 @@ export function CarteGriseSimulator({
   const usesCarteGriseSimulator = selectedProduct?.value === "carte-grise" || selectedProduct?.value === "carte-grise-finale-voiture-importee"
   const isPermisConduire = selectedProduct?.value === "permis-de-conduire"
   const simulatorTotalSteps = step === 1 || !selectedProduct || usesCarteGriseSimulator ? 3 : 2
-  const canContinueToService = Boolean(journey)
   const canContinueToDetails = Boolean(selectedProduct)
   const canSubmit = usesCarteGriseSimulator
     ? Boolean(
@@ -190,12 +190,21 @@ export function CarteGriseSimulator({
     }
   }
 
+  function scrollSimulatorIntoView() {
+    window.requestAnimationFrame(() => {
+      simulatorCardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })
+    })
+  }
+
   function chooseJourney(value: SimulatorJourney) {
     markStarted()
     setJourney(value)
     setProduct("")
     setResult(null)
     setError("")
+    setStep(2)
+    scrollSimulatorIntoView()
+    trackEvent("calculator_step_completed", { step: 1, journey: value })
   }
 
   function chooseProduct(value: SimulatorProduct) {
@@ -203,13 +212,6 @@ export function CarteGriseSimulator({
     setProduct(value)
     setResult(null)
     setError("")
-  }
-
-  function goToStep2() {
-    markStarted()
-    if (!canContinueToService) return
-    setStep(2)
-    trackEvent("calculator_step_completed", { step: 1, journey })
   }
 
   function goToStep3() {
@@ -286,21 +288,21 @@ export function CarteGriseSimulator({
 
   return (
     <div id={anchorId} className="scroll-mt-28">
-      <div className="rounded-lg bg-white p-5 text-slate-950 shadow-2xl ring-1 ring-slate-200 lg:p-6">
-        <div className="mb-5 flex items-center justify-between gap-3">
+      <div ref={simulatorCardRef} className="rounded-lg bg-white p-5 text-slate-950 shadow-2xl ring-1 ring-slate-200 lg:p-5">
+        <div className="mb-4 flex items-center justify-between gap-3">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-700">Devis guidé</p>
-            <h2 className="mt-1 text-2xl font-black">Calculer mon tarif</h2>
+            <h2 className="mt-1 text-2xl font-black lg:text-xl">Calculer mon tarif</h2>
           </div>
-          <div className="rounded-full bg-blue-50 px-3 py-1 text-sm font-bold text-blue-800">
+          <div className="rounded-full bg-blue-50 px-3 py-1 text-sm font-bold text-blue-800 lg:text-xs">
             Étape {step}/{simulatorTotalSteps}
           </div>
         </div>
 
         {step === 1 ? (
-          <div className="space-y-5">
-            <h3 className="text-lg font-bold">Quelle est votre situation ?</h3>
-            <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-4 lg:space-y-3">
+            <h3 className="text-lg font-bold lg:text-base">Quelle est votre situation ?</h3>
+            <div className="grid gap-3 sm:grid-cols-2 lg:gap-2">
               {journeyOptions.map((option) => (
                 <ChoiceButton
                   key={option.value}
@@ -308,14 +310,10 @@ export function CarteGriseSimulator({
                   onClick={() => chooseJourney(option.value)}
                 >
                   <span className="block">{option.label}</span>
-                  <span className="mt-1 block text-xs font-medium leading-5 text-slate-500">{option.description}</span>
+                  <span className="mt-1 block text-xs font-medium leading-5 text-slate-500 lg:leading-4">{option.description}</span>
                 </ChoiceButton>
               ))}
             </div>
-            <Button type="button" onClick={goToStep2} disabled={!canContinueToService} className="w-full">
-              Continuer
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
           </div>
         ) : null}
 
@@ -327,7 +325,8 @@ export function CarteGriseSimulator({
                 <p className="mt-1 text-sm text-slate-600">{selectedJourney.label}</p>
               </div>
               <Button type="button" variant="ghost" onClick={() => setStep(1)}>
-                Modifier
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Revenir en arrière
               </Button>
             </div>
             <div className="grid gap-3">
@@ -376,7 +375,8 @@ export function CarteGriseSimulator({
                 ) : null}
               </div>
               <Button type="button" variant="ghost" onClick={() => setStep(2)}>
-                Modifier
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Revenir en arrière
               </Button>
             </div>
 
@@ -551,7 +551,7 @@ function ChoiceButton({ selected, onClick, children }: { selected: boolean; onCl
       type="button"
       onClick={onClick}
       className={[
-        "min-h-12 rounded-md border px-4 py-3 text-left text-sm font-semibold outline-none transition focus-visible:ring-2 focus-visible:ring-blue-700",
+        "min-h-12 rounded-md border px-4 py-3 text-left text-sm font-semibold outline-none transition focus-visible:ring-2 focus-visible:ring-blue-700 lg:min-h-[3.625rem] lg:px-3 lg:py-2",
         selected ? "border-blue-700 bg-blue-50 text-blue-900" : "border-slate-200 bg-white text-slate-700 hover:border-blue-300",
       ].join(" ")}
     >

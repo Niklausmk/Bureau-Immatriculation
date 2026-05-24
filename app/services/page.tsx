@@ -10,7 +10,7 @@ import ServicesGrid from "@/components/services-grid"
 import { companyConfig, siteUrl } from "@/lib/config/company"
 
 export const metadata: Metadata = {
-  title: "Services carte grise en ligne | Bureau Immatriculation",
+  title: "Services carte grise en ligne",
   description:
     "Services de carte grise en ligne : changement de titulaire, duplicata, changement d'adresse, CPI WW, véhicule importé et quitus fiscal. Devis clair avant paiement.",
   openGraph: {
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Services carte grise en ligne | Bureau Immatriculation",
+    title: "Services carte grise en ligne",
     description: "Découvrez les services d'immatriculation Bureau Immatriculation. Service privé indépendant.",
   },
   alternates: {

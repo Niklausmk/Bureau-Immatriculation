@@ -1,4 +1,12 @@
-export const ORDER_STATUSES = ["in_progress", "completed"] as const
+import { normalizeServiceType } from "@/lib/service-pricing"
+
+export const ORDER_STATUSES = [
+  "waiting_payment",
+  "paid",
+  "sent_to_provider",
+  "waiting_tax_payment",
+  "document_sent_to_client",
+] as const
 
 export type OrderStatus = (typeof ORDER_STATUSES)[number]
 
@@ -7,8 +15,11 @@ export const ORDER_PRIORITIES = ["low", "normal", "high", "urgent"] as const
 export type OrderPriority = (typeof ORDER_PRIORITIES)[number]
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  in_progress: "En cours",
-  completed: "Termin\u00e9",
+  waiting_payment: "En attente de paiement",
+  paid: "Pay\u00e9e",
+  sent_to_provider: "Envoy\u00e9 au prestataire",
+  waiting_tax_payment: "En attente du paiement des taxes",
+  document_sent_to_client: "Document transmis au client",
 }
 
 export const ORDER_PRIORITY_LABELS: Record<OrderPriority, string> = {
@@ -33,7 +44,34 @@ export function isOrderStatus(value: string): value is OrderStatus {
 }
 
 export function normalizeOrderStatus(value: string | null | undefined): OrderStatus {
-  return value === "completed" ? "completed" : "in_progress"
+  switch (value) {
+    case "paid":
+    case "sent_to_provider":
+    case "waiting_tax_payment":
+    case "document_sent_to_client":
+    case "waiting_payment":
+      return value
+    case "completed":
+      return "document_sent_to_client"
+    case "in_progress":
+    default:
+      return "waiting_payment"
+  }
+}
+
+export function canUseWaitingTaxPaymentStatus(serviceType: string | null | undefined) {
+  const normalizedType = normalizeServiceType(serviceType || "")
+
+  return (
+    normalizedType === "carte-grise" ||
+    normalizedType === "carte-grise-finale-voiture-importee" ||
+    normalizedType === "succession-heritage" ||
+    normalizedType === "transformation-2-5-places"
+  )
+}
+
+export function getOrderStatusesForService(serviceType: string | null | undefined) {
+  return ORDER_STATUSES.filter((status) => status !== "waiting_tax_payment" || canUseWaitingTaxPaymentStatus(serviceType))
 }
 
 export function isOrderPriority(value: string): value is OrderPriority {
@@ -59,11 +97,17 @@ export function canSendPaymentReminderForStatus(value: string | null | undefined
 
 export function getOrderStatusBadgeClass(value: string | null | undefined) {
   switch (normalizeOrderStatus(value)) {
-    case "completed":
+    case "waiting_payment":
+      return "border-amber-200 bg-amber-50 text-amber-700"
+    case "document_sent_to_client":
       return "border-emerald-200 bg-emerald-50 text-emerald-700"
-    case "in_progress":
-    default:
+    case "sent_to_provider":
       return "border-blue-200 bg-blue-50 text-blue-700"
+    case "waiting_tax_payment":
+      return "border-orange-200 bg-orange-50 text-orange-700"
+    case "paid":
+    default:
+      return "border-cyan-200 bg-cyan-50 text-cyan-700"
   }
 }
 

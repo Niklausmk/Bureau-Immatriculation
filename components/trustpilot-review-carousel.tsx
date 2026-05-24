@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { ChevronLeft, ChevronRight, Star } from "lucide-react"
 
 import type { TrustpilotReview } from "@/lib/trustpilot-reviews"
@@ -9,10 +9,22 @@ type TrustpilotReviewCarouselProps = {
   reviews: TrustpilotReview[]
 }
 
+const AUTO_SWIPE_INTERVAL_MS = 2000
+
 export function TrustpilotReviewCarousel({ reviews }: TrustpilotReviewCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0)
   const [touchStartX, setTouchStartX] = useState<number | null>(null)
   const activeReview = reviews[activeIndex]
+
+  useEffect(() => {
+    if (reviews.length <= 1) return
+
+    const intervalId = window.setInterval(() => {
+      setActiveIndex((current) => (current === reviews.length - 1 ? 0 : current + 1))
+    }, AUTO_SWIPE_INTERVAL_MS)
+
+    return () => window.clearInterval(intervalId)
+  }, [reviews.length])
 
   function showPrevious() {
     setActiveIndex((current) => (current === 0 ? reviews.length - 1 : current - 1))

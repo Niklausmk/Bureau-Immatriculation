@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
-import { CheckCircle2, CircleDollarSign, Clock3, Layers3, Search, Wallet } from "lucide-react"
+import { CheckCircle2, CircleDollarSign, Clock3, Layers3, Search, Send, Wallet } from "lucide-react"
 
 import { AdminOrderRowActions } from "@/components/admin/order-row-actions"
 import { AdminOrderStatusSelect } from "@/components/admin/order-status-select"
@@ -57,7 +57,15 @@ type OrderRow = {
   filtered_count: string
 }
 
-type QuickFilterKey = "all" | "drafts" | "in_progress" | "unpaid" | "completed"
+type QuickFilterKey =
+  | "all"
+  | "drafts"
+  | "unpaid"
+  | "waiting_payment"
+  | "paid"
+  | "sent_to_provider"
+  | "waiting_tax_payment"
+  | "document_sent_to_client"
 
 function firstValue(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] || "" : value || ""
@@ -91,6 +99,12 @@ export default async function AdminHomePage({
 
   const franceCreatedAtDateSql = `timezone('Europe/Paris', o.created_at)::date`
   const franceTodaySql = `timezone('Europe/Paris', NOW())::date`
+  const normalizedOrderStatusSql = `CASE
+    WHEN COALESCE(o.payment_status, 'pending') <> 'paid' THEN 'waiting_payment'
+    WHEN o.order_status = 'completed' THEN 'document_sent_to_client'
+    WHEN o.order_status IN ('waiting_payment', 'paid', 'sent_to_provider', 'waiting_tax_payment', 'document_sent_to_client') THEN o.order_status
+    ELSE 'waiting_payment'
+  END`
 
   const whereParts: string[] = []
   const values: Array<string | number> = []
@@ -112,7 +126,7 @@ export default async function AdminHomePage({
   }
 
   if (filters.status) {
-    whereParts.push(`COALESCE(o.order_status, 'in_progress') = ${pushValue(filters.status)}`)
+    whereParts.push(`${normalizedOrderStatusSql} = ${pushValue(filters.status)}`)
   }
 
   if (filters.payment) {
@@ -150,16 +164,47 @@ export default async function AdminHomePage({
       total_orders: string
       draft_orders: string
       unpaid_orders: string
-      in_progress_orders: string
-      completed_orders: string
+      waiting_payment_orders: string
+      paid_orders: string
+      sent_to_provider_orders: string
+      waiting_tax_payment_orders: string
+      document_sent_to_client_orders: string
       revenue_last_30_days: string
     }>(`
       SELECT
         COUNT(*) FILTER (WHERE COALESCE(is_draft, FALSE) = FALSE)::text AS total_orders,
         COUNT(*) FILTER (WHERE COALESCE(is_draft, FALSE) = TRUE)::text AS draft_orders,
         COUNT(*) FILTER (WHERE COALESCE(is_draft, FALSE) = FALSE AND COALESCE(payment_status, 'pending') <> 'paid')::text AS unpaid_orders,
-        COUNT(*) FILTER (WHERE COALESCE(is_draft, FALSE) = FALSE AND COALESCE(order_status, 'in_progress') = 'in_progress')::text AS in_progress_orders,
-        COUNT(*) FILTER (WHERE COALESCE(is_draft, FALSE) = FALSE AND COALESCE(order_status, 'in_progress') = 'completed')::text AS completed_orders,
+        COUNT(*) FILTER (WHERE COALESCE(is_draft, FALSE) = FALSE AND CASE
+          WHEN COALESCE(payment_status, 'pending') <> 'paid' THEN 'waiting_payment'
+          WHEN order_status = 'completed' THEN 'document_sent_to_client'
+          WHEN order_status IN ('waiting_payment', 'paid', 'sent_to_provider', 'waiting_tax_payment', 'document_sent_to_client') THEN order_status
+          ELSE 'waiting_payment'
+        END = 'waiting_payment')::text AS waiting_payment_orders,
+        COUNT(*) FILTER (WHERE COALESCE(is_draft, FALSE) = FALSE AND CASE
+          WHEN COALESCE(payment_status, 'pending') <> 'paid' THEN 'waiting_payment'
+          WHEN order_status = 'completed' THEN 'document_sent_to_client'
+          WHEN order_status IN ('waiting_payment', 'paid', 'sent_to_provider', 'waiting_tax_payment', 'document_sent_to_client') THEN order_status
+          ELSE 'waiting_payment'
+        END = 'paid')::text AS paid_orders,
+        COUNT(*) FILTER (WHERE COALESCE(is_draft, FALSE) = FALSE AND CASE
+          WHEN COALESCE(payment_status, 'pending') <> 'paid' THEN 'waiting_payment'
+          WHEN order_status = 'completed' THEN 'document_sent_to_client'
+          WHEN order_status IN ('waiting_payment', 'paid', 'sent_to_provider', 'waiting_tax_payment', 'document_sent_to_client') THEN order_status
+          ELSE 'waiting_payment'
+        END = 'sent_to_provider')::text AS sent_to_provider_orders,
+        COUNT(*) FILTER (WHERE COALESCE(is_draft, FALSE) = FALSE AND CASE
+          WHEN COALESCE(payment_status, 'pending') <> 'paid' THEN 'waiting_payment'
+          WHEN order_status = 'completed' THEN 'document_sent_to_client'
+          WHEN order_status IN ('waiting_payment', 'paid', 'sent_to_provider', 'waiting_tax_payment', 'document_sent_to_client') THEN order_status
+          ELSE 'waiting_payment'
+        END = 'waiting_tax_payment')::text AS waiting_tax_payment_orders,
+        COUNT(*) FILTER (WHERE COALESCE(is_draft, FALSE) = FALSE AND CASE
+          WHEN COALESCE(payment_status, 'pending') <> 'paid' THEN 'waiting_payment'
+          WHEN order_status = 'completed' THEN 'document_sent_to_client'
+          WHEN order_status IN ('waiting_payment', 'paid', 'sent_to_provider', 'waiting_tax_payment', 'document_sent_to_client') THEN order_status
+          ELSE 'waiting_payment'
+        END = 'document_sent_to_client')::text AS document_sent_to_client_orders,
         COALESCE(SUM(amount_total) FILTER (
           WHERE payment_status = 'paid'
             AND COALESCE(is_draft, FALSE) = FALSE
@@ -231,9 +276,12 @@ export default async function AdminHomePage({
   const quickFilters: Array<{ key: QuickFilterKey; label: string }> = [
     { key: "all", label: "Toutes" },
     { key: "drafts", label: "Brouillons" },
-    { key: "in_progress", label: "En cours" },
     { key: "unpaid", label: "Impayées" },
-    { key: "completed", label: "Terminées" },
+    { key: "waiting_payment", label: "Attente paiement" },
+    { key: "paid", label: "Payées" },
+    { key: "sent_to_provider", label: "Prestataire" },
+    { key: "waiting_tax_payment", label: "Taxes" },
+    { key: "document_sent_to_client", label: "Transmis client" },
   ]
 
   function buildHref(overrides: Partial<Record<keyof typeof filters, string | number | null>>) {
@@ -264,12 +312,14 @@ export default async function AdminHomePage({
         return buildHref({ status: null, payment: null })
       case "drafts":
         return buildHref({ payment: "draft", status: null })
-      case "in_progress":
-        return buildHref({ status: "in_progress", payment: null })
       case "unpaid":
         return buildHref({ payment: "unpaid", status: null })
-      case "completed":
-        return buildHref({ status: "completed", payment: null })
+      case "waiting_payment":
+      case "paid":
+      case "sent_to_provider":
+      case "waiting_tax_payment":
+      case "document_sent_to_client":
+        return buildHref({ status: key, payment: null })
       default:
         return "/admin"
     }
@@ -278,12 +328,14 @@ export default async function AdminHomePage({
   const currentQuickFilter: QuickFilterKey =
     filters.payment === "draft"
       ? "drafts"
-      : filters.status === "in_progress"
-      ? "in_progress"
       : filters.payment === "unpaid"
         ? "unpaid"
-        : filters.status === "completed"
-          ? "completed"
+        : filters.status === "waiting_payment" ||
+            filters.status === "paid" ||
+            filters.status === "sent_to_provider" ||
+            filters.status === "waiting_tax_payment" ||
+            filters.status === "document_sent_to_client"
+          ? (filters.status as QuickFilterKey)
           : "all"
 
   const pageNumbers = buildPageNumbers(filters.page, totalPages)
@@ -345,8 +397,26 @@ export default async function AdminHomePage({
               />
               <KpiCard
                 icon={<Clock3 className="h-5 w-5 text-[#d97706]" />}
-                label="En cours"
-                value={stats.in_progress_orders}
+                label="Attente paiement"
+                value={stats.waiting_payment_orders}
+                accent="bg-orange-50"
+              />
+              <KpiCard
+                icon={<CircleDollarSign className="h-5 w-5 text-cyan-600" />}
+                label="Payées"
+                value={stats.paid_orders}
+                accent="bg-cyan-50"
+              />
+              <KpiCard
+                icon={<Send className="h-5 w-5 text-blue-600" />}
+                label="Envoyées prestataire"
+                value={stats.sent_to_provider_orders}
+                accent="bg-blue-50"
+              />
+              <KpiCard
+                icon={<Clock3 className="h-5 w-5 text-[#d97706]" />}
+                label="Attente taxes"
+                value={stats.waiting_tax_payment_orders}
                 accent="bg-orange-50"
               />
               <KpiCard
@@ -358,8 +428,8 @@ export default async function AdminHomePage({
               <div className="sm:col-span-2">
                 <KpiCard
                   icon={<CheckCircle2 className="h-5 w-5 text-emerald-600" />}
-                  label="Commandes terminées"
-                  value={stats.completed_orders}
+                  label="Docs transmis client"
+                  value={stats.document_sent_to_client_orders}
                   accent="bg-emerald-50"
                 />
               </div>
@@ -520,7 +590,11 @@ export default async function AdminHomePage({
                             <div className="max-w-[220px] text-sm text-slate-700">{order.service_type || "-"}</div>
                           </TableCell>
                           <TableCell className="align-top">
-                            <AdminOrderStatusSelect orderId={order.id} status={order.order_status} />
+                            <AdminOrderStatusSelect
+                              orderId={order.id}
+                              status={order.order_status}
+                              serviceType={order.service_type}
+                            />
                           </TableCell>
                           <TableCell className="align-top">
                             <div className="space-y-2">

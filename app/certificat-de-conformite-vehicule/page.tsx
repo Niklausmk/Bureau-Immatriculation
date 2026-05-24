@@ -5,17 +5,46 @@ import { ArrowRight, CheckCircle2, FileCheck2, Info, ShieldCheck } from "lucide-
 
 import { OrderNowButton } from "@/components/order-form-provider"
 import { Button } from "@/components/ui/button"
+import { companyConfig, siteUrl } from "@/lib/config/company"
+import { formatServicePrice, serviceConfigs } from "@/lib/config/services"
+
+const serviceType = "Certificat de conformité européen COC"
+const service = serviceConfigs["certificat-conformite-coc"]
+const pageUrl = `${siteUrl}/certificat-de-conformite-vehicule`
+const startingPrice = formatServicePrice(service.amountCents)
+const schemaPrice = String(service.amountCents / 100)
 
 export const metadata: Metadata = {
   title: "Certificat de conformité véhicule COC | Demande en ligne",
   description:
-    "Demandez votre certificat de conformité véhicule, aussi appelé COC. Vérifiez l'éligibilité, les documents à fournir, le prix dès 139 € TTC et le délai estimé.",
+    `Demandez votre certificat de conformité véhicule, aussi appelé COC. Vérifiez l'éligibilité, les documents à fournir, le prix dès ${startingPrice} et le délai estimé.`,
   alternates: {
-    canonical: "https://bureau-immatriculation.fr/certificat-de-conformite-vehicule",
+    canonical: pageUrl,
+  },
+  openGraph: {
+    title: "Certificat de conformité véhicule COC | Demande en ligne",
+    description:
+      `Demande de certificat de conformité véhicule COC avec vérification d'éligibilité, documents à fournir et prix dès ${startingPrice}.`,
+    url: pageUrl,
+    siteName: companyConfig.name,
+    type: "website",
+    locale: "fr_FR",
+    images: [
+      {
+        url: "/european-car-registration-office-professional.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Demande de certificat de conformité véhicule COC",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Certificat de conformité véhicule COC",
+    description: `Vérifiez l'éligibilité et le prix de départ du certificat de conformité COC dès ${startingPrice}.`,
+    images: ["/european-car-registration-office-professional.jpg"],
   },
 }
-
-const serviceType = "Certificat de conformité européen COC"
 
 const quickFacts = [
   "Véhicule UE / EEE",
@@ -118,9 +147,53 @@ const faq = [
   ],
 ]
 
+const serviceJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: "Certificat de conformité véhicule COC",
+  description:
+    "Service privé d'accompagnement pour une demande de certificat de conformité véhicule COC avec vérification d'éligibilité et documents adaptés.",
+  url: pageUrl,
+  provider: {
+    "@type": "Organization",
+    name: companyConfig.name,
+    url: siteUrl,
+    telephone: companyConfig.phoneDisplay,
+  },
+  areaServed: {
+    "@type": "Country",
+    name: "France",
+  },
+  serviceType,
+  offers: {
+    "@type": "Offer",
+    price: schemaPrice,
+    priceCurrency: "EUR",
+    description: `Prix de départ ${startingPrice} TTC pour les dossiers éligibles à une commande standard.`,
+    url: pageUrl,
+  },
+  termsOfService: companyConfig.legalDisclaimer,
+}
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faq.map(([question, answer]) => ({
+    "@type": "Question",
+    name: question,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: answer,
+    },
+  })),
+}
+
 export default function CertificatConformiteVehiculePage() {
   return (
-    <main className="bg-[#f4f7fb] text-slate-950">
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      <main className="bg-[#f4f7fb] text-slate-950">
       <section className="relative overflow-hidden bg-[#07183d]">
         <div className="absolute inset-0 bg-[url('/european-car-registration-office-professional.jpg')] bg-cover bg-center opacity-20" />
         <div className="absolute inset-0 bg-[#07183d]/78" />
@@ -155,7 +228,7 @@ export default function CertificatConformiteVehiculePage() {
 
           <aside className="self-end rounded-lg border border-white/20 bg-white p-6 shadow-2xl lg:mb-8">
             <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue-700">Prix</p>
-            <p className="mt-2 text-4xl font-black text-blue-950">À partir de 139 € TTC</p>
+            <p className="mt-2 text-4xl font-black text-blue-950">À partir de {startingPrice} TTC</p>
             <p className="mt-4 text-sm leading-6 text-slate-600">
               Obtenez votre tarif immédiatement selon la marque, le type de véhicule, l'année et le pays d'origine.
             </p>
@@ -251,7 +324,7 @@ export default function CertificatConformiteVehiculePage() {
             </ContentBlock>
 
             <ContentBlock title="Prix et délai">
-              <p className="text-2xl font-black text-blue-950">À partir de 139 € TTC</p>
+              <p className="text-2xl font-black text-blue-950">À partir de {startingPrice} TTC</p>
               <p>Le tarif est affiché immédiatement lorsque le véhicule est éligible à une commande en ligne. Il dépend notamment de la marque, de l'année, du pays d'origine, du type de véhicule et de l'éligibilité du dossier.</p>
               <p className="font-semibold text-slate-950">Délai estimé affiché avant paiement selon la marque et la situation du véhicule.</p>
               <p>Le délai indiqué est estimatif. Il commence à courir à partir de la réception d'un dossier complet et conforme.</p>
@@ -308,7 +381,7 @@ export default function CertificatConformiteVehiculePage() {
               <p className="mt-4 max-w-3xl leading-7 text-blue-100">
                 Vérifiez l'éligibilité de votre véhicule en quelques étapes. Obtenez un tarif immédiat lorsque la commande en ligne est disponible.
               </p>
-              <p className="mt-3 text-xl font-black text-amber-200">Prix à partir de 139 € TTC.</p>
+              <p className="mt-3 text-xl font-black text-amber-200">Prix à partir de {startingPrice} TTC.</p>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                 <OrderNowButton serviceType={serviceType} className="bg-amber-300 text-slate-950 hover:bg-amber-200">
                   Commencer ma demande de COC
@@ -374,7 +447,8 @@ export default function CertificatConformiteVehiculePage() {
           </aside>
         </div>
       </section>
-    </main>
+      </main>
+    </>
   )
 }
 

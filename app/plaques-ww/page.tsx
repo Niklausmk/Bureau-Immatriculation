@@ -2,18 +2,18 @@ import type { Metadata } from "next"
 import { AnimatedSection } from "@/components/animated-section"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Phone, Mail, MapPin, MessageCircle } from "lucide-react"
-import { formatCompanyAddress } from "@/lib/config/company"
+import { companyConfig, formatCompanyAddress, siteUrl } from "@/lib/config/company"
 
 export const metadata: Metadata = {
-  title: "Plaques WW",
+  title: "Plaques WW provisoires",
   description:
-    "Plaques WW provisoires pour CPI WW : délivrance rapide et conforme aux exigences réglementaires.",
-  alternates: { canonical: "/plaques-ww" },
+    "Informations sur les plaques WW provisoires liées à un CPI WW : usage, points de vigilance et accompagnement privé Bureau Immatriculation.",
+  alternates: { canonical: `${siteUrl}/plaques-ww` },
   openGraph: {
     title: "Plaques WW | Bureau Immatriculation",
     description:
-      "Obtenez vos plaques WW provisoires pour circuler légalement en attendant la carte grise.",
-    url: "https://bureau-immatriculation.fr/plaques-ww",
+      "Comprendre le lien entre CPI WW, plaques WW provisoires et dossier d'immatriculation d'un véhicule importé.",
+    url: `${siteUrl}/plaques-ww`,
     type: "article",
     images: [
       {
@@ -31,20 +31,52 @@ export default function Page() {
     <main className="container mx-auto max-w-5xl py-12 px-4">
       <h1 className="text-3xl font-bold mb-6">Plaques WW provisoires</h1>
       <p className="text-muted-foreground mb-8">
-        Nous fournissons des plaques WW conformes pour les certificats
-        provisoires d’immatriculation (CPI WW).
+        Les plaques WW sont liées à une immatriculation provisoire WW. Bureau Immatriculation peut vous accompagner
+        dans la préparation du dossier CPI WW et vous orienter sur les informations à vérifier avant de circuler.
       </p>
       <AnimatedSection>
-        <h2 className="text-2xl font-semibold mb-2">Ce que nous proposons</h2>
-        <p className="text-muted-foreground mb-6">Simple et rapide</p>
+        <h2 className="text-2xl font-semibold mb-2">Points à vérifier avant de demander des plaques WW</h2>
+        <p className="text-muted-foreground mb-6">
+          Les plaques doivent correspondre aux informations du certificat provisoire et à la situation réelle du véhicule.
+        </p>
         <div className="grid gap-6 sm:grid-cols-2">
           <div className="rounded-lg border p-4">
-            <h3 className="font-semibold">Délivrance express</h3>
-            <p className="text-muted-foreground">Prêt à poser, au format réglementaire.</p>
+            <h3 className="font-semibold">CPI WW d'abord</h3>
+            <p className="text-muted-foreground">
+              La plaque WW doit être cohérente avec le certificat provisoire d'immatriculation obtenu pour le véhicule.
+            </p>
           </div>
           <div className="rounded-lg border p-4">
-            <h3 className="font-semibold">Conformité WW</h3>
-            <p className="text-muted-foreground">Respect des normes en vigueur.</p>
+            <h3 className="font-semibold">Dossier import complet</h3>
+            <p className="text-muted-foreground">
+              Carte grise étrangère, justificatifs d'identité, domicile, achat et assurance peuvent être nécessaires selon le cas.
+            </p>
+          </div>
+        </div>
+      </AnimatedSection>
+
+      <AnimatedSection className="mt-12">
+        <div className="grid gap-6 md:grid-cols-3">
+          <div className="rounded-lg border bg-slate-50 p-5">
+            <h2 className="text-xl font-semibold">Service privé indépendant</h2>
+            <p className="mt-3 text-muted-foreground">
+              Bureau Immatriculation n'est pas un site officiel. Vous pouvez aussi réaliser vos démarches auprès des
+              services officiels lorsque le téléservice est disponible.
+            </p>
+          </div>
+          <div className="rounded-lg border bg-slate-50 p-5">
+            <h2 className="text-xl font-semibold">Frais et taxes</h2>
+            <p className="mt-3 text-muted-foreground">
+              Les frais de prestation du service privé sont distincts des taxes ou redevances officielles éventuellement
+              dues selon la démarche et le véhicule.
+            </p>
+          </div>
+          <div className="rounded-lg border bg-slate-50 p-5">
+            <h2 className="text-xl font-semibold">Accompagnement</h2>
+            <p className="mt-3 text-muted-foreground">
+              Un conseiller peut vérifier la démarche adaptée, les documents à préparer et les étapes à suivre pour un
+              véhicule importé ou en attente d'immatriculation définitive.
+            </p>
           </div>
         </div>
       </AnimatedSection>
@@ -63,7 +95,7 @@ export default function Page() {
                 </div>
                 <div>
                   <div className="font-semibold">Téléphone</div>
-                  <div className="text-muted-foreground">+33 07 56 89 89 50</div>
+                  <a className="text-muted-foreground hover:underline" href={companyConfig.phoneHref}>{companyConfig.phoneDisplay}</a>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -72,7 +104,7 @@ export default function Page() {
                 </div>
                 <div>
                   <div className="font-semibold">WhatsApp</div>
-                  <a href="https://wa.me/330756898950" target="_blank" rel="noopener noreferrer" className="text-green-700 hover:underline">+33 07 56 89 89 50</a>
+                  <a href={companyConfig.whatsappUrl} target="_blank" rel="noopener noreferrer" className="text-green-700 hover:underline">{companyConfig.phoneDisplay}</a>
                 </div>
               </div>
               <div className="flex items-start gap-3">

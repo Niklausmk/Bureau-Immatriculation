@@ -17,6 +17,8 @@ import {
 } from "@/lib/admin"
 import { requireAdminSession } from "@/lib/admin-server"
 import { ensureSchema, getPool } from "@/lib/db"
+import { getPreparedGroupedPdf, type GroupedPdfRow } from "@/lib/order-grouped-pdf"
+import { getPartnerDossierEmailTarget, getPartnerDossierRecipients } from "@/lib/partner-dossier"
 
 export const dynamic = "force-dynamic"
 
@@ -86,6 +88,22 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
   const order = rows[0]
   if (!order) notFound()
 
+  const groupedPdf: GroupedPdfRow | null =
+    order.payment_status === "paid" && docs.length > 0 ? await getPreparedGroupedPdf(params.id) : null
+  const partnerTarget = getPartnerDossierEmailTarget(order.service_type)
+  const partnerRecipients = getPartnerDossierRecipients()
+  const groupedPdfForClient = groupedPdf
+    ? {
+        filename: groupedPdf.filename,
+        page_count: groupedPdf.page_count,
+        size_bytes: groupedPdf.size_bytes,
+        generated_at: groupedPdf.generated_at.toISOString(),
+        sent_at: groupedPdf.sent_at ? groupedPdf.sent_at.toISOString() : null,
+        sent_to: groupedPdf.sent_to,
+        warnings: groupedPdf.warnings,
+      }
+    : null
+
   return (
     <div className="min-h-screen bg-[linear-gradient(180deg,#f5f8fc_0%,#eef3f9_40%,#f8fafc_100%)]">
       <AdminNav adminEmail={admin.email} />
@@ -120,7 +138,14 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
           </CardContent>
         </Card>
 
-        <AdminOrderDetailWorkspace order={order} documents={docs} activity={activity} />
+        <AdminOrderDetailWorkspace
+          order={order}
+          documents={docs}
+          activity={activity}
+          groupedPdf={groupedPdfForClient}
+          partnerTarget={partnerTarget}
+          partnerRecipients={partnerRecipients}
+        />
       </div>
     </div>
   )

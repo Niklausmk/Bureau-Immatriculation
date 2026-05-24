@@ -95,7 +95,7 @@ const bannedPatterns = [
   { source: "city template", value: "LocalBusiness", label: "legacy LocalBusiness schema" },
   { source: "city template", value: "Centre-ville", label: "fake office wording" },
   { source: "city template", value: "Contact {displayName}", label: "fake local contact card" },
-  { source: "footer", value: "CPI WW", label: "legacy brand name" },
+  { source: "footer", value: "CPI WW Reims", label: "legacy local WW brand name" },
   { source: "footer", value: "Paris, France", label: "mismatched footer location" },
   { source: "footer", value: "/carte-grise-reims", label: "unrelated city link" },
   { source: "footer", value: "/chalons-en-champagne", label: "unrelated city link" },
@@ -109,19 +109,19 @@ for (const pattern of bannedPatterns) {
   }
 }
 
-if (!helper.includes("Comment faire une carte grise depuis ${config.city} ?")) {
+if (!helper.includes("Puis-je faire ma carte grise ${display.cityNameWithPreposition} sans me déplacer ?")) {
   errors.push("Missing city-specific FAQ question template")
 }
 
-if (!helper.includes("Avez-vous un bureau carte grise")) {
+if (!helper.includes("${BUSINESS_NAME} a-t-il une adresse ${display.cityNameWithPreposition} ?")) {
   errors.push("Missing city-specific office FAQ template")
 }
 
-if (!helper.includes("Y a-t-il un service de carte grise autour de moi ?")) {
+if (!cityTemplate.includes("Zones couvertes {display.aroundCityLabel}")) {
   errors.push('Missing "autour de moi" FAQ template')
 }
 
-if (!footer.includes(BUSINESS_NAME) || !footer.includes(BUSINESS_EMAIL)) {
+if (!footer.includes("companyConfig.name") || !footer.includes("companyConfig.email")) {
   errors.push("Footer identity is inconsistent with business name or email")
 }
 

@@ -44,7 +44,7 @@ export function Footer({ contactPhone, address }: { contactPhone?: string; addre
                 ["/fiche-identification-vehicule", "FIV fiche d'identification"],
                 ["/cpi-ww", "CPI WW provisoire"],
                 ["/certificat-de-conformite-vehicule", "Certificat COC européen"],
-                ["/certificat-provisoire", "Certificat provisoire"],
+                ["/cpi-ww", "Certificat provisoire CPI WW"],
                 ["/carte-grise-finale-voiture-importee", "Carte grise définitive"],
                 ["/vehicules-importes", "Véhicules importés"],
               ].map(([href, label]) => (

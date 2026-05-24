@@ -1,6 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
+import Image from "next/image"
 import { ArrowRight, CheckCircle2, MessageCircle, ShieldCheck } from "lucide-react"
 
 import { CallbackButton } from "@/components/callback-provider"
@@ -49,32 +50,40 @@ export function ConversionHero({
   whatsappEventParams,
 }: ConversionHeroProps) {
   const gridClassName = rightSlot
-    ? "relative mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center"
+    ? "relative mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start"
     : "relative mx-auto max-w-7xl"
+  const contentClassName = rightSlot ? "space-y-6 lg:space-y-5" : "mx-auto max-w-5xl space-y-7 text-center"
+  const ctaGroupClassName = rightSlot
+    ? "flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:hidden"
+    : "flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap"
 
   return (
-    <section className="relative overflow-hidden bg-slate-950 px-4 pb-16 pt-28 text-white">
-      <div
-        className="absolute inset-0 bg-cover bg-center opacity-35"
-        style={{ backgroundImage: "url('/european-car-registration-office-professional.jpg')" }}
+    <section className="relative overflow-hidden bg-slate-950 px-4 pb-12 pt-16 text-white lg:pb-14 lg:pt-20">
+      <Image
+        src="/european-car-registration-office-professional.webp"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="absolute inset-0 object-cover opacity-35"
       />
       <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-blue-950/85 to-blue-800/80" />
 
       <div className={gridClassName}>
-        <div className={rightSlot ? "space-y-7" : "mx-auto max-w-5xl space-y-7 text-center"}>
+        <div className={contentClassName}>
           <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm font-semibold backdrop-blur">
             <ShieldCheck className="h-4 w-4" />
             {eyebrow}
           </div>
 
           <div className="space-y-5">
-            <h1 className="max-w-4xl text-5xl font-black leading-tight tracking-tight lg:text-7xl">
+            <h1 className="max-w-4xl text-5xl font-black leading-tight tracking-tight lg:text-6xl">
               {title}
             </h1>
             <p className="max-w-3xl text-xl leading-8 text-white/85">{subtitle}</p>
           </div>
 
-          <div className={rightSlot ? "flex flex-col gap-3 sm:flex-row sm:flex-wrap" : "flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap"}>
+          <div className={ctaGroupClassName}>
             <Button asChild size="lg" className="bg-amber-300 text-slate-950 hover:bg-amber-200">
               <SimulatorShortcutLink
                 product="carte-grise"

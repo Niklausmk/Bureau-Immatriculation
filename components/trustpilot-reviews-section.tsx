@@ -17,7 +17,7 @@ type TrustpilotReviewsSectionProps = {
   stats?: TrustpilotStats
 }
 
-const showTrustpilotSection = false
+const showTrustpilotSection = true
 
 function InlineStars({ allReviewsAreFiveStars }: { allReviewsAreFiveStars: boolean }) {
   return (

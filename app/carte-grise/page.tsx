@@ -22,7 +22,7 @@ import { formatServicePrice, serviceConfigs } from "@/lib/config/services"
 export const revalidate = 60 * 60
 
 export const metadata: Metadata = {
-  title: "Carte grise en ligne : démarches et documents | Bureau Immatriculation",
+  title: "Carte grise en ligne : démarches et documents",
   description:
     "Comprendre les démarches de carte grise en ligne : changement de titulaire, duplicata, adresse, véhicule importé, documents, délais et accompagnement privé.",
   openGraph: {

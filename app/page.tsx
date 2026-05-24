@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import ClientPage from "./client-page"
 import { TrustpilotSummary } from "@/components/trustpilot-reviews-section"
 import { companyConfig, siteUrl } from "@/lib/config/company"
+import { trustpilotReviews } from "@/lib/trustpilot-reviews"
 
 export const revalidate = 60 * 60
 
@@ -31,6 +32,28 @@ export const metadata: Metadata = {
     ],
   },
 }
+
+const trustpilotSchemaReviews = trustpilotReviews.slice(0, 3).map((review) => ({
+  "@type": "Review",
+  name: review.title,
+  author: {
+    "@type": "Person",
+    name: review.author,
+  },
+  reviewBody: review.body,
+  datePublished: review.date,
+  reviewRating: {
+    "@type": "Rating",
+    ratingValue: String(review.rating),
+    bestRating: "5",
+    worstRating: "1",
+  },
+  publisher: {
+    "@type": "Organization",
+    name: "Trustpilot",
+    url: companyConfig.trustpilot.profileUrl,
+  },
+}))
 
 export default function HomePage() {
   return (
@@ -67,6 +90,15 @@ export default function HomePage() {
               "Véhicule importé",
               "CPI WW",
             ],
+            aggregateRating: {
+              "@type": "AggregateRating",
+              ratingValue: String(companyConfig.trustpilot.fallback.trustScore),
+              bestRating: "5",
+              worstRating: "1",
+              reviewCount: String(companyConfig.trustpilot.fallback.reviewCount),
+            },
+            review: trustpilotSchemaReviews,
+            sameAs: companyConfig.trustpilot.profileUrl,
             slogan: companyConfig.legalDisclaimer,
           }),
         }}

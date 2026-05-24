@@ -67,7 +67,7 @@ export default function ClientPage({ trustpilotSummary }: { trustpilotSummary?: 
         eyebrow="Service privé indépendant"
         title="Carte grise en ligne, sans déplacement"
         subtitle="Service privé pour vos démarches d'immatriculation : changement de titulaire, duplicata, changement d'adresse, véhicule importé et CPI WW. Devis clair avant paiement, accompagnement par téléphone ou WhatsApp."
-        primaryCta="Calculer mon tarif"
+        primaryCta="Sélectionnez votre démarche"
         primaryTargetId="simulateur"
         primaryEventName="homepage_primary_cta_click"
         secondaryCta="Parler à un conseiller"

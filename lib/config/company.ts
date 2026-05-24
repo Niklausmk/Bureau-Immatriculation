@@ -27,20 +27,20 @@ export const companyConfig = {
   trustpilot: {
     domain: process.env.TRUSTPILOT_DOMAIN || "www.bureau-immatriculation.fr",
     profileUrl:
-      process.env.NEXT_PUBLIC_TRUSTPILOT_PROFILE_URL || "https://fr.trustpilot.com/review/www.bureau-immatriculation.fr",
+      process.env.NEXT_PUBLIC_TRUSTPILOT_PROFILE_URL || "https://www.trustpilot.com/review/www.bureau-immatriculation.fr",
     businessUnitId: process.env.TRUSTPILOT_BUSINESS_UNIT_ID,
     displayMode: "fiveStarReviews",
     // Last-resort display fallback. The Trustpilot API is used when TRUSTPILOT_API_KEY is configured.
     fallback: {
-      reviewCount: 21,
-      trustScore: 5,
-      starRating: 5,
+      reviewCount: 31,
+      trustScore: 4.7,
+      starRating: 4.5,
       starDistribution: {
         one: 0,
         two: 0,
         three: 0,
         four: 0,
-        five: 21,
+        five: 31,
       },
       source: "config",
     },
@@ -48,6 +48,7 @@ export const companyConfig = {
   legalDisclaimer: "Service privé indépendant.",
   pricingDisclaimer:
     "Nos tarifs correspondent aux frais de prestation Bureau Immatriculation. Selon votre démarche, des taxes et redevances officielles peuvent s'ajouter au coût final du certificat d'immatriculation. Le montant est affiché avant validation.",
+  pricingLastReviewed: "24 mai 2026",
   pricingHelpPath: "/guide",
   // TODO verification business/legal: fill this value before showing “Agréé SIV” as a verified claim.
   sivHabilitationNumber: null as string | null,

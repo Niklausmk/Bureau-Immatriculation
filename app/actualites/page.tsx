@@ -18,7 +18,7 @@ import { companyConfig, siteUrl } from "@/lib/config/company"
 import { publishedNewsArticles } from "@/lib/news-articles"
 
 export const metadata: Metadata = {
-  title: "Actualités et conseils démarches automobiles | Bureau Immatriculation",
+  title: "Actualités et conseils démarches automobiles",
   description:
     "Guides pratiques et actualités sur la carte grise, les véhicules importés, le COC, le CPI WW, le quitus fiscal et les démarches automobiles.",
   openGraph: {

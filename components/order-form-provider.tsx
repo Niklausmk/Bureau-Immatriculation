@@ -10,6 +10,7 @@ import {
   FileCheck2,
   Home,
   IdCard,
+  Info,
   ReceiptText,
   ShieldCheck,
   Upload,
@@ -29,6 +30,7 @@ import {
   cocCountryOptions,
   evaluateCocEligibility,
   formatCocPrice,
+  getCocModelOptions,
   getCocRequiredDocuments,
   type CocDocumentKey,
   type CocModifiedAnswer,
@@ -60,6 +62,18 @@ type MissingRequiredUpload = {
   documentGroupKey?: string
   label: string
   description: string
+}
+
+type SubmitErrorTarget =
+  | { type: "field"; id: string }
+  | { type: "question"; id: string }
+  | { type: "document"; id: string }
+  | { type: "documentGroup"; id: string }
+
+type SubmitError = {
+  title: string
+  description: string
+  target?: SubmitErrorTarget
 }
 
 type FormControlElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
@@ -114,6 +128,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
   const [hostedByThirdParty, setHostedByThirdParty] = useState<"" | "oui" | "non">("")
   const [vehicleBoughtFromProfessional, setVehicleBoughtFromProfessional] = useState<"" | "oui" | "non">("")
   const [isAutomotiveProfessional, setIsAutomotiveProfessional] = useState<"" | "oui" | "non">("")
+  const [companyApplicant, setCompanyApplicant] = useState<"" | "oui" | "non">("")
   const [permisScenario, setPermisScenario] = useState<PermisScenario>("")
   const [hasExistingCoc, setHasExistingCoc] = useState<"" | "oui" | "non">("")
   const [hasExistingWw, setHasExistingWw] = useState<"" | "oui" | "non">("")
@@ -133,8 +148,10 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
   const [submissionStage, setSubmissionStage] = useState<"idle" | "uploading" | "checkout">("idle")
   const [checkoutUrl, setCheckoutUrl] = useState("")
   const [showCheckoutFallback, setShowCheckoutFallback] = useState(false)
+  const [submitError, setSubmitError] = useState<SubmitError | null>(null)
   const { toast } = useToast()
   const formRef = useRef<HTMLFormElement | null>(null)
+  const submitErrorRef = useRef<HTMLDivElement | null>(null)
   const draftAutosaveTimerRef = useRef<number | null>(null)
   const lastDraftPayloadRef = useRef("")
   const draftSessionIdRef = useRef("")
@@ -152,7 +169,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     if (!open) return
     scheduleDraftAutosave()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, serviceType, simulationSummary, hostedByThirdParty, vehicleBoughtFromProfessional, isAutomotiveProfessional, permisScenario, hasExistingCoc, hasExistingWw, wantsBundledWw, cocBrand, cocModel, cocYear, cocCountry, cocVehicleType, cocOriginEu, cocModified, cocVin, cocForeignPlate])
+  }, [open, serviceType, simulationSummary, hostedByThirdParty, vehicleBoughtFromProfessional, isAutomotiveProfessional, companyApplicant, permisScenario, hasExistingCoc, hasExistingWw, wantsBundledWw, cocBrand, cocModel, cocYear, cocCountry, cocVehicleType, cocOriginEu, cocModified, cocVin, cocForeignPlate])
 
   const resetDialogState = useCallback(() => {
     setOpen(false)
@@ -161,11 +178,13 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     setSubmissionStage("idle")
     setCheckoutUrl("")
     setShowCheckoutFallback(false)
+    setSubmitError(null)
     setServiceType("")
     setSimulationSummary("")
     setHostedByThirdParty("")
     setVehicleBoughtFromProfessional("")
     setIsAutomotiveProfessional("")
+    setCompanyApplicant("")
     setPermisScenario("")
     setHasExistingCoc("")
     setHasExistingWw("")
@@ -181,9 +200,11 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     setSubmissionStage("idle")
     setCheckoutUrl("")
     setShowCheckoutFallback(false)
+    setSubmitError(null)
     setHostedByThirdParty("")
     setVehicleBoughtFromProfessional("")
     setIsAutomotiveProfessional("")
+    setCompanyApplicant("")
     setPermisScenario("")
     setHasExistingCoc("")
     setHasExistingWw("")
@@ -253,6 +274,16 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
   const isQuitusFiscalOrder = normalizedOrderType === "quitus-fiscal"
   const isCarteGriseDefinitiveOrder = normalizedOrderType === "carte-grise-finale-voiture-importee"
   const isImportBundleOrder = isQuitusFiscalOrder || isCarteGriseDefinitiveOrder
+  const isCompanyCarteGriseOrder = [
+    "carte-grise",
+    "carte-grise-finale-voiture-importee",
+    "duplicata-carte-grise",
+    "fiche-identification-vehicule",
+    "succession-heritage",
+    "transformation-2-5-places",
+    "changement-adresse",
+    "lever-immobilisation",
+  ].includes(normalizedOrderType)
   const shouldRequestCocWithUs = isCocOrder || (isImportBundleOrder && hasExistingCoc === "non")
   const cocEligibility = shouldRequestCocWithUs
     ? evaluateCocEligibility({
@@ -265,6 +296,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
         modified: cocModified,
       })
     : null
+  const cocModelOptions = useMemo(() => getCocModelOptions(cocBrand), [cocBrand])
   const cocDocuments = shouldRequestCocWithUs && cocBrand ? getCocRequiredDocuments(cocBrand, cocVehicleType) : []
   const importCocSummary =
     hasExistingCoc === "oui"
@@ -327,6 +359,18 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
         {
           name: "justificatif_professionnel_automobile",
           label: "Extrait Kbis récent ou avis SIRENE/RNE mentionnant l'activité automobile",
+        },
+      ]
+    }
+
+    const withCompanyApplicantDocument = (documents: DocumentDefinition[]) => {
+      if (companyApplicant !== "oui") return documents
+
+      return [
+        ...documents,
+        {
+          name: "justificatif_professionnel_automobile",
+          label: "Extrait Kbis récent ou avis SIRENE/RNE de l'entreprise",
         },
       ]
     }
@@ -538,38 +582,38 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       case "cpi-ww":
         return withHostingDocuments(cpiWw)
       case "duplicata-carte-grise":
-        return withHostingDocuments(duplicataCarteGrise)
+        return withHostingDocuments(withCompanyApplicantDocument(duplicataCarteGrise))
       case "permis-de-conduire":
         return permisScenario ? withHostingDocuments(permisConduireDocumentsByScenario[permisScenario]) : []
       case "certificat-conformite-coc":
         return cocDocumentsForOrder
       case "fiche-identification-vehicule":
-        return withHostingDocuments(ficheIdentificationVehicule)
+        return withHostingDocuments(withCompanyApplicantDocument(ficheIdentificationVehicule))
       case "succession-heritage":
-        return withHostingDocuments(successionHeritage)
+        return withHostingDocuments(withCompanyApplicantDocument(successionHeritage))
       case "transformation-2-5-places":
-        return withHostingDocuments(transformationDeuxPlacesCinqPlaces)
+        return withHostingDocuments(withCompanyApplicantDocument(transformationDeuxPlacesCinqPlaces))
       case "lever-immobilisation":
-        return withHostingDocuments(leverImmobilisation)
+        return withHostingDocuments(withCompanyApplicantDocument(leverImmobilisation))
       case "carte-grise":
-        return withHostingDocuments(withProfessionalPurchaseDocument(carteGrise))
+        return withHostingDocuments(withCompanyApplicantDocument(withProfessionalPurchaseDocument(carteGrise)))
       case "kbis":
         return withHostingDocuments(kbis)
       case "changement-adresse":
-        return withHostingDocuments(changementAdresse)
+        return withHostingDocuments(withCompanyApplicantDocument(changementAdresse))
       case "quitus-fiscal":
         return withHostingDocuments([...quitusFiscal, ...existingCocDocument, ...requestedCocDocuments])
       case "carte-grise-finale-voiture-importee":
-        return withHostingDocuments([
+        return withHostingDocuments(withCompanyApplicantDocument([
           ...carteGriseFinaleVoitureImportee,
           ...existingWwDocument,
           ...existingCocDocument,
           ...requestedCocDocuments,
-        ])
+        ]))
       default:
         return withHostingDocuments(common)
     }
-  }, [serviceType, hostedByThirdParty, vehicleBoughtFromProfessional, isAutomotiveProfessional, permisScenario, cocDocuments, hasExistingCoc, hasExistingWw, isCarteGriseDefinitiveOrder])
+  }, [serviceType, hostedByThirdParty, vehicleBoughtFromProfessional, isAutomotiveProfessional, companyApplicant, permisScenario, cocDocuments, hasExistingCoc, hasExistingWw, isCarteGriseDefinitiveOrder])
 
   function getDocumentMeta(doc: DocumentDefinition): DocumentMeta {
     if (doc.name.startsWith("coc_")) {
@@ -724,15 +768,23 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
   }
 
   function handleFieldInvalid(event: FormEvent<FormControlElement>) {
-    event.currentTarget.setCustomValidity(getFrenchValidationMessage(event.currentTarget))
+    const message = getFrenchValidationMessage(event.currentTarget)
+    event.currentTarget.setCustomValidity(message)
+    showSubmitError({
+      title: "Information manquante",
+      description: message,
+      target: { type: "field", id: event.currentTarget.name || event.currentTarget.id },
+    })
   }
 
   function handleFieldInput(event: FormEvent<FormControlElement>) {
     event.currentTarget.setCustomValidity("")
+    clearSubmitError()
     scheduleDraftAutosave()
   }
 
   function handleFileChange(name: string, input: HTMLInputElement) {
+    clearSubmitError()
     const file = input.files?.[0] ?? null
 
     if (file) {
@@ -830,6 +882,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       heberge_tiers: hostedByThirdParty,
       achat_professionnel: vehicleBoughtFromProfessional,
       professionnel_auto: isAutomotiveProfessional,
+      entreprise_demande: companyApplicant,
       permis_scenario: permisScenario,
       import_has_coc: hasExistingCoc,
       import_has_ww: hasExistingWw,
@@ -890,10 +943,31 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
   }
 
   function handleFormActivity() {
+    clearSubmitError()
     scheduleDraftAutosave()
   }
 
+  function clearSubmitError() {
+    setSubmitError(null)
+  }
+
+  function showSubmitError(error: SubmitError) {
+    setSubmitError(error)
+    window.requestAnimationFrame(() => {
+      submitErrorRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })
+    })
+  }
+
+  function isSubmitErrorTarget(id: string) {
+    return submitError?.target?.id === id
+  }
+
+  function getFieldErrorClassName(id: string) {
+    return isSubmitErrorTarget(id) ? "ring-2 ring-red-500 ring-offset-2 ring-offset-white placeholder:text-red-400" : ""
+  }
+
   function handleHostedByThirdPartyChange(value: "oui" | "non") {
+    clearSubmitError()
     setHostedByThirdParty(value)
 
     if (value === "non") {
@@ -908,6 +982,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
   }
 
   function handleVehicleBoughtFromProfessionalChange(value: "oui" | "non") {
+    clearSubmitError()
     setVehicleBoughtFromProfessional(value)
 
     setSelectedFiles((current) => {
@@ -923,6 +998,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
   }
 
   function handleAutomotiveProfessionalChange(value: "oui" | "non") {
+    clearSubmitError()
     setIsAutomotiveProfessional(value)
 
     if (value === "non") {
@@ -934,7 +1010,21 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  function handleCompanyApplicantChange(value: "oui" | "non") {
+    clearSubmitError()
+    setCompanyApplicant(value)
+
+    if (value === "non") {
+      setSelectedFiles((current) => {
+        const next = { ...current }
+        delete next.justificatif_professionnel_automobile
+        return next
+      })
+    }
+  }
+
   function handlePermisScenarioChange(event: ChangeEvent<HTMLSelectElement>) {
+    clearSubmitError()
     setPermisScenario(event.currentTarget.value as PermisScenario)
     setSelectedFiles({})
     scheduleDraftAutosave()
@@ -1049,6 +1139,11 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       reportOrderDiagnostic("order_form_submit_blocked", {
         reason: "missing_permis_scenario",
       })
+      showSubmitError({
+        title: "Situation manquante",
+        description: "Merci de choisir votre situation pour le permis de conduire.",
+        target: { type: "field", id: "permis_scenario" },
+      })
       toast({
         title: "Situation manquante",
         description: "Merci de choisir votre situation pour le permis de conduire.",
@@ -1059,6 +1154,11 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
 
     if (isImportBundleOrder) {
       if (!hasExistingCoc) {
+        showSubmitError({
+          title: "Information COC manquante",
+          description: "Merci d'indiquer si vous avez déjà le certificat de conformité.",
+          target: { type: "question", id: "import_has_coc" },
+        })
         toast({
           title: "Information COC manquante",
           description: "Merci d'indiquer si vous avez déjà le certificat de conformité.",
@@ -1068,6 +1168,11 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       }
 
       if (isCarteGriseDefinitiveOrder && !hasExistingWw) {
+        showSubmitError({
+          title: "Information WW manquante",
+          description: "Merci d'indiquer si vous avez déjà le certificat WW provisoire.",
+          target: { type: "question", id: "import_has_ww" },
+        })
         toast({
           title: "Information WW manquante",
           description: "Merci d'indiquer si vous avez déjà le certificat WW provisoire.",
@@ -1077,6 +1182,11 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       }
 
       if (isQuitusFiscalOrder && !wantsBundledWw) {
+        showSubmitError({
+          title: "Choix WW manquant",
+          description: "Merci d'indiquer si vous souhaitez ajouter un CPI WW provisoire à 90 €.",
+          target: { type: "question", id: "import_wants_ww_bundle" },
+        })
         toast({
           title: "Choix WW manquant",
           description: "Merci d'indiquer si vous souhaitez ajouter un CPI WW provisoire à 90 €.",
@@ -1088,6 +1198,11 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
 
     if (shouldRequestCocWithUs) {
       if (!cocEligibility?.orderable) {
+        showSubmitError({
+          title: "Commande immédiate indisponible",
+          description: COC_NON_ORDERABLE_MESSAGE,
+          target: { type: "question", id: "coc_eligibility" },
+        })
         toast({
           title: "Commande immédiate indisponible",
           description: COC_NON_ORDERABLE_MESSAGE,
@@ -1098,6 +1213,11 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
 
       const normalizedVin = cocVin.toUpperCase().replace(/[^A-Z0-9]/g, "")
       if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(normalizedVin)) {
+        showSubmitError({
+          title: "VIN invalide",
+          description: "Merci de renseigner un numéro VIN de 17 caractères.",
+          target: { type: "field", id: "coc_vin" },
+        })
         toast({
           title: "VIN invalide",
           description: "Merci de renseigner un numéro VIN de 17 caractères.",
@@ -1111,6 +1231,11 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       reportOrderDiagnostic("order_form_submit_blocked", {
         reason: "missing_hosting_answer",
       })
+      showSubmitError({
+        title: "Information manquante",
+        description: "Merci d'indiquer si vous êtes hébergé chez un tiers.",
+        target: { type: "question", id: "heberge_tiers" },
+      })
       toast({
         title: "Information manquante",
         description: "Merci d'indiquer si vous êtes hébergé chez un tiers.",
@@ -1122,6 +1247,11 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     if ((isCarteGriseOrder || isCpiWwOrder) && !vehicleBoughtFromProfessional) {
       reportOrderDiagnostic("order_form_submit_blocked", {
         reason: "missing_professional_purchase_answer",
+      })
+      showSubmitError({
+        title: "Information manquante",
+        description: "Merci d'indiquer si vous avez acheté le véhicule chez un professionnel.",
+        target: { type: "question", id: "achat_professionnel" },
       })
       toast({
         title: "Information manquante",
@@ -1135,9 +1265,31 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       reportOrderDiagnostic("order_form_submit_blocked", {
         reason: "missing_automotive_professional_answer",
       })
+      showSubmitError({
+        title: "Information manquante",
+        description: "Merci d'indiquer si vous êtes un professionnel de l'automobile.",
+        target: { type: "question", id: "professionnel_auto" },
+      })
       toast({
         title: "Information manquante",
         description: "Merci d'indiquer si vous êtes un professionnel de l'automobile.",
+        variant: "destructive",
+      })
+      return
+    }
+
+    if (isCompanyCarteGriseOrder && !companyApplicant) {
+      reportOrderDiagnostic("order_form_submit_blocked", {
+        reason: "missing_company_applicant_answer",
+      })
+      showSubmitError({
+        title: "Information manquante",
+        description: "Merci d'indiquer si vous faites la démarche au nom d'une entreprise.",
+        target: { type: "question", id: "entreprise_demande" },
+      })
+      toast({
+        title: "Information manquante",
+        description: "Merci d'indiquer si vous faites la démarche au nom d'une entreprise.",
         variant: "destructive",
       })
       return
@@ -1152,6 +1304,13 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
         missingDocumentLabel: missingUpload.label,
         missingDocumentHelp: missingUpload.description,
       })
+      showSubmitError({
+        title: "Documents manquants",
+        description: missingUpload.description,
+        target: missingUpload.documentGroupKey
+          ? { type: "documentGroup", id: missingUpload.documentGroupKey }
+          : { type: "document", id: missingUpload.documentKey || "" },
+      })
       toast({
         title: "Documents manquants",
         description: missingUpload.description,
@@ -1160,6 +1319,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       return
     }
 
+    setSubmitError(null)
     reportOrderDiagnostic("order_form_submit_clicked")
 
     for (const doc of docsByService) {
@@ -1237,6 +1397,9 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     const automotiveProfessionalNote = isDeclarationAchatOrder
       ? `Professionnel de l'automobile: ${isAutomotiveProfessional === "oui" ? "Oui" : "Non"}`
       : ""
+    const companyApplicantNote = isCompanyCarteGriseOrder
+      ? `Démarche au nom d'une entreprise: ${companyApplicant === "oui" ? "Oui" : "Non"}`
+      : ""
     const permisScenarioNote = isPermisConduireOrder
       ? `Situation permis de conduire: ${getPermisScenarioLabel(permisScenario)}`
       : ""
@@ -1254,10 +1417,21 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     formData.set("heberge_tiers", hostedByThirdParty)
     formData.set("achat_professionnel", vehicleBoughtFromProfessional)
     formData.set("professionnel_auto", isAutomotiveProfessional)
+    formData.set("entreprise_demande", companyApplicant)
     formData.set("permis_scenario", permisScenario)
     formData.set(
       "notes",
-      [notes, isCocOrder ? "" : hostingNote, professionalPurchaseNote, automotiveProfessionalNote, permisScenarioNote, importAddOnNote, cocSummaryNote, simulationSummary].filter(Boolean).join("\n\n")
+      [
+        notes,
+        isCocOrder ? "" : hostingNote,
+        professionalPurchaseNote,
+        automotiveProfessionalNote,
+        companyApplicantNote,
+        permisScenarioNote,
+        importAddOnNote,
+        cocSummaryNote,
+        simulationSummary,
+      ].filter(Boolean).join("\n\n")
     )
 
     setLoading(true)
@@ -1399,14 +1573,22 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                       <div className="grid gap-3 md:grid-cols-2" role="radiogroup" aria-label="Avez-vous déjà le COC - Certificat de conformité ?">
                         <ImportChoiceCard
                           selected={hasExistingCoc === "oui"}
-                          onClick={() => setHasExistingCoc("oui")}
+                          invalid={isSubmitErrorTarget("import_has_coc")}
+                          onClick={() => {
+                            clearSubmitError()
+                            setHasExistingCoc("oui")
+                          }}
                           ariaLabel="Oui, j'ai déjà le COC - Certificat de conformité"
                           title="Oui, je l'ai déjà"
                           description="Je pourrai joindre mon COC dans les documents demandés."
                         />
                         <ImportChoiceCard
                           selected={hasExistingCoc === "non"}
-                          onClick={() => setHasExistingCoc("non")}
+                          invalid={isSubmitErrorTarget("import_has_coc")}
+                          onClick={() => {
+                            clearSubmitError()
+                            setHasExistingCoc("non")
+                          }}
                           ariaLabel="Non, demander le COC - Certificat de conformité avec Bureau Immatriculation"
                           title="Non, le demander avec vous"
                           description="Nous afficherons les champs véhicule nécessaires pour vérifier l'éligibilité et calculer le tarif COC."
@@ -1434,14 +1616,22 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                           <div className="grid gap-3 md:grid-cols-2" role="radiogroup" aria-label="Avez-vous déjà le WW - Immatriculation provisoire ?">
                             <ImportChoiceCard
                               selected={hasExistingWw === "oui"}
-                              onClick={() => setHasExistingWw("oui")}
+                              invalid={isSubmitErrorTarget("import_has_ww")}
+                              onClick={() => {
+                                clearSubmitError()
+                                setHasExistingWw("oui")
+                              }}
                               ariaLabel="Oui, j'ai déjà le WW - Immatriculation provisoire"
                               title="Oui, je l'ai déjà"
                               description="Je pourrai joindre mon certificat WW provisoire dans les documents demandés."
                             />
                             <ImportChoiceCard
                               selected={hasExistingWw === "non"}
-                              onClick={() => setHasExistingWw("non")}
+                              invalid={isSubmitErrorTarget("import_has_ww")}
+                              onClick={() => {
+                                clearSubmitError()
+                                setHasExistingWw("non")
+                              }}
                               ariaLabel="Non, ajouter le WW - Immatriculation provisoire avec Bureau Immatriculation"
                               title="Non, l'ajouter avec vous"
                               description="Nous ajoutons le WW à votre dossier de carte grise définitive."
@@ -1461,7 +1651,11 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                           <div className="grid gap-3 md:grid-cols-2" role="radiogroup" aria-label="Souhaitez-vous ajouter un WW - Immatriculation provisoire ?">
                             <ImportChoiceCard
                               selected={wantsBundledWw === "oui"}
-                              onClick={() => setWantsBundledWw("oui")}
+                              invalid={isSubmitErrorTarget("import_wants_ww_bundle")}
+                              onClick={() => {
+                                clearSubmitError()
+                                setWantsBundledWw("oui")
+                              }}
                               ariaLabel="Oui, ajouter le WW - Immatriculation provisoire à 90 euros"
                               title="Oui, ajouter le WW"
                               description="Option réservée aux clients qui font le quitus fiscal avec nous."
@@ -1469,7 +1663,11 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                             />
                             <ImportChoiceCard
                               selected={wantsBundledWw === "non"}
-                              onClick={() => setWantsBundledWw("non")}
+                              invalid={isSubmitErrorTarget("import_wants_ww_bundle")}
+                              onClick={() => {
+                                clearSubmitError()
+                                setWantsBundledWw("non")
+                              }}
                               ariaLabel="Non, continuer sans WW - Immatriculation provisoire"
                               title="Non, continuer sans WW"
                               description="Je souhaite uniquement poursuivre ma demande de quitus fiscal."
@@ -1509,10 +1707,14 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                         value={cocBrand}
                         onChange={(event) => {
                           setCocBrand(event.currentTarget.value)
+                          setCocModel("")
                           setSelectedFiles({})
                         }}
                         required
-                        className="h-12 w-full rounded-xl border-0 bg-[#f0edec] px-3 text-sm text-slate-700 shadow-none outline-none focus-visible:ring-2 focus-visible:ring-[#11438e]"
+                        className={[
+                          "h-12 w-full rounded-xl border-0 bg-[#f0edec] px-3 text-sm text-slate-700 shadow-none outline-none focus-visible:ring-2 focus-visible:ring-[#11438e]",
+                          getFieldErrorClassName("coc_brand"),
+                        ].join(" ")}
                       >
                         <option value="">Choisir une marque</option>
                         {cocBrandOptions.map((option) => (
@@ -1521,10 +1723,25 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                       </select>
                     </FormField>
                     <FormField label="Modèle" htmlFor="coc_model">
-                      <Input id="coc_model" value={cocModel} onChange={(event) => setCocModel(event.currentTarget.value)} required placeholder="Ex. A3, Cayenne, 308..." />
+                      <select
+                        id="coc_model"
+                        value={cocModel}
+                        onChange={(event) => setCocModel(event.currentTarget.value)}
+                        required
+                        disabled={!cocBrand}
+                        className={[
+                          "h-12 w-full rounded-xl border-0 bg-[#f0edec] px-3 text-sm text-slate-700 shadow-none outline-none focus-visible:ring-2 focus-visible:ring-[#11438e] disabled:cursor-not-allowed disabled:text-slate-400",
+                          getFieldErrorClassName("coc_model"),
+                        ].join(" ")}
+                      >
+                        <option value="">{cocBrand ? "Choisir un modèle" : "Choisissez d'abord une marque"}</option>
+                        {cocModelOptions.map((model) => (
+                          <option key={model} value={model}>{model}</option>
+                        ))}
+                      </select>
                     </FormField>
                     <FormField label="Année de première mise en circulation" htmlFor="coc_year">
-                      <Input id="coc_year" type="number" min="1900" max="2035" value={cocYear} onChange={(event) => setCocYear(event.currentTarget.value)} required placeholder="Ex. 2018" />
+                      <Input id="coc_year" type="number" min="1900" max="2035" value={cocYear} onChange={(event) => setCocYear(event.currentTarget.value)} required placeholder="Ex. 2018" className={getFieldErrorClassName("coc_year")} />
                     </FormField>
                     <FormField label="Pays d’immatriculation actuel" htmlFor="coc_country">
                       <select
@@ -1532,7 +1749,10 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                         value={cocCountry}
                         onChange={(event) => setCocCountry(event.currentTarget.value)}
                         required
-                        className="h-12 w-full rounded-xl border-0 bg-[#f0edec] px-3 text-sm text-slate-700 shadow-none outline-none focus-visible:ring-2 focus-visible:ring-[#11438e]"
+                        className={[
+                          "h-12 w-full rounded-xl border-0 bg-[#f0edec] px-3 text-sm text-slate-700 shadow-none outline-none focus-visible:ring-2 focus-visible:ring-[#11438e]",
+                          getFieldErrorClassName("coc_country"),
+                        ].join(" ")}
                       >
                         <option value="">Choisir un pays</option>
                         {cocCountryOptions.map((country) => (
@@ -1546,7 +1766,10 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                         value={cocVehicleType}
                         onChange={(event) => setCocVehicleType(event.currentTarget.value as CocVehicleType)}
                         required
-                        className="h-12 w-full rounded-xl border-0 bg-[#f0edec] px-3 text-sm text-slate-700 shadow-none outline-none focus-visible:ring-2 focus-visible:ring-[#11438e]"
+                        className={[
+                          "h-12 w-full rounded-xl border-0 bg-[#f0edec] px-3 text-sm text-slate-700 shadow-none outline-none focus-visible:ring-2 focus-visible:ring-[#11438e]",
+                          getFieldErrorClassName("coc_vehicle_type"),
+                        ].join(" ")}
                       >
                         <option value="">Choisir un type</option>
                         <option value="voiture">Voiture particulière</option>
@@ -1555,14 +1778,14 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                         <option value="autre">Autre</option>
                       </select>
                     </FormField>
-                    <FormField label="VIN / numéro de châssis" htmlFor="coc_vin">
-                      <Input id="coc_vin" value={cocVin} onChange={(event) => setCocVin(event.currentTarget.value.toUpperCase())} required maxLength={17} placeholder="17 caractères" />
+                    <FormField label="VIN / numéro de châssis" htmlFor="coc_vin" labelAccessory={<VinHelpBubble />}>
+                      <Input id="coc_vin" value={cocVin} onChange={(event) => setCocVin(event.currentTarget.value.toUpperCase())} required maxLength={17} placeholder="17 caractères" className={getFieldErrorClassName("coc_vin")} />
                     </FormField>
                     <FormField label="Véhicule d’origine UE / EEE">
-                      <div className="grid grid-cols-3 gap-3">
-                        {(["oui", "non", "unknown"] as CocOriginEuAnswer[]).map((value) => (
+                      <div className="grid grid-cols-2 gap-3">
+                        {(["oui", "non"] as CocOriginEuAnswer[]).map((value) => (
                           <BinaryChoiceButton key={value} selected={cocOriginEu === value} onClick={() => setCocOriginEu(value)} ariaLabel={value}>
-                            {value === "oui" ? "Oui" : value === "non" ? "Non" : "Je ne sais pas"}
+                            {value === "oui" ? "Oui" : "Non"}
                           </BinaryChoiceButton>
                         ))}
                       </div>
@@ -1619,7 +1842,10 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                         placeholder="Nom et prénom"
                         onInput={handleFieldInput}
                         onInvalid={handleFieldInvalid}
-                        className="h-12 rounded-xl border-0 bg-[#f0edec] shadow-none placeholder:text-slate-400"
+                        className={[
+                          "h-12 rounded-xl border-0 bg-[#f0edec] shadow-none placeholder:text-slate-400",
+                          getFieldErrorClassName("full_name"),
+                        ].join(" ")}
                       />
                     </FormField>
 
@@ -1633,7 +1859,10 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                           placeholder="exemple@mail.com"
                           onInput={handleFieldInput}
                           onInvalid={handleFieldInvalid}
-                          className="h-12 rounded-xl border-0 bg-[#f0edec] shadow-none placeholder:text-slate-400"
+                          className={[
+                            "h-12 rounded-xl border-0 bg-[#f0edec] shadow-none placeholder:text-slate-400",
+                            getFieldErrorClassName("email"),
+                          ].join(" ")}
                         />
                         <p className="text-[11px] leading-5 text-slate-500">
                           Cette adresse recevra automatiquement votre confirmation de commande.
@@ -1692,6 +1921,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                       <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Êtes-vous hébergé chez un tiers ?">
                         <BinaryChoiceButton
                           selected={hostedByThirdParty === "non"}
+                          invalid={isSubmitErrorTarget("heberge_tiers")}
                           onClick={() => handleHostedByThirdPartyChange("non")}
                           ariaLabel="Non, je ne suis pas hébergé chez un tiers"
                         >
@@ -1699,6 +1929,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                         </BinaryChoiceButton>
                         <BinaryChoiceButton
                           selected={hostedByThirdParty === "oui"}
+                          invalid={isSubmitErrorTarget("heberge_tiers")}
                           onClick={() => handleHostedByThirdPartyChange("oui")}
                           ariaLabel="Oui, je suis hébergé chez un tiers"
                         >
@@ -1721,7 +1952,10 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                           value={permisScenario}
                           onChange={handlePermisScenarioChange}
                           onInvalid={handleFieldInvalid}
-                          className="h-12 w-full rounded-xl border-0 bg-[#f0edec] px-3 text-sm text-slate-700 shadow-none outline-none focus-visible:ring-2 focus-visible:ring-[#11438e]"
+                          className={[
+                            "h-12 w-full rounded-xl border-0 bg-[#f0edec] px-3 text-sm text-slate-700 shadow-none outline-none focus-visible:ring-2 focus-visible:ring-[#11438e]",
+                            getFieldErrorClassName("permis_scenario"),
+                          ].join(" ")}
                         >
                           <option value="">Choisir votre situation</option>
                           {permisScenarioOptions.map((option) => (
@@ -1748,6 +1982,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                         <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Avez-vous acheté le véhicule chez un professionnel ?">
                           <BinaryChoiceButton
                             selected={vehicleBoughtFromProfessional === "non"}
+                            invalid={isSubmitErrorTarget("achat_professionnel")}
                             onClick={() => handleVehicleBoughtFromProfessionalChange("non")}
                             ariaLabel="Non, je n'ai pas acheté le véhicule chez un professionnel"
                           >
@@ -1755,6 +1990,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                           </BinaryChoiceButton>
                           <BinaryChoiceButton
                             selected={vehicleBoughtFromProfessional === "oui"}
+                            invalid={isSubmitErrorTarget("achat_professionnel")}
                             onClick={() => handleVehicleBoughtFromProfessionalChange("oui")}
                             ariaLabel="Oui, j'ai acheté le véhicule chez un professionnel"
                           >
@@ -1771,12 +2007,42 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                       </FormField>
                     ) : null}
 
+                    {isCompanyCarteGriseOrder ? (
+                      <FormField label="Faites-vous la démarche au nom d'une entreprise ?">
+                        <input id="entreprise_demande" type="hidden" name="entreprise_demande" value={companyApplicant} />
+                        <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Faites-vous la démarche au nom d'une entreprise ?">
+                          <BinaryChoiceButton
+                            selected={companyApplicant === "non"}
+                            invalid={isSubmitErrorTarget("entreprise_demande")}
+                            onClick={() => handleCompanyApplicantChange("non")}
+                            ariaLabel="Non, je ne fais pas la démarche au nom d'une entreprise"
+                          >
+                            Non
+                          </BinaryChoiceButton>
+                          <BinaryChoiceButton
+                            selected={companyApplicant === "oui"}
+                            invalid={isSubmitErrorTarget("entreprise_demande")}
+                            onClick={() => handleCompanyApplicantChange("oui")}
+                            ariaLabel="Oui, je fais la démarche au nom d'une entreprise"
+                          >
+                            Oui
+                          </BinaryChoiceButton>
+                        </div>
+                        {companyApplicant === "oui" ? (
+                          <p className="text-[11px] leading-5 text-slate-500">
+                            Ajoutez un extrait Kbis récent ou un avis SIRENE/RNE de l'entreprise.
+                          </p>
+                        ) : null}
+                      </FormField>
+                    ) : null}
+
                     {isDeclarationAchatOrder ? (
                       <FormField label="Êtes-vous un professionnel de l'automobile ?">
                         <input id="professionnel_auto" type="hidden" name="professionnel_auto" value={isAutomotiveProfessional} />
                         <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Êtes-vous un professionnel de l'automobile ?">
                           <BinaryChoiceButton
                             selected={isAutomotiveProfessional === "non"}
+                            invalid={isSubmitErrorTarget("professionnel_auto")}
                             onClick={() => handleAutomotiveProfessionalChange("non")}
                             ariaLabel="Non, je ne suis pas un professionnel de l'automobile"
                           >
@@ -1784,6 +2050,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                           </BinaryChoiceButton>
                           <BinaryChoiceButton
                             selected={isAutomotiveProfessional === "oui"}
+                            invalid={isSubmitErrorTarget("professionnel_auto")}
                             onClick={() => handleAutomotiveProfessionalChange("oui")}
                             ariaLabel="Oui, je suis un professionnel de l'automobile"
                           >
@@ -1844,12 +2111,15 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
 
                       if (card.type === "group") {
                         const Icon = card.meta.icon
+                        const isCardInvalid = isSubmitErrorTarget(card.id)
 
                         return (
                           <div
                             key={card.id}
+                            aria-invalid={isCardInvalid}
                             className={[
                               "rounded-2xl border-2 border-dashed border-slate-200 bg-[#f6f3f2] px-5 py-6 transition-all hover:border-[#3467ff]/40 hover:bg-[#ebe7e7]",
+                              isCardInvalid ? "border-red-500 bg-red-50 ring-2 ring-red-100" : "",
                               isLastOdd ? "sm:col-span-2" : "",
                             ].join(" ")}
                           >
@@ -1864,12 +2134,17 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                               {card.documents.map((doc) => {
                                 const fileName = selectedFiles[doc.name]
+                                const isSlotInvalid = isCardInvalid || isSubmitErrorTarget(doc.name)
 
                                 return (
                                   <label
                                     key={doc.name}
                                     htmlFor={doc.name}
-                                    className="group/slot flex min-h-[112px] cursor-pointer flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 py-4 text-center transition-all hover:border-[#3467ff]/40 hover:bg-[#f8fbff]"
+                                    aria-invalid={isSlotInvalid}
+                                    className={[
+                                      "group/slot flex min-h-[112px] cursor-pointer flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 py-4 text-center transition-all hover:border-[#3467ff]/40 hover:bg-[#f8fbff]",
+                                      isSlotInvalid ? "border-red-500 ring-2 ring-red-100" : "",
+                                    ].join(" ")}
                                   >
                                     <input
                                       id={doc.name}
@@ -1901,13 +2176,16 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                       const doc = card.document
                       const meta = getDocumentMeta(doc)
                       const Icon = meta.icon
+                      const isCardInvalid = isSubmitErrorTarget(doc.name)
 
                       return (
                         <label
                           key={doc.name}
                           htmlFor={doc.name}
+                          aria-invalid={isCardInvalid}
                           className={[
                             "group relative flex min-h-[148px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-[#f6f3f2] px-5 py-6 text-center transition-all hover:border-[#3467ff]/40 hover:bg-[#ebe7e7]",
+                            isCardInvalid ? "border-red-500 bg-red-50 ring-2 ring-red-100" : "",
                             isLastOdd ? "sm:col-span-2" : "",
                           ].join(" ")}
                         >
@@ -1964,30 +2242,43 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                   </div>
                 </div>
 
-                <div className="flex w-full flex-col gap-3 sm:flex-row md:w-auto">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={resetDialogState}
-                    disabled={loading || (shouldRequestCocWithUs && !cocEligibility?.orderable)}
-                    className="h-12 rounded-xl border-0 bg-white px-8 text-slate-600 shadow-none hover:bg-slate-100"
-                  >
-                    Annuler
-                  </Button>
-                  <Button
-                    type={checkoutUrl ? "button" : "submit"}
-                    onClick={checkoutUrl ? openCheckoutUrl : undefined}
-                    disabled={loading}
-                    className="h-12 rounded-xl bg-gradient-to-r from-[#002d69] to-[#11438e] px-8 font-bold uppercase tracking-[0.12em]"
-                  >
-                    {checkoutUrl
-                      ? "Ouvrir le paiement"
-                      : loading
-                        ? submissionStage === "checkout"
-                          ? "Préparation du paiement..."
-                          : `Envoi ${uploadProgress}%`
-                        : "Envoyer la commande"}
-                  </Button>
+                <div className="flex w-full flex-col gap-3 md:w-auto">
+                  {submitError ? (
+                    <div
+                      ref={submitErrorRef}
+                      role="alert"
+                      className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 shadow-sm md:max-w-[27rem]"
+                    >
+                      <p className="font-bold">{submitError.title}</p>
+                      <p className="mt-1 leading-5">{submitError.description}</p>
+                    </div>
+                  ) : null}
+
+                  <div className="flex w-full flex-col gap-3 sm:flex-row md:w-auto">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={resetDialogState}
+                      disabled={loading || (shouldRequestCocWithUs && !cocEligibility?.orderable)}
+                      className="h-12 rounded-xl border-0 bg-white px-8 text-slate-600 shadow-none hover:bg-slate-100"
+                    >
+                      Annuler
+                    </Button>
+                    <Button
+                      type={checkoutUrl ? "button" : "submit"}
+                      onClick={checkoutUrl ? openCheckoutUrl : undefined}
+                      disabled={loading}
+                      className="h-12 rounded-xl bg-gradient-to-r from-[#002d69] to-[#11438e] px-8 font-bold uppercase tracking-[0.12em]"
+                    >
+                      {checkoutUrl
+                        ? "Ouvrir le paiement"
+                        : loading
+                          ? submissionStage === "checkout"
+                            ? "Préparation du paiement..."
+                            : `Envoi ${uploadProgress}%`
+                          : "Envoyer la commande"}
+                    </Button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -2157,6 +2448,7 @@ function ImportDiagnosticStep({
 
 function ImportChoiceCard({
   selected,
+  invalid = false,
   onClick,
   ariaLabel,
   title,
@@ -2164,6 +2456,7 @@ function ImportChoiceCard({
   badge,
 }: {
   selected: boolean
+  invalid?: boolean
   onClick: () => void
   ariaLabel: string
   title: string
@@ -2179,7 +2472,9 @@ function ImportChoiceCard({
       onClick={onClick}
       className={[
         "flex min-h-[116px] flex-col items-start justify-between rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#11438e] focus-visible:ring-offset-2",
-        selected
+        invalid
+          ? "border-red-500 bg-red-50 shadow-sm ring-2 ring-red-100"
+          : selected
           ? "border-[#11438e] bg-[#e7eeff] shadow-sm"
           : "border-slate-200 bg-white hover:border-blue-200 hover:bg-blue-50/60",
       ].join(" ")}
@@ -2237,29 +2532,75 @@ function ImportStatusPill({ label, value, active }: { label: string; value: stri
 function FormField({
   label,
   htmlFor,
+  labelAccessory,
   children,
 }: {
   label: string
   htmlFor?: string
+  labelAccessory?: ReactNode
   children: ReactNode
 }) {
   return (
     <div className="space-y-2">
-      <Label className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500" htmlFor={htmlFor}>
-        {label}
-      </Label>
+      <div className="flex items-center gap-2">
+        <Label className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500" htmlFor={htmlFor}>
+          {label}
+        </Label>
+        {labelAccessory}
+      </div>
       {children}
     </div>
   )
 }
 
+function VinHelpBubble() {
+  const vinLocations = [
+    ["Allemagne", "Zulassungsbescheinigung Teil I, champ E."],
+    ["Belgique", "Certificat d'immatriculation, rubrique E."],
+    ["Espagne", "Permiso de circulación, champ E."],
+    ["Italie", "Carta di circolazione, rubrique E."],
+    ["Pays-Bas", "Kentekenbewijs, champ E."],
+    ["Portugal", "Certificado de matrícula, rubrique E."],
+  ]
+
+  return (
+    <span className="group relative inline-flex">
+      <button
+        type="button"
+        aria-label="Où trouver le VIN ?"
+        className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#11438e]/25 bg-[#e7eeff] text-[#11438e] shadow-sm transition hover:bg-[#d8e5ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#11438e] focus-visible:ring-offset-2"
+      >
+        <Info className="h-3.5 w-3.5" aria-hidden="true" />
+      </button>
+      <span
+        role="tooltip"
+        className="pointer-events-none absolute left-1/2 top-7 z-50 hidden w-[min(22rem,80vw)] -translate-x-1/2 rounded-2xl border border-blue-100 bg-white p-4 text-left text-xs leading-5 text-slate-700 shadow-2xl group-focus-within:block group-hover:block"
+      >
+        <span className="block font-bold text-slate-950">Où trouver le VIN ?</span>
+        <span className="mt-1 block">
+          Le VIN, ou numéro de châssis, comporte généralement 17 caractères. Sur les cartes grises européennes, il se trouve souvent à la rubrique E.
+        </span>
+        <span className="mt-2 block space-y-1">
+          {vinLocations.map(([country, location]) => (
+            <span key={country} className="block">
+              <span className="font-semibold text-[#11438e]">{country} :</span> {location}
+            </span>
+          ))}
+        </span>
+      </span>
+    </span>
+  )
+}
+
 function BinaryChoiceButton({
   selected,
+  invalid = false,
   onClick,
   ariaLabel,
   children,
 }: {
   selected: boolean
+  invalid?: boolean
   onClick: () => void
   ariaLabel: string
   children: ReactNode
@@ -2273,7 +2614,9 @@ function BinaryChoiceButton({
       onClick={onClick}
       className={[
         "flex h-12 items-center justify-center rounded-xl border px-4 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#11438e] focus-visible:ring-offset-2",
-        selected
+        invalid
+          ? "border-red-500 bg-red-50 text-red-700 ring-2 ring-red-100"
+          : selected
           ? "border-[#11438e] bg-[#e7eeff] text-[#11438e]"
           : "border-transparent bg-[#f0edec] text-slate-600 hover:bg-[#e8e4e3]",
       ].join(" ")}

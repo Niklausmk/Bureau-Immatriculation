@@ -18,6 +18,7 @@ import { formatAmountForDisplay, getCheckoutPricing, normalizeServiceType } from
 import { readStoredFile, storeUploadedFile } from "@/lib/storage"
 import { getSiteUrl, getStripe } from "@/lib/stripe"
 import { validateStoredUpload } from "@/lib/upload-validation"
+import { prepareOrderGroupedPdf } from "@/lib/order-grouped-pdf"
 
 const PENDING_PAYMENT_INTERNAL_NOTIFICATION_DELAY_MS = 15 * 60 * 1000
 export const COC_MAX_UPLOAD_BYTES = 10 * 1024 * 1024
@@ -209,6 +210,11 @@ type MailMessageOptions = {
   subject: string
   html: string
   text: string
+  attachments?: Array<{
+    filename: string
+    content: Buffer | string
+    contentType?: string
+  }>
 }
 
 type PendingInternalNotificationPayload = OrderEmailPayload & {
@@ -302,10 +308,11 @@ export async function createPendingOrderFromSubmission({
       postal_code,
       notes,
       payment_status,
+      order_status,
       amount_total,
       currency
     )
-     VALUES ($1, $2, FALSE, $3, $4, $5, $6, $7, $8, $9, $10, 'pending', $11, 'eur')
+     VALUES ($1, $2, FALSE, $3, $4, $5, $6, $7, $8, $9, $10, 'pending', 'waiting_payment', $11, 'eur')
      ON CONFLICT (id) DO UPDATE
      SET draft_session_id = COALESCE(EXCLUDED.draft_session_id, orders.draft_session_id),
          is_draft = FALSE,
@@ -318,6 +325,7 @@ export async function createPendingOrderFromSubmission({
          postal_code = EXCLUDED.postal_code,
          notes = EXCLUDED.notes,
          payment_status = 'pending',
+         order_status = 'waiting_payment',
          amount_total = EXCLUDED.amount_total,
          currency = EXCLUDED.currency,
          created_at = NOW(),
@@ -728,6 +736,7 @@ export async function finalizePaidCheckoutSession(sessionId: string) {
   await pool.query(
     `UPDATE orders
      SET payment_status = 'paid',
+         order_status = 'paid',
          is_draft = FALSE,
          paid_at = NOW(),
          amount_total = $2,
@@ -738,6 +747,12 @@ export async function finalizePaidCheckoutSession(sessionId: string) {
      WHERE id = $1`,
     [orderId, amountTotal, currency, session.id, paymentIntentId]
   )
+
+  try {
+    await prepareOrderGroupedPdf(orderId)
+  } catch (error) {
+    console.warn(`Grouped PDF preparation failed for paid order ${orderId}:`, error)
+  }
 
   await sendOrderEmails({
     orderId,
@@ -929,7 +944,7 @@ function buildSiteActionUrl(path: string | null | undefined) {
   return siteUrl
 }
 
-async function createMailRuntime() {
+export async function createMailRuntime() {
   const host = process.env.SMTP_HOST || "smtp.hostinger.com"
   const portEnv = Number(process.env.SMTP_PORT || 465)
   const secureEnv = String(process.env.SMTP_SECURE || "true") === "true"
@@ -1090,7 +1105,7 @@ function diagnosticDetailText(details: Record<string, unknown> | undefined, key:
   return "-"
 }
 
-async function appendMailToSentFolder(mailOptions: MailMessageOptions, auth: { user: string; pass: string }) {
+export async function appendMailToSentFolder(mailOptions: MailMessageOptions, auth: { user: string; pass: string }) {
   if (!auth.user || !auth.pass) {
     throw new Error("Identifiants IMAP indisponibles.")
   }

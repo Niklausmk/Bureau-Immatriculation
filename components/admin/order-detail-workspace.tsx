@@ -4,7 +4,7 @@ import type { ReactNode } from "react"
 import { useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Copy, Download, ExternalLink, FileText, History, Loader2, Save, Wallet } from "lucide-react"
+import { Copy, Download, ExternalLink, FileText, History, Loader2, Save, Send, Wallet } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -18,10 +18,10 @@ import { useToast } from "@/hooks/use-toast"
 import {
   ORDER_PRIORITIES,
   ORDER_PRIORITY_LABELS,
-  ORDER_STATUSES,
   ORDER_STATUS_LABELS,
   formatAdminDate,
   formatCurrencyAmount,
+  getOrderStatusesForService,
   getPriorityBadgeClass,
   getOrderPriorityLabel,
   getOrderStatusBadgeClass,
@@ -63,6 +63,31 @@ type OrderWorkspaceDocument = {
   uploaded_at: string
 }
 
+type OrderWorkspaceGroupedPdf = {
+  filename: string
+  page_count: number
+  size_bytes: number
+  generated_at: string
+  sent_at: string | null
+  sent_to: string | null
+  warnings: string[] | null
+} | null
+
+type PartnerTarget = {
+  key: string
+  label: string
+  to: string
+  greeting: string
+  category: string
+}
+
+type PartnerRecipient = {
+  key: string
+  label: string
+  to: string
+  greeting: string
+}
+
 type OrderWorkspaceActivity = {
   id: string
   type: string
@@ -78,6 +103,7 @@ const activityTypeLabels: Record<string, string> = {
   note_added: "Note interne",
   payment_link_generated: "Paiement",
   pending_payment_email_sent: "Relance paiement",
+  partner_dossier_sent: "Envoi dossier",
 }
 
 const cocStatusLabels: Record<string, string> = {
@@ -93,10 +119,16 @@ export function AdminOrderDetailWorkspace({
   order,
   documents,
   activity,
+  groupedPdf,
+  partnerTarget,
+  partnerRecipients,
 }: {
   order: OrderWorkspaceOrder
   documents: OrderWorkspaceDocument[]
   activity: OrderWorkspaceActivity[]
+  groupedPdf: OrderWorkspaceGroupedPdf
+  partnerTarget: PartnerTarget
+  partnerRecipients: PartnerRecipient[]
 }) {
   const router = useRouter()
   const { toast } = useToast()
@@ -120,6 +152,14 @@ export function AdminOrderDetailWorkspace({
   const [saving, setSaving] = useState(false)
   const [savingNote, setSavingNote] = useState(false)
   const [creatingLink, setCreatingLink] = useState(false)
+  const [sendingPartnerDossier, setSendingPartnerDossier] = useState(false)
+  const [selectedPartnerRecipientKey, setSelectedPartnerRecipientKey] = useState(partnerTarget.key)
+  const selectedPartnerRecipient =
+    partnerRecipients.find((recipient) => recipient.key === selectedPartnerRecipientKey) || partnerRecipients[0] || partnerTarget
+  const statusesForService = getOrderStatusesForService(formState.service_type || order.service_type)
+  const selectableOrderStatuses = statusesForService.includes(formState.order_status)
+    ? statusesForService
+    : [formState.order_status, ...statusesForService]
 
   async function refreshView() {
     startRefreshing(() => {
@@ -250,6 +290,48 @@ export function AdminOrderDetailWorkspace({
     }
   }
 
+  async function handleSendPartnerDossier() {
+    setSendingPartnerDossier(true)
+
+    try {
+      const response = await fetch(`/api/admin/orders/${order.id}/partner-dossier`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          recipientKey: selectedPartnerRecipientKey,
+        }),
+      })
+      const json = await response.json().catch(() => ({}))
+
+      if (!response.ok) {
+        throw new Error(json?.error || "Impossible d'envoyer le dossier.")
+      }
+
+      const copyDetails = json?.savedToSent
+        ? ` Copie ajoutée dans ${json?.sentMailbox || "Envoyés"} sur Hostinger.`
+        : " Copie dans Envoyés Hostinger non confirmée."
+
+      toast({
+        title: "Dossier envoyé",
+        description: `Le dossier ${json?.category || partnerTarget.category} a été envoyé à ${
+          json?.to || selectedPartnerRecipient.to
+        }.${copyDetails}`,
+      })
+      await refreshView()
+    } catch (error) {
+      toast({
+        title: "Envoi impossible",
+        description: error instanceof Error ? error.message : "Veuillez réessayer.",
+        variant: "destructive",
+      })
+    } finally {
+      setSendingPartnerDossier(false)
+    }
+  }
+
   return (
     <Tabs defaultValue="overview" className="space-y-6">
       <TabsList className="h-auto w-full justify-start rounded-2xl bg-[#e8eef8] p-1">
@@ -323,7 +405,7 @@ export function AdminOrderDetailWorkspace({
                       <SelectValue placeholder="Choisir un statut" />
                     </SelectTrigger>
                     <SelectContent>
-                      {ORDER_STATUSES.map((status) => (
+                      {selectableOrderStatuses.map((status) => (
                         <SelectItem key={status} value={status}>
                           {ORDER_STATUS_LABELS[status]}
                         </SelectItem>
@@ -520,16 +602,62 @@ export function AdminOrderDetailWorkspace({
                 <CardDescription>Ouvrez rapidement les justificatifs transmis par le client.</CardDescription>
               </div>
               {documents.length > 0 ? (
-                <Button asChild variant="outline" className="shrink-0">
-                  <a href={`/api/admin/orders/${order.id}/documents`}>
-                    <Download className="h-4 w-4" />
-                    Télécharger tout
-                  </a>
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button asChild variant="outline" className="shrink-0">
+                    <a href={`/api/admin/orders/${order.id}/documents`}>
+                      <Download className="h-4 w-4" />
+                      Télécharger tout
+                    </a>
+                  </Button>
+                  {groupedPdf ? (
+                    <>
+                      <div className="min-w-[230px]">
+                        <Select value={selectedPartnerRecipientKey} onValueChange={setSelectedPartnerRecipientKey}>
+                          <SelectTrigger className="h-10 bg-white">
+                            <SelectValue placeholder="Destinataire" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {partnerRecipients.map((recipient) => (
+                              <SelectItem key={recipient.key} value={recipient.key}>
+                                {recipient.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <Button asChild variant="outline" className="shrink-0">
+                        <a href={`/api/admin/orders/${order.id}/grouped-pdf`}>
+                          <FileText className="h-4 w-4" />
+                          PDF regroupé
+                        </a>
+                      </Button>
+                      <Button
+                        type="button"
+                        onClick={handleSendPartnerDossier}
+                        disabled={sendingPartnerDossier || isRefreshing}
+                        className="shrink-0 bg-[#11438e] text-white hover:bg-[#0d3571]"
+                      >
+                        {sendingPartnerDossier ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                        Envoyer le dossier
+                      </Button>
+                    </>
+                  ) : null}
+                </div>
               ) : null}
             </div>
           </CardHeader>
           <CardContent className="pt-6">
+            {groupedPdf ? (
+              <div className="mb-4 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-950">
+                PDF regroupé prêt: {groupedPdf.page_count} page{groupedPdf.page_count > 1 ? "s" : ""}, {formatFileSize(groupedPdf.size_bytes)}.
+                Envoi prévu: {partnerTarget.category} vers {selectedPartnerRecipient.to}.
+                {groupedPdf.sent_at ? ` Dernier envoi: ${formatAdminDate(groupedPdf.sent_at)}.` : ""}
+              </div>
+            ) : order.payment_status === "paid" && documents.length > 0 ? (
+              <div className="mb-4 rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+                PDF regroupé non disponible pour le moment. Le ZIP reste disponible.
+              </div>
+            ) : null}
             {documents.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center text-sm text-slate-500">
                 Aucun document n'a été ajouté à cette commande.
@@ -626,4 +754,11 @@ function MetaBlock({
       <p className="break-all text-sm font-medium text-slate-900">{value}</p>
     </div>
   )
+}
+
+function formatFileSize(sizeBytes: number) {
+  if (!Number.isFinite(sizeBytes) || sizeBytes <= 0) return "0 Ko"
+  if (sizeBytes < 1024 * 1024) return `${Math.round(sizeBytes / 1024)} Ko`
+
+  return `${(sizeBytes / 1024 / 1024).toFixed(2)} Mo`
 }

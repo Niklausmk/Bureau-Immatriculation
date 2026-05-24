@@ -1,20 +1,38 @@
-const ALLOWED_UPLOAD_EXTENSIONS = new Set([".pdf", ".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp", ".avif", ".zip"])
+const ALLOWED_UPLOAD_EXTENSIONS = new Set([
+  ".pdf",
+  ".jpg",
+  ".jpeg",
+  ".jfif",
+  ".png",
+  ".heic",
+  ".heif",
+  ".webp",
+  ".avif",
+  ".tif",
+  ".tiff",
+  ".bmp",
+  ".zip",
+])
 const ALLOWED_UPLOAD_MIME_TYPES = new Set([
   "application/pdf",
   "image/jpeg",
   "image/jpg",
+  "image/pjpeg",
   "image/png",
   "image/heic",
   "image/heif",
   "image/webp",
   "image/avif",
+  "image/tiff",
+  "image/bmp",
+  "image/x-ms-bmp",
   "application/zip",
   "application/x-zip-compressed",
   "multipart/x-zip",
 ])
 
-export const ORDER_UPLOAD_ACCEPT = ".pdf,.jpg,.jpeg,.png,.heic,.heif,.webp,.avif,.zip"
-export const ORDER_UPLOAD_FORMATS_LABEL = "PDF, JPG, JPEG, PNG, HEIC, HEIF, WEBP, AVIF, ZIP"
+export const ORDER_UPLOAD_ACCEPT = ".pdf,.jpg,.jpeg,.jfif,.png,.heic,.heif,.webp,.avif,.tif,.tiff,.bmp,.zip"
+export const ORDER_UPLOAD_FORMATS_LABEL = "PDF, JPG, JPEG, JFIF, PNG, HEIC, HEIF, WEBP, AVIF, TIFF, BMP, ZIP"
 
 export function getUploadFileExtension(name: string) {
   const lastDotIndex = name.lastIndexOf(".")

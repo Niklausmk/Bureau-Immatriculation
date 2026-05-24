@@ -16,6 +16,7 @@ const expectedServiceTypes = [
   "Véhicule importé",
   "CPI WW",
 ]
+const expectedTrustpilotProfileUrl = "https://www.trustpilot.com/review/www.bureau-immatriculation.fr"
 const expectedFaqQuestions = [
   "Comment faire une carte grise en ligne ?",
   "Quels documents faut-il pour un changement de titulaire ?",
@@ -235,6 +236,12 @@ if (html) {
     assertEqual("ProfessionalService area served name", serviceSchema.areaServed?.name, "France")
     assertEqual("ProfessionalService price range", serviceSchema.priceRange, "€€")
     assertArrayEqual("ProfessionalService service types", serviceSchema.serviceType, expectedServiceTypes)
+    assertEqual("ProfessionalService Trustpilot rating", serviceSchema.aggregateRating?.ratingValue, "4.7")
+    assertEqual("ProfessionalService Trustpilot review count", serviceSchema.aggregateRating?.reviewCount, "31")
+    assertEqual("ProfessionalService Trustpilot sameAs", serviceSchema.sameAs, expectedTrustpilotProfileUrl)
+    if (!Array.isArray(serviceSchema.review) || serviceSchema.review.length < 3) {
+      fail("ProfessionalService must include visible Trustpilot reviews")
+    }
   }
 
   if (!faqSchema || !Array.isArray(faqSchema.mainEntity) || faqSchema.mainEntity.length < 7) {

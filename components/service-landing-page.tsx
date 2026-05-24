@@ -31,6 +31,7 @@ export function ServiceLandingPage({ config }: { config: ServiceLandingPageConfi
     offers: {
       "@type": "Offer",
       priceCurrency: "EUR",
+      price: sharedService ? String(sharedService.amountCents / 100) : undefined,
       description: displayPrice,
     },
   }

@@ -70,6 +70,13 @@ export async function readStoredFile(filePath: string) {
   return fsp.readFile(resolveStoredFilePath(filePath))
 }
 
+export async function writeStoredFile(filePath: string, data: Buffer | Uint8Array) {
+  const absolutePath = resolveStoredFilePath(filePath)
+  await fsp.mkdir(path.dirname(absolutePath), { recursive: true })
+  await fsp.writeFile(absolutePath, data)
+  return filePath
+}
+
 export async function getStoredFileSize(filePath: string) {
   const stats = await fsp.stat(resolveStoredFilePath(filePath))
   return stats.size

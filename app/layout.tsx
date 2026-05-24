@@ -73,9 +73,6 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  verification: {
-    google: "your-google-verification-code",
-  },
   manifest: "/manifest.json",
   alternates: {
     canonical: "https://bureau-immatriculation.fr",
@@ -84,7 +81,6 @@ export const metadata: Metadata = {
         'fr': 'https://bureau-immatriculation.fr',
     },
   },
-  generator: 'v0.app'
 }
 
 export default function RootLayout({
@@ -107,7 +103,8 @@ export default function RootLayout({
               name: companyConfig.name,
               description: "Service privé de carte grise en ligne, véhicules importés et immatriculation temporaire.",
               url: "https://bureau-immatriculation.fr",
-              logo: "https://bureau-immatriculation.fr/logo.png",
+              logo: "https://bureau-immatriculation.fr/icon-512x512.png",
+              sameAs: [companyConfig.trustpilot.profileUrl],
               contactPoint: {
                 "@type": "ContactPoint",
                 telephone: companyConfig.phoneDisplay,

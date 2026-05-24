@@ -32,6 +32,20 @@ assert(
 )
 
 assert(
+  orderFormSource.includes("submitError") &&
+    orderFormSource.includes('role="alert"') &&
+    orderFormSource.includes("submitErrorRef"),
+  "Blocking form errors must render in the submit footer instead of only using a toast."
+)
+
+assert(
+  orderFormSource.includes("border-red-500") &&
+    orderFormSource.includes("submitError?.target?.id") &&
+    orderFormSource.includes("missingUpload.documentGroupKey"),
+  "The missing field or document card must receive a red outline keyed to the blocked target."
+)
+
+assert(
   orderFormSource.includes("validateRequiredUploadGroups(formData, docsByService)") &&
     orderFormSource.includes("\"missing_required_document\"") &&
     orderFormSource.includes("documentGroupKey") &&

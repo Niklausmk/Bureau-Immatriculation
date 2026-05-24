@@ -8,7 +8,7 @@ const keyPaths = [
   "/services",
   "/contact",
   "/immatriculation-temporaire",
-  "/certificat-provisoire",
+  "/cpi-ww",
 ]
 
 const extraImageUrls = (process.env.SEO_CHECK_IMAGE_URLS || "")
