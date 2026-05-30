@@ -37,7 +37,13 @@ import {
   type CocOriginEuAnswer,
   type CocVehicleType,
 } from "@/lib/coc-pricing"
-import { ORDER_UPLOAD_ACCEPT, validateSelectedUploadFile } from "@/lib/upload-formats"
+import {
+  COC_UPLOAD_ACCEPT,
+  ORDER_UPLOAD_ACCEPT,
+  ORDER_UPLOAD_FORMATS_LABEL,
+  validateSelectedCocUploadFile,
+  validateSelectedUploadFile,
+} from "@/lib/upload-formats"
 
 type OrderFormContextValue = {
   openOrderForm: (config?: string | { serviceType?: string; simulationSummary?: string }) => void
@@ -617,7 +623,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
 
   function getDocumentMeta(doc: DocumentDefinition): DocumentMeta {
     if (doc.name.startsWith("coc_")) {
-      return { icon: FileCheck2, hint: "PDF, JPG ou PNG - 10 Mo max" }
+      return { icon: FileCheck2, hint: "Photo ou PDF - 10 Mo max" }
     }
     if (doc.name.includes("permis")) {
       return { icon: BadgeCheck, hint: "Recto, verso ou scan complet" }
@@ -788,7 +794,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     const file = input.files?.[0] ?? null
 
     if (file) {
-      const validationError = validateSelectedUploadFile(file)
+      const validationError = validateSelectedDocumentUploadFile(name, file)
       if (validationError) {
         input.value = ""
         setSelectedFiles((current) => {
@@ -1325,7 +1331,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
     for (const doc of docsByService) {
       const file = formData.get(doc.name)
       if (file instanceof File && file.size > 0) {
-        const validationError = validateSelectedUploadFile(file)
+        const validationError = validateSelectedDocumentUploadFile(doc.name, file)
         if (validationError) {
           reportOrderDiagnostic("order_form_submit_blocked", {
             reason: "invalid_selected_file",
@@ -1344,14 +1350,6 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
             toast({
               title: `Document trop volumineux: ${doc.label}`,
               description: "Chaque document COC doit faire 10 Mo maximum.",
-              variant: "destructive",
-            })
-            return
-          }
-          if (file.type && !["application/pdf", "image/jpeg", "image/png"].includes(file.type)) {
-            toast({
-              title: `Format invalide: ${doc.label}`,
-              description: "Formats acceptés pour le COC: PDF, JPG, JPEG, PNG.",
               variant: "destructive",
             })
             return
@@ -2089,7 +2087,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                         Documents requis
                       </h2>
                       <p className="mt-2 text-xs text-slate-500">
-                        Formats acceptés: PDF, JPG, JPEG, PNG, HEIC, HEIF, WEBP, AVIF, ZIP.
+                        Photos, PDF et fichiers acceptés: {ORDER_UPLOAD_FORMATS_LABEL}. COC: ZIP exclu.
                       </p>
                     </div>
 
@@ -2150,7 +2148,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                                       id={doc.name}
                                       name={doc.name}
                                       type="file"
-                                      accept={doc.name.startsWith("coc_") ? ".pdf,.jpg,.jpeg,.png" : ORDER_UPLOAD_ACCEPT}
+                                      accept={getDocumentUploadAccept(doc.name)}
                                       className="sr-only"
                                       onChange={(event) => handleFileChange(doc.name, event.currentTarget)}
                                     />
@@ -2163,7 +2161,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                                         {fileName}
                                       </p>
                                     ) : (
-                                      <p className="mt-2 text-[11px] leading-4 text-slate-500">Ajouter un fichier</p>
+                                      <p className="mt-2 text-[11px] leading-4 text-slate-500">Ajouter un document</p>
                                     )}
                                   </label>
                                 )
@@ -2193,7 +2191,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                             id={doc.name}
                             name={doc.name}
                             type="file"
-                            accept={doc.name.startsWith("coc_") ? ".pdf,.jpg,.jpeg,.png" : ORDER_UPLOAD_ACCEPT}
+                            accept={getDocumentUploadAccept(doc.name)}
                             className="sr-only"
                             onChange={(event) => handleFileChange(doc.name, event.currentTarget)}
                           />
@@ -2210,7 +2208,7 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
                           </p>
                           <div className="mt-4 inline-flex items-center gap-2 text-[11px] font-semibold text-[#3467ff]">
                             <Upload className="h-3.5 w-3.5" />
-                            {selectedFiles[doc.name] ? "Fichier prêt" : "Ajouter un fichier"}
+                            {selectedFiles[doc.name] ? "Document prêt" : "Ajouter un document"}
                           </div>
                         </label>
                       )
@@ -2320,6 +2318,18 @@ function summarizeSelectedUploads(formData: FormData, documents: DocumentDefinit
     },
     { selectedDocumentCount: 0, totalUploadBytes: 0 }
   )
+}
+
+function isCocUploadDocumentKey(name: string) {
+  return name.startsWith("coc_")
+}
+
+function getDocumentUploadAccept(name: string) {
+  return isCocUploadDocumentKey(name) ? COC_UPLOAD_ACCEPT : ORDER_UPLOAD_ACCEPT
+}
+
+function validateSelectedDocumentUploadFile(name: string, file: File) {
+  return isCocUploadDocumentKey(name) ? validateSelectedCocUploadFile(file) : validateSelectedUploadFile(file)
 }
 
 function validateRequiredUploadGroups(formData: FormData, documents: DocumentDefinition[]): MissingRequiredUpload | null {

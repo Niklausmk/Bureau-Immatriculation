@@ -17,6 +17,7 @@ import { getCocInternalSupplierData } from "@/lib/coc-supplier-config"
 import { formatAmountForDisplay, getCheckoutPricing, normalizeServiceType } from "@/lib/service-pricing"
 import { readStoredFile, storeUploadedFile } from "@/lib/storage"
 import { getSiteUrl, getStripe } from "@/lib/stripe"
+import { isSupportedCocUploadMimeType } from "@/lib/upload-formats"
 import { validateStoredUpload } from "@/lib/upload-validation"
 import { prepareOrderGroupedPdf } from "@/lib/order-grouped-pdf"
 
@@ -470,7 +471,7 @@ export function isCocDocumentKey(value: string): value is CocDocumentKey {
 }
 
 export function isAllowedCocMimeType(mimeType: string) {
-  return mimeType === "application/pdf" || mimeType === "image/jpeg" || mimeType === "image/png"
+  return isSupportedCocUploadMimeType(mimeType)
 }
 
 function buildCocOrderData(rawFields: Record<string, string>, documents: StoredDocumentInput[]) {

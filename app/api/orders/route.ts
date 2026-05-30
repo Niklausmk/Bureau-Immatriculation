@@ -15,6 +15,7 @@ import {
   type StoredDocumentInput,
 } from "@/lib/order-processing"
 import { deleteStoredOrderFiles, ensureOrderUploadDir, storeUploadedNodeStream } from "@/lib/storage"
+import { COC_UPLOAD_FORMATS_LABEL } from "@/lib/upload-formats"
 import { validateStoredUpload } from "@/lib/upload-validation"
 
 export const runtime = "nodejs"
@@ -146,7 +147,7 @@ async function parseOrderRequest(req: Request, orderId: string) {
 
           if (fileSize > 0 && validatedFile.sizeBytes > 0) {
             if (isCocDocumentKey(name) && !isAllowedCocMimeType(validatedFile.mimeType)) {
-              throw new Error("Formats acceptés pour le COC: PDF, JPG, JPEG, PNG.")
+              throw new Error(`Formats acceptés pour le COC: ${COC_UPLOAD_FORMATS_LABEL}.`)
             }
 
             documents.push({
