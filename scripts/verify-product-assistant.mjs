@@ -44,6 +44,18 @@ function sensitiveVendorIdentifiers() {
   ]
 }
 
+function sensitiveVendorHeadings() {
+  return [
+    ["Carte Grise", " Center"].join(""),
+    ["Garage", " Culeux"].join(""),
+  ]
+}
+
+const productAssistantDocFiles = [
+  "docs/superpowers/specs/2026-06-03-deepseek-product-assistant-design.md",
+  "docs/superpowers/plans/2026-06-03-deepseek-product-assistant.md",
+]
+
 const forbiddenComplianceClaimVariants = [
   "Je suis ANTS",
   "Nous sommes France Titres",
@@ -466,6 +478,22 @@ test("does not embed raw vendor identifiers in the knowledge source", () => {
 
   for (const identifier of sensitiveVendorIdentifiers()) {
     assert.equal(source.includes(identifier), false, `${identifier} leaked into knowledge source`)
+  }
+})
+
+test("product assistant docs do not embed raw partner identifiers", () => {
+  const forbiddenTerms = [
+    ...sensitiveVendorIdentifiers(),
+    ...sensitiveVendorHeadings(),
+  ]
+
+  for (const file of productAssistantDocFiles) {
+    const content = fs.readFileSync(path.join(repoRoot, file), "utf8")
+    const normalizedContent = content.toLowerCase()
+
+    for (const term of forbiddenTerms) {
+      assert.equal(normalizedContent.includes(term.toLowerCase()), false, `${term} leaked into ${file}`)
+    }
   }
 })
 

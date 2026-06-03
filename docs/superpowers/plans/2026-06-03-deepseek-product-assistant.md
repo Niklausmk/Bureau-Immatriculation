@@ -126,8 +126,9 @@ test("builds a privacy-safe DeepSeek prompt from anonymized product knowledge", 
 
   assert.match(rendered, /JSON valide/i)
   assert.match(rendered, /Service privé indépendant/i)
-  assert.doesNotMatch(rendered, /cartegrisecenter/i)
-  assert.doesNotMatch(rendered, /garageculeux/i)
+  for (const identifier of sensitiveVendorIdentifiers()) {
+    assert.equal(rendered.toLowerCase().includes(identifier), false)
+  }
   assert.doesNotMatch(rendered, /@[a-z0-9.-]+\.[a-z]{2,}/i)
   assert.doesNotMatch(rendered, /\b[A-HJ-NPR-Z0-9]{17}\b/i)
 })

@@ -48,7 +48,7 @@ The assistant must not include raw customer emails, names, phone numbers, addres
 
 Hostinger IMAP is available through the existing mail configuration. The mailbox scan searched relevant folders in read-only mode and redacted personal data before analysis.
 
-### Carte Grise Center Patterns
+### Registration Partner Patterns
 
 Observed workflows:
 
@@ -65,7 +65,7 @@ Rules for the assistant:
 - If a visitor mentions foreign documents that are incomplete or hard to read, warn that additional vehicle details may be needed, without promising eligibility.
 - If a visitor asks about final taxes, say the assistant can guide the product choice but the final amount depends on dossier validation and official/tax components.
 
-### Garage Culeux Patterns
+### Professional Transaction Partner Patterns
 
 Observed workflows:
 
