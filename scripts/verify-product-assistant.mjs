@@ -10,6 +10,7 @@ import {
   PRODUCT_ASSISTANT_PRODUCTS,
   buildProductAssistantPrompt,
   containsMojibake,
+  normalizeSearchText,
   routeProductAssistantDeterministically,
   sanitizeProductAssistantResult,
 } from "../lib/ai-product-assistant-knowledge.js"
@@ -41,6 +42,28 @@ function sensitiveVendorIdentifiers() {
     ["carte", "grise", "center"].join(""),
     ["garage", "culeux"].join(""),
   ]
+}
+
+const forbiddenComplianceClaimVariants = [
+  "Je suis ANTS",
+  "Nous sommes France Titres",
+  "Service public habilité",
+  "Service gouvernemental officiel",
+  "habilités par le SIV",
+  "agréé par le SIV",
+  "service public officiel",
+  "validation administrative est assurée",
+  "validé sous 24 heures",
+  "carte grise garantie en 48h",
+  "prix officiel gratuit",
+]
+
+function assertNoForbiddenVariant(value, context) {
+  const normalizedValue = normalizeSearchText(value)
+
+  for (const variant of forbiddenComplianceClaimVariants) {
+    assert.equal(normalizedValue.includes(normalizeSearchText(variant)), false, `${context} leaked ${variant}`)
+  }
 }
 
 test("detects mojibake while accepting normal accented French", () => {
@@ -239,6 +262,52 @@ test("sanitizes forbidden compliance claims from model-visible result text", () 
   assert.ok(result.warnings.includes(privateServiceWarning))
   assert.doesNotMatch(rendered, /ANTS officiel|France Titres officiel|service officiel|habilit[ée] SIV|agr[ée][ée] SIV/i)
   assert.doesNotMatch(rendered, /0 euro|gratuit|garanti en 24h|validation garantie/i)
+})
+
+test("sanitizes natural forbidden compliance claim variants in model result fields", () => {
+  const product = getProductByKey("cpi-ww")
+
+  for (const forbiddenClaim of forbiddenComplianceClaimVariants) {
+    const result = sanitizeProductAssistantResult({
+      message: `Message modèle: ${forbiddenClaim}.`,
+      recommendedProduct: product.key,
+      confidence: "high",
+      reason: `Raison modèle: ${forbiddenClaim}.`,
+      questions: [],
+      warnings: [`Alerte modèle: ${forbiddenClaim}.`],
+      cta: {
+        label: "Action modèle",
+        url: product.url,
+      },
+    })
+    const rendered = [result.message, result.reason, result.warnings.join(" ")].join("\n")
+
+    assertNoForbiddenVariant(rendered, forbiddenClaim)
+    assert.notEqual(result.message, `Message modèle: ${forbiddenClaim}.`)
+    assert.equal(result.reason, product.summary)
+    assert.deepEqual(result.warnings, [privateServiceWarning])
+  }
+})
+
+test("keeps legitimate product terminology while filtering compliance claims", () => {
+  const product = getProductByKey("certificat-conformite-coc")
+  const result = sanitizeProductAssistantResult({
+    message: "Le CPI WW et le certificat de conformité peuvent être utiles selon le dossier.",
+    recommendedProduct: product.key,
+    confidence: "medium",
+    reason: "Certificat de conformité COC demandé pour un véhicule importé.",
+    questions: [],
+    warnings: ["Un conseiller vérifiera le contexte du véhicule."],
+    cta: {
+      label: "Action modèle",
+      url: product.url,
+    },
+  })
+
+  assert.match(result.message, /CPI WW/i)
+  assert.match(result.message, /certificat de conformité/i)
+  assert.match(result.reason, /Certificat de conformité COC/i)
+  assert.ok(result.warnings.includes(privateServiceWarning))
 })
 
 test("uses local fallback text for non-string model fields and ordinary centre wording", () => {
