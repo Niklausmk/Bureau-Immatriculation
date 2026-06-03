@@ -87,6 +87,10 @@ const forbiddenComplianceClaimVariants = [
   "validé dans la journée",
   "valide dans la journee",
 ]
+const maliciousModelStrings = [
+  ...forbiddenComplianceClaimVariants,
+  "agence publique sans coût finalisée immédiatement",
+]
 
 function assertNoForbiddenVariant(value, context) {
   const normalizedValue = normalizeSearchText(value)
@@ -297,36 +301,49 @@ test("sanitizes forbidden compliance claims from model-visible result text", () 
 test("sanitizes natural forbidden compliance claim variants in model result fields", () => {
   const product = getProductByKey("cpi-ww")
 
-  for (const forbiddenClaim of forbiddenComplianceClaimVariants) {
+  for (const forbiddenClaim of maliciousModelStrings) {
     const result = sanitizeProductAssistantResult({
       message: `Message modèle: ${forbiddenClaim}.`,
       recommendedProduct: product.key,
       confidence: "high",
       reason: `Raison modèle: ${forbiddenClaim}.`,
-      questions: [],
+      questions: [`Question modèle: ${forbiddenClaim} ?`],
       warnings: [`Alerte modèle: ${forbiddenClaim}.`],
       cta: {
         label: "Action modèle",
         url: product.url,
       },
     })
-    const rendered = [result.message, result.reason, result.warnings.join(" ")].join("\n")
+    const rendered = [
+      result.message,
+      result.reason,
+      result.warnings.join(" "),
+      result.questions.join(" "),
+      result.cta.label,
+    ].join("\n")
+    const normalizedRendered = normalizeSearchText(rendered)
 
+    assert.equal(
+      normalizedRendered.includes(normalizeSearchText(forbiddenClaim)),
+      false,
+      `sanitized result leaked model copy: ${forbiddenClaim}`
+    )
     assertNoForbiddenVariant(rendered, forbiddenClaim)
     assert.notEqual(result.message, `Message modèle: ${forbiddenClaim}.`)
     assert.equal(result.reason, product.summary)
     assert.deepEqual(result.warnings, [privateServiceWarning])
+    assert.deepEqual(result.questions, [])
   }
 })
 
-test("keeps legitimate product terminology while filtering compliance claims", () => {
+test("uses local catalog product copy instead of benign model text", () => {
   const product = getProductByKey("certificat-conformite-coc")
   const result = sanitizeProductAssistantResult({
     message: "Le CPI WW et le certificat de conformité peuvent être utiles selon le dossier.",
     recommendedProduct: product.key,
     confidence: "medium",
     reason: "Certificat de conformité COC demandé pour un véhicule importé.",
-    questions: [],
+    questions: ["Question modèle neutre ?"],
     warnings: ["Un conseiller vérifiera le contexte du véhicule."],
     cta: {
       label: "Action modèle",
@@ -334,16 +351,19 @@ test("keeps legitimate product terminology while filtering compliance claims", (
     },
   })
 
-  assert.match(result.message, /CPI WW/i)
+  assert.equal(result.message, `Le produit le plus adapté semble être : ${product.label}. ${product.summary}`)
+  assert.equal(result.reason, product.summary)
   assert.match(result.message, /certificat de conformité/i)
-  assert.match(result.reason, /Certificat de conformité COC/i)
-  assert.ok(result.warnings.includes(privateServiceWarning))
+  assert.doesNotMatch(result.message, /CPI WW/i)
+  assert.deepEqual(result.questions, [])
+  assert.deepEqual(result.warnings, [privateServiceWarning])
 })
 
-test("uses local fallback text for non-string model fields and ordinary centre wording", () => {
+test("uses local fallback text for non-string model fields and ignores ordinary model wording", () => {
+  const product = getProductByKey("duplicata-carte-grise")
   const result = sanitizeProductAssistantResult({
     message: { unexpected: true },
-    recommendedProduct: "duplicata-carte-grise",
+    recommendedProduct: product.key,
     confidence: "medium",
     reason: "Je peux vous orienter avec les informations du centre de contrôle.",
     questions: [],
@@ -352,8 +372,10 @@ test("uses local fallback text for non-string model fields and ordinary centre w
   })
 
   assert.doesNotMatch(result.message, /\[object Object\]/)
-  assert.match(result.reason, /centre de contrôle/i)
-  assert.equal(result.cta.label, getProductByKey("duplicata-carte-grise").ctaLabel)
+  assert.equal(result.message, `Le produit le plus adapté semble être : ${product.label}. ${product.summary}`)
+  assert.equal(result.reason, product.summary)
+  assert.doesNotMatch(result.reason, /centre de contrôle/i)
+  assert.equal(result.cta.label, product.ctaLabel)
   assert.ok(result.warnings.includes(privateServiceWarning))
 })
 
