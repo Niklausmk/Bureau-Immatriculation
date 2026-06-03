@@ -1,6 +1,8 @@
 import assert from "node:assert/strict"
 import fs from "node:fs"
+import path from "node:path"
 import { test } from "node:test"
+import { fileURLToPath } from "node:url"
 
 import {
   PRODUCT_ASSISTANT_GREETING,
@@ -11,6 +13,27 @@ import {
   routeProductAssistantDeterministically,
   sanitizeProductAssistantResult,
 } from "../lib/ai-product-assistant-knowledge.js"
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
+
+function getProductByKey(key) {
+  const product = PRODUCT_ASSISTANT_PRODUCTS.find((candidate) => candidate.key === key)
+  assert.ok(product, `${key} product is configured`)
+  return product
+}
+
+function assertSafeInternalUrl(url, context) {
+  assert.equal(typeof url, "string", context)
+  assert.equal(url.startsWith("/"), true, context)
+  assert.equal(url.startsWith("//"), false, context)
+  assert.equal(/^https?:/i.test(url), false, context)
+  assert.equal(/^javascript:/i.test(url), false, context)
+}
+
+test("detects mojibake while accepting normal accented French", () => {
+  assert.equal(containsMojibake("V\u00c3\u00a9hicule import\u00c3\u00a9"), true)
+  assert.equal(containsMojibake("Véhicule importé"), false)
+})
 
 test("keeps the required assistant greeting with French accents intact", () => {
   assert.equal(
@@ -38,12 +61,17 @@ test("routes common visitor needs to the right product", () => {
     ["Je suis garage et j'achète un véhicule pour stock", "declaration-achat"],
     ["J'ai besoin d'une fiche d'identification du véhicule", "fiche-identification-vehicule"],
     ["Je dois lever une immobilisation", "lever-immobilisation"],
+    ["J'ai besoin d'un certificat de conformité COC pour mon véhicule", "certificat-conformite-coc"],
+    ["J'ai mon CPI WW et je veux la carte grise finale de ma voiture importée", "carte-grise-finale-voiture-importee"],
+    ["Je dois faire une carte grise après une succession héritage", "succession-heritage"],
+    ["Je veux transformer mon véhicule de 2 places en 5 places", "transformation-2-5-places"],
+    ["J'ai besoin d'aide pour mon permis de conduire", "permis-de-conduire"],
   ]
 
   for (const [content, expectedProduct] of cases) {
     const result = routeProductAssistantDeterministically([{ role: "user", content }])
     assert.equal(result.recommendedProduct, expectedProduct, content)
-    assert.equal(result.cta.url.startsWith("/"), true)
+    assertSafeInternalUrl(result.cta.url, `${content} CTA`)
   }
 })
 
@@ -56,12 +84,13 @@ test("asks a short clarification when confidence is low", () => {
   assert.match(result.message, /préciser|besoin|véhicule/i)
 })
 
-test("sanitizes invalid DeepSeek product keys and external CTA URLs", () => {
+test("keeps a valid product while resetting unsafe https CTA URLs", () => {
+  const product = getProductByKey("carte-grise")
   const result = sanitizeProductAssistantResult({
-    message: "Cliquez ici.",
-    recommendedProduct: "fake-product",
+    message: "Je peux vous orienter.",
+    recommendedProduct: product.key,
     confidence: "high",
-    reason: "Test",
+    reason: "Besoin identifié",
     questions: [],
     warnings: [],
     cta: {
@@ -70,9 +99,68 @@ test("sanitizes invalid DeepSeek product keys and external CTA URLs", () => {
     },
   })
 
+  assert.equal(result.recommendedProduct, product.key)
+  assert.equal(result.cta.url, product.url)
+  assertSafeInternalUrl(result.cta.url, "sanitized https CTA")
+})
+
+test("resets protocol-relative CTA URLs for a valid product", () => {
+  const product = getProductByKey("cpi-ww")
+  const result = sanitizeProductAssistantResult({
+    message: "Le CPI WW semble adapté.",
+    recommendedProduct: product.key,
+    confidence: "medium",
+    reason: "Immatriculation temporaire",
+    questions: [],
+    warnings: [],
+    cta: {
+      label: "Site externe",
+      url: "//example.com",
+    },
+  })
+
+  assert.equal(result.recommendedProduct, product.key)
+  assert.equal(result.cta.url, product.url)
+  assertSafeInternalUrl(result.cta.url, "sanitized protocol-relative CTA")
+})
+
+test("falls back from invalid products even when the CTA URL is internal", () => {
+  const result = sanitizeProductAssistantResult({
+    message: "Cliquez ici.",
+    recommendedProduct: "fake-product",
+    confidence: "high",
+    reason: "Test",
+    questions: [],
+    warnings: [],
+    cta: {
+      label: "Page interne",
+      url: "/cpi-ww",
+    },
+  })
+
   assert.equal(result.recommendedProduct, "autre")
   assert.equal(result.confidence, "low")
   assert.equal(result.cta.url, "/contact")
+})
+
+test("rejects dangerous javascript CTA URLs", () => {
+  const product = getProductByKey("duplicata-carte-grise")
+  const result = sanitizeProductAssistantResult({
+    message: "Je peux vous aider pour le duplicata.",
+    recommendedProduct: product.key,
+    confidence: "high",
+    reason: "Perte de carte grise",
+    questions: [],
+    warnings: [],
+    cta: {
+      label: "Action dangereuse",
+      url: "javascript:alert(1)",
+    },
+  })
+
+  assert.equal(result.recommendedProduct, product.key)
+  assert.equal(result.cta.url, product.url)
+  assertSafeInternalUrl(result.cta.url, "sanitized javascript CTA")
 })
 
 test("builds a privacy-safe DeepSeek prompt from anonymized product knowledge", () => {
@@ -87,6 +175,38 @@ test("builds a privacy-safe DeepSeek prompt from anonymized product knowledge", 
   assert.doesNotMatch(rendered, /\b[A-HJ-NPR-Z0-9]{17}\b/i)
 })
 
+test("redacts user-entered PII and document data before building the DeepSeek prompt", () => {
+  const rawValues = {
+    email: "client.import@example.fr",
+    phone: "06 12 34 56 78",
+    address: "12 rue de la Paix, 75002 Paris",
+    registration: "AB-123-CD",
+    vin: "VF1AAAAA555555555",
+    document: "document scanné",
+  }
+  const prompt = buildProductAssistantPrompt([
+    {
+      role: "user",
+      content: [
+        "Bonjour, je veux un CPI WW pour un véhicule importé d'Allemagne.",
+        `Mon email est ${rawValues.email}.`,
+        `Téléphone ${rawValues.phone}.`,
+        `Adresse ${rawValues.address}.`,
+        `Immatriculation ${rawValues.registration}.`,
+        `VIN ${rawValues.vin}.`,
+        `Voici un ${rawValues.document}.`,
+      ].join(" "),
+    },
+  ])
+
+  for (const [label, rawValue] of Object.entries(rawValues)) {
+    assert.equal(prompt.system.includes(rawValue), false, `${label} leaked into system prompt`)
+    assert.equal(prompt.user.includes(rawValue), false, `${label} leaked into user prompt`)
+  }
+  assert.match(prompt.user, /import/i)
+  assert.match(prompt.user, /CPI\s*WW|immatriculation temporaire/i)
+})
+
 test("new assistant files must not contain mojibake", () => {
   const files = [
     "lib/ai-product-assistant-knowledge.js",
@@ -96,15 +216,16 @@ test("new assistant files must not contain mojibake", () => {
   ]
 
   for (const file of files) {
-    if (!fs.existsSync(file)) continue
-    const content = fs.readFileSync(file, "utf8")
+    const absolutePath = path.join(repoRoot, file)
+    if (!fs.existsSync(absolutePath)) continue
+    const content = fs.readFileSync(absolutePath, "utf8")
     assert.equal(containsMojibake(content), false, `${file} contains mojibake`)
   }
 })
 
-test("all public product cards use internal URLs", () => {
+test("all public product cards use safe internal URLs", () => {
   for (const product of PRODUCT_ASSISTANT_PRODUCTS) {
-    assert.equal(product.url.startsWith("/"), true, product.key)
+    assertSafeInternalUrl(product.url, product.key)
     assert.equal(containsMojibake(product.label), false, product.key)
     assert.equal(containsMojibake(product.summary), false, product.key)
   }
