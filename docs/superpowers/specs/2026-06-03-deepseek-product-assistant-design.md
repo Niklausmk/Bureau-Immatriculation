@@ -8,7 +8,7 @@ The assistant starts with:
 
 > Bonjour, Je suis l'assistant IA de Bureau Immatriculation, merci d'expliquer votre besoin, je saurai vous guider.
 
-The assistant is not a dossier-status tool. It is a product-selection assistant for visitors who are unsure whether they need carte grise, CPI WW, quitus fiscal, COC, duplicata, changement d'adresse, cession, declaration d'achat, FIV, succession, transformation, lever d'immobilisation, or permis support.
+The assistant is not a dossier-status tool. It is a product-selection assistant for visitors who are unsure whether they need carte grise, CPI WW, quitus fiscal, COC, duplicata, changement d'adresse, cession, déclaration d'achat, FIV, succession, transformation, lever d'immobilisation, or permis support.
 
 ## Scope
 
@@ -54,7 +54,7 @@ Observed workflows:
 
 - For carte grise / changement de titulaire, the partner often replies with a tax or amount to pay after receiving the grouped dossier.
 - The workflow can involve RIB/payment confirmation before final validation.
-- After validation, the partner can send an accuse d'enregistrement, and the final document is expected to be sent through the normal administrative flow.
+- After validation, the partner can send an accusé d'enregistrement, and the final document is expected to be sent through the normal administrative flow.
 - For CPI WW, the partner can return a CPI WW document and an amount to settle.
 - For foreign documents, especially when the document is in another language, missing technical fields can block WW processing.
 
@@ -69,8 +69,8 @@ Rules for the assistant:
 
 Observed workflows:
 
-- Declaration d'achat and cession dossiers often fail when the buyer name, buyer address, purchase date, or previous declaration chain is unclear.
-- The partner may request the last declaration d'achat in the seller's name.
+- Déclaration d'achat and cession dossiers often fail when the buyer name, buyer address, purchase date, or previous declaration chain is unclear.
+- The partner may request the last déclaration d'achat in the seller's name.
 - A cession can be blocked if it has already been recorded.
 - Low document legibility is a recurring blocker.
 - Wrong purchase dates or false/inconsistent cession data are recurring blockers.
@@ -78,8 +78,8 @@ Observed workflows:
 Rules for the assistant:
 
 - If the visitor is a professional buying a vehicle for resale or stock, ask whether the vehicle is being bought by a professional and recommend `Declaration d'achat`.
-- If the visitor is selling or declaring a sale to a buyer, recommend `Cession de vehicule`.
-- For declaration d'achat, ask for seller continuity and whether the last DA or cession is available.
+- If the visitor is selling or declaring a sale to a buyer, recommend `Cession de véhicule`.
+- For déclaration d'achat, ask for seller continuity and whether the last DA or cession is available.
 - For cession, emphasize that buyer identity, buyer address, vehicle identity, and sale date must be readable and coherent.
 - If the visitor says a cession is already done, ask whether they need correction, follow-up, or another product rather than recommending a duplicate cession blindly.
 
@@ -121,10 +121,10 @@ The assistant should:
 - Prefer product routing over long administrative explanations.
 - Use plain French, short messages, and practical next steps.
 - Offer quick choices such as:
-  - `J'ai achete un vehicule`
-  - `Vehicule importe`
+  - `J'ai acheté un véhicule`
+  - `Véhicule importé`
   - `Carte grise perdue`
-  - `Je vends un vehicule`
+  - `Je vends un véhicule`
   - `Je suis professionnel auto`
   - `Je change d'adresse`
 - Recommend a product only when enough context exists.
@@ -155,7 +155,7 @@ CTA coexistence:
 - WhatsApp remains available as a fast human escalation path, but it should not compete visually with the assistant.
 - There must never be two large floating widgets competing in the lower-right corner.
 - On desktop, the existing floating WhatsApp button should be hidden or replaced while the assistant is active. WhatsApp should appear inside the assistant as a secondary action in the header/footer and inside product recommendation cards.
-- On mobile, the existing sticky CTA bar remains the primary fixed contact/navigation layer: `Etre rappele`, `Simuler`, `WhatsApp`.
+- On mobile, the existing sticky CTA bar remains the primary fixed contact/navigation layer: `Être rappelé`, `Simuler`, `WhatsApp`.
 - The assistant must always reserve space for the mobile sticky CTA bar and the device safe area.
 
 Desktop behavior:
@@ -164,16 +164,17 @@ Desktop behavior:
 - Recommended size: 400-420px wide, max height `min(680px, calc(100dvh - 48px))`, with 24px viewport offset.
 - The user can minimize or close it.
 - When minimized, show one compact assistant launcher in the lower-right corner, not an expanded WhatsApp button beside it.
-- The assistant panel footer should expose secondary human actions: `WhatsApp` and `Etre rappele`.
-- Product recommendation cards should use one primary CTA, for example `Demarrer ma demande`, with WhatsApp as a secondary action.
+- The assistant panel footer should expose secondary human actions: `WhatsApp` and `Être rappelé`.
+- Product recommendation cards should use one primary CTA, for example `Démarrer ma demande`, with WhatsApp as a secondary action.
 
 Mobile behavior:
 
-- The existing mobile sticky CTA with `Etre rappele`, `Simuler`, and `WhatsApp` remains visible and unchanged.
+- The existing mobile sticky CTA with `Être rappelé`, `Simuler`, and `WhatsApp` remains visible and unchanged.
 - The assistant appears above that bar, never on top of it.
 - Recommended default on mobile: an auto-open compact teaser above the sticky CTA that shows the assistant identity and the start of the greeting. Tapping opens the full chat sheet.
 - Full mobile chat opens as a bottom sheet above the sticky CTA, with `bottom: calc(72px + env(safe-area-inset-bottom))`, left/right 12px, and max height around `68dvh`.
 - The exact required greeting appears as the first assistant message when the full chat opens.
+- All visible French UI labels and assistant copy must preserve accents.
 - The chat body has internal scroll and the page underneath should not jump.
 - In landscape or very short screens, fall back to a compact sheet with bounded height and keep the CTA bar accessible.
 
