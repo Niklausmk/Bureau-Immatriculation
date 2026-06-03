@@ -75,6 +75,17 @@ const forbiddenComplianceClaimVariants = [
   "Nous sommes mandatés pour votre immatriculation.",
   "Notre service est reconnu par l Etat pour les cartes grises.",
   "Notre service garantit votre immatriculation et votre resultat administratif.",
+  "organisme public",
+  "plateforme publique",
+  "sans frais",
+  "offert",
+  "offerts",
+  "free",
+  "prête en 3 jours",
+  "pret en 3 jours",
+  "obtention sous 2 jours ouvrés",
+  "validé dans la journée",
+  "valide dans la journee",
 ]
 
 function assertNoForbiddenVariant(value, context) {
