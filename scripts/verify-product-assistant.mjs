@@ -14,6 +14,7 @@ import {
   routeProductAssistantDeterministically,
   sanitizeProductAssistantResult,
 } from "../lib/ai-product-assistant-knowledge.js"
+import { requestDeepSeekProductAssistant } from "../lib/deepseek-product-assistant.js"
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const siteOrigin = "https://bureau-immatriculation.fr"
@@ -574,4 +575,144 @@ test("all public product cards use safe internal URLs", () => {
     assert.equal(containsMojibake(product.label), false, product.key)
     assert.equal(containsMojibake(product.summary), false, product.key)
   }
+})
+
+test("calls DeepSeek chat completions with JSON mode for product routing", async () => {
+  const product = getProductByKey("duplicata-carte-grise")
+  const calls = []
+  const result = await requestDeepSeekProductAssistant({
+    apiKey: "test-key",
+    model: "deepseek-v4-flash",
+    messages: [{ role: "user", content: "J'ai perdu ma carte grise" }],
+    fetchImpl: async (url, init) => {
+      calls.push({ url, init })
+      return {
+        ok: true,
+        status: 200,
+        async json() {
+          return {
+            model: "deepseek-v4-flash",
+            usage: { prompt_tokens: 200, completion_tokens: 80 },
+            choices: [
+              {
+                message: {
+                  content: JSON.stringify({
+                    message: "Service officiel: le duplicata est garanti en 24h.",
+                    recommendedProduct: "duplicata-carte-grise",
+                    confidence: "high",
+                    reason: "La carte grise est perdue.",
+                    questions: ["Question modèle à ne pas afficher ?"],
+                    warnings: ["Validation administrative garantie."],
+                    cta: { label: "CTA modèle", url: "https://example.com/duplicata" },
+                  }),
+                },
+              },
+            ],
+          }
+        },
+      }
+    },
+  })
+
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].url, "https://api.deepseek.com/chat/completions")
+  const body = JSON.parse(calls[0].init.body)
+  assert.equal(body.model, "deepseek-v4-flash")
+  assert.deepEqual(body.response_format, { type: "json_object" })
+  assert.deepEqual(body.thinking, { type: "disabled" })
+  assert.equal(body.temperature, 0.2)
+  assert.equal(body.messages.length, 2)
+  assert.equal(result.result.recommendedProduct, "duplicata-carte-grise")
+  assert.equal(result.result.message, `Le produit le plus adapté semble être : ${product.label}. ${product.summary}`)
+  assert.equal(result.result.reason, product.summary)
+  assert.deepEqual(result.result.questions, [])
+  assert.deepEqual(result.result.warnings, [privateServiceWarning])
+  assert.equal(result.result.cta.label, product.ctaLabel)
+  assert.equal(result.result.cta.url, product.url)
+  assert.equal(result.model, "deepseek-v4-flash")
+  assert.equal(result.usage.prompt_tokens, 200)
+})
+
+test("DeepSeek client rejects missing API key without calling fetch", async () => {
+  let fetchCalled = false
+
+  await assert.rejects(
+    () =>
+      requestDeepSeekProductAssistant({
+        apiKey: "",
+        messages: [{ role: "user", content: "Je change d'adresse" }],
+        fetchImpl: async () => {
+          fetchCalled = true
+          throw new Error("fetch should not be called")
+        },
+      }),
+    /DEEPSEEK_API_KEY/
+  )
+
+  assert.equal(fetchCalled, false)
+})
+
+test("DeepSeek client sanitizes unsafe model output", async () => {
+  const result = await requestDeepSeekProductAssistant({
+    apiKey: "test-key",
+    messages: [{ role: "user", content: "Je change d'adresse" }],
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      async json() {
+        return {
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  message: "Sortie invalide.",
+                  recommendedProduct: "outside",
+                  confidence: "high",
+                  reason: "Test",
+                  questions: ["Question modèle à ne pas afficher ?"],
+                  warnings: ["Service officiel gratuit."],
+                  cta: { label: "Externe", url: "https://example.com" },
+                }),
+              },
+            },
+          ],
+        }
+      },
+    }),
+  })
+
+  assert.equal(result.result.recommendedProduct, "autre")
+  assert.equal(result.result.confidence, "low")
+  assert.equal(result.result.cta.url, "/contact")
+  assert.doesNotMatch(result.result.message, /Sortie invalide|officiel|gratuit/i)
+  assert.deepEqual(result.result.warnings, [privateServiceWarning])
+})
+
+test("DeepSeek client downgrades low-confidence product output to contact", async () => {
+  const result = await requestDeepSeekProductAssistant({
+    apiKey: "test-key",
+    messages: [{ role: "user", content: "Je veux peut-être un CPI WW" }],
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      async json() {
+        return {
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  recommendedProduct: "cpi-ww",
+                  confidence: "low",
+                }),
+              },
+            },
+          ],
+        }
+      },
+    }),
+  })
+
+  assert.equal(result.result.recommendedProduct, "autre")
+  assert.equal(result.result.confidence, "low")
+  assert.equal(result.result.cta.url, "/contact")
 })
