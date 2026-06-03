@@ -720,19 +720,33 @@ test("DeepSeek client downgrades low-confidence product output to contact", asyn
 test("layout mounts assistant and keeps mobile sticky CTA", () => {
   const layout = fs.readFileSync(path.join(repoRoot, "app/layout.tsx"), "utf8")
 
-  assert.match(layout, /ProductAssistantWidget/)
-  assert.match(layout, /MobileStickyCta/)
-  assert.doesNotMatch(layout, /<WhatsAppButton\s*\/>/)
+  assert.match(layout, /import\s+\{\s*ProductAssistantWidget\s*\}\s+from\s+["']@\/components\/product-assistant-widget["']/)
+  assert.match(layout, /import\s+\{\s*MobileStickyCta\s*\}\s+from\s+["']@\/components\/mobile-sticky-cta["']/)
+  assert.match(layout, /<ProductAssistantWidget\s*\/>/)
+  assert.match(layout, /<MobileStickyCta\s*\/>/)
+  assert.doesNotMatch(layout, /@\/components\/whatsapp-button/)
+  assert.doesNotMatch(layout, /<[A-Za-z0-9_]*WhatsAppButton\b/)
 })
 
-test("widget preserves CTA coexistence labels and mobile offset", () => {
+test("widget preserves CTA coexistence labels, mobile offset, and admin hiding", () => {
   const widget = fs.readFileSync(path.join(repoRoot, "components/product-assistant-widget.tsx"), "utf8")
 
-  assert.match(widget, /Assistant IA/)
-  assert.match(widget, /Être rappelé/)
-  assert.match(widget, /WhatsApp/)
-  assert.match(widget, /Expliquez votre besoin/)
+  const requiredPublicCopy = [
+    "Assistant IA",
+    "Être rappelé",
+    "WhatsApp",
+    "Expliquez votre besoin",
+    "Produit conseillé",
+    "Réduire l'assistant",
+    "Fermer l'assistant",
+  ]
+
+  for (const copy of requiredPublicCopy) {
+    assert.equal(widget.includes(copy), true, `widget preserves exact public copy: ${copy}`)
+  }
   assert.match(widget, /bottom-\[calc\(5rem\+env\(safe-area-inset-bottom\)\)\]/)
+  assert.match(widget, /startsWith\(["']\/admin["']\)/)
+  assert.match(widget, /if\s*\(\s*isAdminRoute\s*\)\s*return\s+null/)
   assert.match(widget, /product_assistant_open/)
   assert.match(widget, /product_assistant_minimize/)
   assert.match(widget, /product_assistant_message_sent/)
