@@ -16,6 +16,7 @@ import {
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const siteOrigin = "https://bureau-immatriculation.fr"
+const privateServiceWarning = "Bureau Immatriculation est un service privé indépendant."
 
 function getProductByKey(key) {
   const product = PRODUCT_ASSISTANT_PRODUCTS.find((candidate) => candidate.key === key)
@@ -85,6 +86,29 @@ test("routes common visitor needs to the right product", () => {
     assert.equal(result.recommendedProduct, expectedProduct, content)
     assertSafeInternalUrl(result.cta.url, `${content} CTA`)
   }
+})
+
+test("avoids broad deterministic routing keyword collisions", () => {
+  const garagePurchase = routeProductAssistantDeterministically([
+    { role: "user", content: "J'ai acheté une voiture dans un garage" },
+  ])
+  assert.equal(garagePurchase.recommendedProduct, "carte-grise")
+
+  const fiscalPower = routeProductAssistantDeterministically([
+    { role: "user", content: "Je cherche la puissance fiscale pour ma carte grise" },
+  ])
+  assert.notEqual(fiscalPower.recommendedProduct, "quitus-fiscal")
+
+  const websiteUrl = routeProductAssistantDeterministically([
+    { role: "user", content: "www.bureau-immatriculation.fr" },
+  ])
+  assert.notEqual(websiteUrl.recommendedProduct, "cpi-ww")
+
+  const listedForSale = routeProductAssistantDeterministically([
+    { role: "user", content: "Ma voiture est mise en vente" },
+  ])
+  assert.equal(listedForSale.recommendedProduct, "autre")
+  assert.equal(listedForSale.confidence, "low")
 })
 
 test("asks a short clarification when confidence is low", () => {
@@ -195,6 +219,75 @@ test("rejects backslash-smuggled CTA URLs", () => {
   assertSafeInternalUrl(result.cta.url, "sanitized backslash CTA")
 })
 
+test("sanitizes forbidden compliance claims from model-visible result text", () => {
+  const product = getProductByKey("carte-grise")
+  const result = sanitizeProductAssistantResult({
+    message: "Service officiel ANTS officiel, habilité SIV, gratuit et garanti en 24h.",
+    recommendedProduct: product.key,
+    confidence: "high",
+    reason: "France Titres officiel, validation garantie, 0 euro.",
+    questions: [],
+    warnings: ["Agréé SIV et validation garantie."],
+    cta: {
+      label: "CTA officiel gratuit",
+      url: "/carte-grise",
+    },
+  })
+  const rendered = [result.message, result.reason, result.warnings.join(" "), result.cta.label].join("\n")
+
+  assert.equal(result.cta.label, product.ctaLabel)
+  assert.ok(result.warnings.includes(privateServiceWarning))
+  assert.doesNotMatch(rendered, /ANTS officiel|France Titres officiel|service officiel|habilit[ée] SIV|agr[ée][ée] SIV/i)
+  assert.doesNotMatch(rendered, /0 euro|gratuit|garanti en 24h|validation garantie/i)
+})
+
+test("uses local fallback text for non-string model fields and ordinary centre wording", () => {
+  const result = sanitizeProductAssistantResult({
+    message: { unexpected: true },
+    recommendedProduct: "duplicata-carte-grise",
+    confidence: "medium",
+    reason: "Je peux vous orienter avec les informations du centre de contrôle.",
+    questions: [],
+    warnings: [],
+    cta: { label: { unexpected: true }, url: "/duplicata-carte-grise" },
+  })
+
+  assert.doesNotMatch(result.message, /\[object Object\]/)
+  assert.match(result.reason, /centre de contrôle/i)
+  assert.equal(result.cta.label, getProductByKey("duplicata-carte-grise").ctaLabel)
+  assert.ok(result.warnings.includes(privateServiceWarning))
+})
+
+test("catalog mutation cannot poison sanitizer fallback URLs", () => {
+  const product = getProductByKey("carte-grise")
+  const originalUrl = product.url
+
+  try {
+    product.url = "https://example.com/poisoned"
+  } catch {
+    // Frozen exports may reject mutation attempts.
+  }
+
+  const result = sanitizeProductAssistantResult({
+    message: "Je peux vous orienter.",
+    recommendedProduct: "carte-grise",
+    confidence: "high",
+    reason: "Besoin identifié",
+    questions: [],
+    warnings: [],
+    cta: { label: "Action", url: "https://example.com" },
+  })
+
+  try {
+    product.url = originalUrl
+  } catch {
+    // Frozen exports may reject restoration attempts.
+  }
+
+  assert.equal(result.cta.url, originalUrl)
+  assertSafeInternalUrl(result.cta.url, "sanitizer fallback after catalog mutation")
+})
+
 test("builds a privacy-safe DeepSeek prompt from anonymized product knowledge", () => {
   const prompt = buildProductAssistantPrompt([
     {
@@ -212,6 +305,39 @@ test("builds a privacy-safe DeepSeek prompt from anonymized product knowledge", 
   }
   assert.doesNotMatch(rendered, /@[a-z0-9.-]+\.[a-z]{2,}/i)
   assert.doesNotMatch(rendered, /\b[A-HJ-NPR-Z0-9]{17}\b/i)
+})
+
+test("builds prompt from generalized intent instead of raw personal text", () => {
+  const rawValues = {
+    name: "Jean Dupont",
+    phone: "+33 (0)6 12 34 56 78",
+    address: "12 rue de la Paix",
+    email: "jean.dupont@example.fr",
+    registration: "CD-456-EF",
+    vin: "VF1BBBBB666666666",
+    document: "pièce uploadée",
+  }
+  const prompt = buildProductAssistantPrompt([
+    {
+      role: "user",
+      content: [
+        `Bonjour, je m'appelle ${rawValues.name}.`,
+        `Téléphone ${rawValues.phone}.`,
+        `Adresse ${rawValues.address}.`,
+        `Email ${rawValues.email}.`,
+        `Plaque ${rawValues.registration}.`,
+        `VIN ${rawValues.vin}.`,
+        `Voici une ${rawValues.document}.`,
+        "J'ai besoin d'un duplicata de carte grise.",
+      ].join(" "),
+    },
+  ])
+  const rendered = [prompt.system, prompt.user].join("\n")
+
+  for (const [label, rawValue] of Object.entries(rawValues)) {
+    assert.equal(rendered.includes(rawValue), false, `${label} leaked into prompt`)
+  }
+  assert.match(prompt.user, /duplicata|carte grise/i)
 })
 
 test("redacts user-entered PII and document data before building the DeepSeek prompt", () => {
@@ -244,6 +370,15 @@ test("redacts user-entered PII and document data before building the DeepSeek pr
   }
   assert.match(prompt.user, /import/i)
   assert.match(prompt.user, /CPI\s*WW|immatriculation temporaire/i)
+})
+
+test("default deterministic warnings avoid administrative validation wording", () => {
+  const result = routeProductAssistantDeterministically([
+    { role: "user", content: "J'ai perdu ma carte grise" },
+  ])
+
+  assert.doesNotMatch(result.warnings.join(" "), /validation définitive/i)
+  assert.ok(result.warnings.includes(privateServiceWarning))
 })
 
 test("does not embed raw vendor identifiers in the knowledge source", () => {

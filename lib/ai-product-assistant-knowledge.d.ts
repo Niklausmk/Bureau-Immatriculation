@@ -1,9 +1,9 @@
 export type ProductAssistantRole = "user" | "assistant"
 
-export type ProductAssistantMessage = {
+export type ProductAssistantMessage = Readonly<{
   role: ProductAssistantRole
   content: string
-}
+}>
 
 export type ProductAssistantProductKey =
   | "carte-grise"
@@ -24,38 +24,38 @@ export type ProductAssistantProductKey =
 
 export type ProductAssistantConfidence = "high" | "medium" | "low"
 
-export type ProductAssistantProduct = {
+export type ProductAssistantProduct = Readonly<{
   key: ProductAssistantProductKey
   label: string
   url: string
   ctaLabel: string
   summary: string
-}
+}>
 
-export type ProductAssistantResult = {
+export type ProductAssistantResult = Readonly<{
   message: string
   recommendedProduct: ProductAssistantProductKey
   confidence: ProductAssistantConfidence
   reason: string
-  questions: string[]
-  warnings: string[]
-  cta: {
+  questions: readonly string[]
+  warnings: readonly string[]
+  cta: Readonly<{
     label: string
     url: string
-  }
-}
+  }>
+}>
 
-export type ProductAssistantPrompt = {
+export type ProductAssistantPrompt = Readonly<{
   system: string
   user: string
-}
+}>
 
 export const PRODUCT_ASSISTANT_GREETING: string
-export const PRODUCT_ASSISTANT_QUICK_REPLIES: string[]
-export const PRODUCT_ASSISTANT_PRODUCTS: ProductAssistantProduct[]
+export const PRODUCT_ASSISTANT_QUICK_REPLIES: readonly string[]
+export const PRODUCT_ASSISTANT_PRODUCTS: readonly ProductAssistantProduct[]
 
-export function buildProductAssistantPrompt(messages: ProductAssistantMessage[]): ProductAssistantPrompt
+export function buildProductAssistantPrompt(messages: readonly ProductAssistantMessage[]): ProductAssistantPrompt
 export function containsMojibake(value: unknown): boolean
 export function normalizeSearchText(value: unknown): string
-export function routeProductAssistantDeterministically(messages: ProductAssistantMessage[]): ProductAssistantResult
+export function routeProductAssistantDeterministically(messages: readonly ProductAssistantMessage[]): ProductAssistantResult
 export function sanitizeProductAssistantResult(value: unknown): ProductAssistantResult
