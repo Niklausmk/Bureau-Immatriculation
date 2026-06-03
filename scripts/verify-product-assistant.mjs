@@ -35,6 +35,13 @@ function assertSafeInternalUrl(url, context) {
   assert.equal(parsedUrl.origin, siteOrigin, context)
 }
 
+function sensitiveVendorIdentifiers() {
+  return [
+    ["carte", "grise", "center"].join(""),
+    ["garage", "culeux"].join(""),
+  ]
+}
+
 test("detects mojibake while accepting normal accented French", () => {
   assert.equal(containsMojibake("V\u00c3\u00a9hicule import\u00c3\u00a9"), true)
   assert.equal(containsMojibake("Véhicule importé"), false)
@@ -189,13 +196,20 @@ test("rejects backslash-smuggled CTA URLs", () => {
 })
 
 test("builds a privacy-safe DeepSeek prompt from anonymized product knowledge", () => {
-  const prompt = buildProductAssistantPrompt([{ role: "user", content: "Je suis garage, je veux faire une DA." }])
+  const prompt = buildProductAssistantPrompt([
+    {
+      role: "user",
+      content: `Je suis garage, je veux faire une DA. Ancien fournisseur: ${sensitiveVendorIdentifiers().join(" ")}`,
+    },
+  ])
   const rendered = [prompt.system, prompt.user].join("\n")
+  const normalizedRendered = rendered.toLowerCase()
 
   assert.match(rendered, /JSON valide/i)
   assert.match(rendered, /Service privé indépendant/i)
-  assert.doesNotMatch(rendered, /cartegrisecenter/i)
-  assert.doesNotMatch(rendered, /garageculeux/i)
+  for (const identifier of sensitiveVendorIdentifiers()) {
+    assert.equal(normalizedRendered.includes(identifier), false, `${identifier} leaked into prompt`)
+  }
   assert.doesNotMatch(rendered, /@[a-z0-9.-]+\.[a-z]{2,}/i)
   assert.doesNotMatch(rendered, /\b[A-HJ-NPR-Z0-9]{17}\b/i)
 })
@@ -230,6 +244,14 @@ test("redacts user-entered PII and document data before building the DeepSeek pr
   }
   assert.match(prompt.user, /import/i)
   assert.match(prompt.user, /CPI\s*WW|immatriculation temporaire/i)
+})
+
+test("does not embed raw vendor identifiers in the knowledge source", () => {
+  const source = fs.readFileSync(path.join(repoRoot, "lib/ai-product-assistant-knowledge.js"), "utf8").toLowerCase()
+
+  for (const identifier of sensitiveVendorIdentifiers()) {
+    assert.equal(source.includes(identifier), false, `${identifier} leaked into knowledge source`)
+  }
 })
 
 test("new assistant files must not contain mojibake", () => {
