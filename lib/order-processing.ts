@@ -20,6 +20,7 @@ import { getSiteUrl, getStripe } from "@/lib/stripe"
 import { isSupportedCocUploadMimeType } from "@/lib/upload-formats"
 import { validateStoredUpload } from "@/lib/upload-validation"
 import { prepareOrderGroupedPdf } from "@/lib/order-grouped-pdf"
+import { analyzePaidOrderDocuments, processDueOrderDocumentAnalysisJobs } from "@/lib/order-document-analysis"
 
 const PENDING_PAYMENT_INTERNAL_NOTIFICATION_DELAY_MS = 15 * 60 * 1000
 export const COC_MAX_UPLOAD_BYTES = 10 * 1024 * 1024
@@ -710,7 +711,7 @@ export async function finalizePaidCheckoutSession(sessionId: string) {
   }
 
   const { rows } = await pool.query<OrderRow>(
-    `SELECT id, service_type, full_name, email, phone, address, city, postal_code, notes, payment_status, amount_total, currency
+    `SELECT id, service_type, full_name, email, phone, address, city, postal_code, notes, payment_status, amount_total, currency, created_at
      FROM orders
      WHERE id = $1`,
     [orderId]
@@ -755,6 +756,18 @@ export async function finalizePaidCheckoutSession(sessionId: string) {
     console.warn(`Grouped PDF preparation failed for paid order ${orderId}:`, error)
   }
 
+  try {
+    await analyzePaidOrderDocuments(orderId, { actorEmail: "system:payment" })
+  } catch (error) {
+    console.warn(`Document AI analysis failed for paid order ${orderId}:`, error)
+  }
+
+  try {
+    await processDueOrderDocumentAnalysisJobs({ actorEmail: "system:payment", limit: 2 })
+  } catch (error) {
+    console.warn("Document AI retry sweep failed after paid checkout:", error)
+  }
+
   await sendOrderEmails({
     orderId,
     full_name: order.full_name,
@@ -766,7 +779,7 @@ export async function finalizePaidCheckoutSession(sessionId: string) {
     postal_code: order.postal_code || "",
     notes: order.notes || "",
     documentCount: await countOrderDocuments(orderId),
-    submittedAt: new Date(),
+    submittedAt: order.created_at || new Date(),
   })
 
   revalidatePath("/admin")
@@ -966,6 +979,9 @@ export async function createMailRuntime() {
       authMethod: "LOGIN",
       ...(config.port === 587 ? { requireTLS: true } : {}),
       tls: { rejectUnauthorized: false },
+      connectionTimeout: 8000,
+      greetingTimeout: 8000,
+      socketTimeout: 20000,
     })
   }
 
@@ -1220,7 +1236,7 @@ function connectImapClient({
     let settled = false
 
     socket.setEncoding("utf8")
-    socket.setTimeout(15000)
+    socket.setTimeout(10000)
 
     function fail(error: unknown) {
       if (!settled) {

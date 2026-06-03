@@ -26,6 +26,7 @@ import {
   ORDER_STATUSES,
   formatAdminDate,
   formatCurrencyAmount,
+  getDocumentAnalysisUiState,
   getPriorityBadgeClass,
   getPaymentStatusBadgeClass,
   getPaymentStatusLabel,
@@ -54,6 +55,9 @@ type OrderRow = {
   priority: string | null
   is_draft: boolean
   document_count: number
+  document_analysis_status: string | null
+  document_analysis_last_error: string | null
+  document_analysis_checklist_status: string | null
   filtered_count: string
 }
 
@@ -248,6 +252,12 @@ export default async function AdminHomePage({
           o.order_status,
           o.priority,
           o.is_draft,
+          CASE
+            WHEN o.document_analysis_status = 'not_started' AND latest_analysis.result IS NOT NULL THEN 'succeeded'
+            ELSE o.document_analysis_status
+          END AS document_analysis_status,
+          o.document_analysis_last_error,
+          latest_analysis.result #>> '{checklist,status}' AS document_analysis_checklist_status,
           COALESCE(documents.document_count, 0) AS document_count,
           COUNT(*) OVER()::text AS filtered_count
         FROM orders o
@@ -256,6 +266,13 @@ export default async function AdminHomePage({
           FROM order_documents d
           WHERE d.order_id = o.id
         ) documents ON TRUE
+        LEFT JOIN LATERAL (
+          SELECT e.result
+          FROM order_document_extractions e
+          WHERE e.order_id = o.id
+          ORDER BY e.created_at DESC
+          LIMIT 1
+        ) latest_analysis ON TRUE
         ${whereSql}
         ORDER BY o.created_at DESC
         LIMIT ${listLimitPlaceholder}
@@ -559,6 +576,7 @@ export default async function AdminHomePage({
                       <TableHead>Paiement</TableHead>
                       <TableHead>Priorité</TableHead>
                       <TableHead>Documents</TableHead>
+                      <TableHead>Analyse IA</TableHead>
                       <TableHead>Ville</TableHead>
                       <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
@@ -566,12 +584,21 @@ export default async function AdminHomePage({
                   <TableBody>
                     {rows.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={9} className="py-14 text-center text-sm text-slate-500">
+                        <TableCell colSpan={10} className="py-14 text-center text-sm text-slate-500">
                           Aucun résultat pour ces critères.
                         </TableCell>
                       </TableRow>
                     ) : (
-                      rows.map((order) => (
+                      rows.map((order) => {
+                        const documentAnalysisUi = getDocumentAnalysisUiState({
+                          paymentStatus: order.payment_status,
+                          documentCount: order.document_count,
+                          analysisStatus: order.document_analysis_status,
+                          checklistStatus: order.document_analysis_checklist_status,
+                          lastError: order.document_analysis_last_error,
+                        })
+
+                        return (
                         <TableRow key={order.id} className="hover:bg-slate-50/80">
                           <TableCell className="align-top">
                             <div className="space-y-1">
@@ -612,6 +639,15 @@ export default async function AdminHomePage({
                           <TableCell className="align-top">
                             <span className="font-semibold text-slate-900">{order.document_count}</span>
                           </TableCell>
+                          <TableCell className="align-top">
+                            {documentAnalysisUi.visible ? (
+                              <Badge className={documentAnalysisUi.className} title={documentAnalysisUi.title}>
+                                {documentAnalysisUi.label}
+                              </Badge>
+                            ) : (
+                              <span className="text-xs text-slate-400">-</span>
+                            )}
+                          </TableCell>
                           <TableCell className="align-top text-sm text-slate-600">{order.city || "-"}</TableCell>
                           <TableCell className="text-right align-top">
                             <AdminOrderRowActions
@@ -622,7 +658,8 @@ export default async function AdminHomePage({
                             />
                           </TableCell>
                         </TableRow>
-                      ))
+                        )
+                      })
                     )}
                   </TableBody>
                 </Table>

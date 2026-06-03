@@ -43,6 +43,17 @@ async function ensureSchema() {
        OR order_status IN ('in_progress', 'completed')
        OR COALESCE(payment_status, 'pending') <> 'paid'
        OR order_status NOT IN ('waiting_payment', 'paid', 'sent_to_provider', 'waiting_tax_payment', 'document_sent_to_client');
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS document_analysis_status TEXT NOT NULL DEFAULT 'not_started';
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS document_analysis_attempts INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS document_analysis_last_error TEXT;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS document_analysis_next_attempt_at TIMESTAMPTZ;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS document_analysis_started_at TIMESTAMPTZ;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS document_analysis_completed_at TIMESTAMPTZ;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS document_analysis_extraction_id UUID;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS document_analysis_email_sent_at TIMESTAMPTZ;
+    CREATE INDEX IF NOT EXISTS orders_document_analysis_retry_idx
+      ON orders (document_analysis_status, document_analysis_next_attempt_at)
+      WHERE payment_status = 'paid';
 
     CREATE TABLE IF NOT EXISTS order_documents (
       id UUID PRIMARY KEY,
@@ -90,6 +101,20 @@ async function ensureSchema() {
       sent_to TEXT,
       UNIQUE(order_id, kind)
     );
+
+    CREATE TABLE IF NOT EXISTS order_document_extractions (
+      id UUID PRIMARY KEY,
+      order_id UUID NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+      result JSONB NOT NULL,
+      documents JSONB,
+      warnings JSONB,
+      model TEXT,
+      usage JSONB,
+      created_by TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS order_document_extractions_order_created_idx
+      ON order_document_extractions (order_id, created_at DESC);
   `)
 }
 
@@ -98,7 +123,7 @@ async function main() {
   const res = await pool.query(`
     SELECT table_name
     FROM information_schema.tables
-    WHERE table_schema='public' AND table_name IN ('orders','order_documents','admins','order_generated_documents')
+    WHERE table_schema='public' AND table_name IN ('orders','order_documents','admins','order_generated_documents','order_document_extractions')
     ORDER BY table_name
   `)
   console.log("Initialized tables:", res.rows.map(r => r.table_name))

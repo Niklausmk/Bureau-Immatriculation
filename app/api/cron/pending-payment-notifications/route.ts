@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 
+import { processDueOrderDocumentAnalysisJobs } from "@/lib/order-document-analysis"
 import { sendDuePendingOrderInternalNotifications } from "@/lib/order-processing"
 
 export const runtime = "nodejs"
@@ -19,7 +20,12 @@ export async function GET(req: Request) {
   }
 
   const result = await sendDuePendingOrderInternalNotifications()
-  return NextResponse.json({ success: true, ...result })
+  const documentAnalysis = await processDueOrderDocumentAnalysisJobs({
+    actorEmail: "system:cron",
+    limit: 5,
+  })
+
+  return NextResponse.json({ success: true, ...result, documentAnalysis })
 }
 
 export async function POST(req: Request) {

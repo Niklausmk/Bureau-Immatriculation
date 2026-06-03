@@ -2,6 +2,7 @@ import { Pool } from "pg"
 import { getRequiredEnv } from "@/lib/env"
 
 let pool: Pool | null = null
+let schemaSyncPromise: Promise<void> | null = null
 
 export function getPool() {
   if (!pool) {
@@ -15,8 +16,12 @@ export function getPool() {
 }
 
 export async function ensureSchema() {
+  if (schemaSyncPromise) {
+    return schemaSyncPromise
+  }
+
   // Create tables if they don't exist.
-  await getPool().query(`
+  schemaSyncPromise = getPool().query(`
     CREATE TABLE IF NOT EXISTS orders (
       id UUID PRIMARY KEY,
       service_type TEXT,
@@ -61,6 +66,17 @@ export async function ensureSchema() {
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS coc_status TEXT NOT NULL DEFAULT 'not_applicable';
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS coc_metadata JSONB;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS coc_internal_notes TEXT;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS document_analysis_status TEXT NOT NULL DEFAULT 'not_started';
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS document_analysis_attempts INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS document_analysis_last_error TEXT;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS document_analysis_next_attempt_at TIMESTAMPTZ;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS document_analysis_started_at TIMESTAMPTZ;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS document_analysis_completed_at TIMESTAMPTZ;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS document_analysis_extraction_id UUID;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS document_analysis_email_sent_at TIMESTAMPTZ;
+    CREATE INDEX IF NOT EXISTS orders_document_analysis_retry_idx
+      ON orders (document_analysis_status, document_analysis_next_attempt_at)
+      WHERE payment_status = 'paid';
     CREATE UNIQUE INDEX IF NOT EXISTS orders_draft_session_id_idx
       ON orders (draft_session_id)
       WHERE draft_session_id IS NOT NULL;
@@ -114,6 +130,20 @@ export async function ensureSchema() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
+    CREATE TABLE IF NOT EXISTS order_document_extractions (
+      id UUID PRIMARY KEY,
+      order_id UUID NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+      result JSONB NOT NULL,
+      documents JSONB,
+      warnings JSONB,
+      model TEXT,
+      usage JSONB,
+      created_by TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS order_document_extractions_order_created_idx
+      ON order_document_extractions (order_id, created_at DESC);
+
     CREATE TABLE IF NOT EXISTS order_generated_documents (
       id UUID PRIMARY KEY,
       order_id UUID NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
@@ -129,5 +159,10 @@ export async function ensureSchema() {
       sent_to TEXT,
       UNIQUE(order_id, kind)
     );
-  `)
+  `).then(() => undefined).catch((error) => {
+    schemaSyncPromise = null
+    throw error
+  })
+
+  return schemaSyncPromise
 }

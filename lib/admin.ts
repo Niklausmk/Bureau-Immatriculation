@@ -39,6 +39,14 @@ export const PAYMENT_STATUS_LABELS: Record<string, string> = {
 
 export const FRANCE_TIME_ZONE = "Europe/Paris"
 
+export type DocumentAnalysisUiStateInput = {
+  paymentStatus?: string | null
+  documentCount?: number | null
+  analysisStatus?: string | null
+  checklistStatus?: string | null
+  lastError?: string | null
+}
+
 export function isOrderStatus(value: string): value is OrderStatus {
   return ORDER_STATUSES.includes(value as OrderStatus)
 }
@@ -138,6 +146,99 @@ export function getPaymentStatusBadgeClass(value: string | null | undefined) {
       return "border-slate-200 bg-slate-100 text-slate-700"
     default:
       return "border-amber-200 bg-amber-50 text-amber-700"
+  }
+}
+
+export function getDocumentAnalysisUiState(input: DocumentAnalysisUiStateInput) {
+  const paymentStatus = input.paymentStatus || "pending"
+  const documentCount = Number(input.documentCount || 0)
+  const analysisStatus = input.analysisStatus || "not_started"
+  const checklistStatus = input.checklistStatus || null
+
+  if (paymentStatus !== "paid") {
+    return {
+      label: "IA hors paiement",
+      className: "border-slate-200 bg-slate-100 text-slate-600",
+      title: "Analyse IA lancee apres paiement.",
+      visible: false,
+    }
+  }
+
+  if (documentCount <= 0) {
+    return {
+      label: "Docs manquants",
+      className: "border-amber-200 bg-amber-50 text-amber-800",
+      title: "Aucun document client disponible pour l'analyse IA.",
+      visible: true,
+    }
+  }
+
+  if (analysisStatus === "running") {
+    return {
+      label: "IA en cours",
+      className: "border-blue-200 bg-blue-50 text-blue-700",
+      title: "Analyse IA en cours.",
+      visible: true,
+    }
+  }
+
+  if (analysisStatus === "queued") {
+    return {
+      label: "IA en attente",
+      className: "border-amber-200 bg-amber-50 text-amber-800",
+      title: input.lastError || "Analyse IA en attente de retry.",
+      visible: true,
+    }
+  }
+
+  if (analysisStatus === "failed") {
+    return {
+      label: "Echec IA",
+      className: "border-rose-200 bg-rose-50 text-rose-700",
+      title: input.lastError || "Analyse IA echouee.",
+      visible: true,
+    }
+  }
+
+  if (analysisStatus === "succeeded") {
+    switch (checklistStatus) {
+      case "missing_documents":
+        return {
+          label: "Docs manquants",
+          className: "border-amber-200 bg-amber-50 text-amber-800",
+          title: "L'analyse IA signale des documents ou informations manquants.",
+          visible: true,
+        }
+      case "incoherent":
+        return {
+          label: "Incoherence IA",
+          className: "border-rose-200 bg-rose-50 text-rose-700",
+          title: "L'analyse IA signale une incoherence a verifier.",
+          visible: true,
+        }
+      case "needs_review":
+        return {
+          label: "IA a verifier",
+          className: "border-orange-200 bg-orange-50 text-orange-700",
+          title: "Analyse IA terminee avec verification manuelle conseillee.",
+          visible: true,
+        }
+      case "ok":
+      default:
+        return {
+          label: "Analyse IA OK",
+          className: "border-emerald-200 bg-emerald-50 text-emerald-700",
+          title: "Analyse IA terminee. Verification manuelle toujours requise.",
+          visible: true,
+        }
+    }
+  }
+
+  return {
+    label: "IA a lancer",
+    className: "border-slate-200 bg-slate-100 text-slate-700",
+    title: "Aucune analyse IA enregistree pour ce dossier paye.",
+    visible: true,
   }
 }
 

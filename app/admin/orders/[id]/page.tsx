@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import {
   formatAdminDate,
   formatCurrencyAmount,
+  getDocumentAnalysisUiState,
   getPriorityBadgeClass,
   getOrderPriorityLabel,
   getOrderStatusBadgeClass,
@@ -17,6 +18,7 @@ import {
 } from "@/lib/admin"
 import { requireAdminSession } from "@/lib/admin-server"
 import { ensureSchema, getPool } from "@/lib/db"
+import type { DocumentAnalysisResult } from "@/lib/document-ai-extraction"
 import { getPreparedGroupedPdf, type GroupedPdfRow } from "@/lib/order-grouped-pdf"
 import { getPartnerDossierEmailTarget, getPartnerDossierRecipients } from "@/lib/partner-dossier"
 
@@ -45,6 +47,13 @@ type OrderDetail = {
   coc_status: string | null
   coc_metadata: Record<string, unknown> | null
   coc_internal_notes: string | null
+  document_analysis_status: string | null
+  document_analysis_attempts: number | null
+  document_analysis_last_error: string | null
+  document_analysis_next_attempt_at: string | null
+  document_analysis_started_at: string | null
+  document_analysis_completed_at: string | null
+  document_analysis_email_sent_at: string | null
 }
 
 type DocRow = {
@@ -62,12 +71,22 @@ type ActivityRow = {
   created_at: string
 }
 
+type DocumentAnalysisRow = {
+  id: string
+  result: DocumentAnalysisResult
+  warnings: string[] | null
+  model: string | null
+  usage: Record<string, unknown> | null
+  created_at: Date
+  created_by: string | null
+}
+
 export default async function AdminOrderPage({ params }: { params: { id: string } }) {
   await ensureSchema()
   const admin = await requireAdminSession()
   const pool = getPool()
 
-  const [{ rows }, { rows: docs }, { rows: activity }] = await Promise.all([
+  const [{ rows }, { rows: docs }, { rows: activity }, { rows: documentAnalyses }] = await Promise.all([
     pool.query<OrderDetail>(`SELECT * FROM orders WHERE id = $1`, [params.id]),
     pool.query<DocRow>(
       `SELECT id, doc_label, original_name, uploaded_at
@@ -81,6 +100,14 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
        FROM order_activity
        WHERE order_id = $1
        ORDER BY created_at DESC`,
+      [params.id]
+    ),
+    pool.query<DocumentAnalysisRow>(
+      `SELECT id, result, warnings, model, usage, created_at, created_by
+       FROM order_document_extractions
+       WHERE order_id = $1
+       ORDER BY created_at DESC
+       LIMIT 1`,
       [params.id]
     ),
   ])
@@ -103,6 +130,27 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
         warnings: groupedPdf.warnings,
       }
     : null
+  const latestDocumentAnalysis = documentAnalyses[0]
+    ? {
+        id: documentAnalyses[0].id,
+        result: documentAnalyses[0].result,
+        warnings: documentAnalyses[0].warnings || [],
+        model: documentAnalyses[0].model,
+        usage: documentAnalyses[0].usage,
+        created_at: documentAnalyses[0].created_at.toISOString(),
+        created_by: documentAnalyses[0].created_by,
+      }
+    : null
+  const documentAnalysisUi = getDocumentAnalysisUiState({
+    paymentStatus: order.payment_status,
+    documentCount: docs.length,
+    analysisStatus:
+      order.document_analysis_status === "not_started" && latestDocumentAnalysis
+        ? "succeeded"
+        : order.document_analysis_status,
+    checklistStatus: latestDocumentAnalysis?.result?.checklist?.status || null,
+    lastError: order.document_analysis_last_error,
+  })
 
   return (
     <div className="min-h-screen bg-[linear-gradient(180deg,#f5f8fc_0%,#eef3f9_40%,#f8fafc_100%)]">
@@ -127,13 +175,18 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
                 <Badge className={getOrderStatusBadgeClass(order.order_status)}>{getOrderStatusLabel(order.order_status)}</Badge>
                 <Badge className={getPaymentStatusBadgeClass(order.payment_status)}>{getPaymentStatusLabel(order.payment_status)}</Badge>
                 <Badge className={getPriorityBadgeClass(order.priority)}>{getOrderPriorityLabel(order.priority)}</Badge>
+                {documentAnalysisUi.visible ? (
+                  <Badge className={documentAnalysisUi.className} title={documentAnalysisUi.title}>
+                    {documentAnalysisUi.label}
+                  </Badge>
+                ) : null}
               </div>
             </div>
 
             <div className="grid gap-4 md:grid-cols-3">
               <SummaryMiniCard label="Montant" value={formatCurrencyAmount(order.amount_total, order.currency || "eur")} />
               <SummaryMiniCard label="Créée le" value={formatAdminDate(order.created_at)} />
-              <SummaryMiniCard label="Paiement confirmé" value={formatAdminDate(order.paid_at)} />
+              <SummaryMiniCard label="Analyse IA" value={documentAnalysisUi.visible ? documentAnalysisUi.label : "-"} />
             </div>
           </CardContent>
         </Card>
@@ -143,6 +196,7 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
           documents={docs}
           activity={activity}
           groupedPdf={groupedPdfForClient}
+          latestDocumentAnalysis={latestDocumentAnalysis}
           partnerTarget={partnerTarget}
           partnerRecipients={partnerRecipients}
         />

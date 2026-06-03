@@ -54,6 +54,7 @@
     "embla-carousel-react": "8.5.1",
     "framer-motion": "latest",
     "geist": "latest",
+    "heic-convert": "^2.1.0",
     "input-otp": "1.4.1",
     "jszip": "^3.10.1",
     "lucide-react": "^0.454.0",
@@ -61,6 +62,7 @@
     "next-themes": "^0.4.6",
     "nodemailer": "^7.0.11",
     "pdf-lib": "^1.17.1",
+    "pdf-parse": "^1.1.1",
     "pg": "^8.11.3",
     "react": "^18",
     "react-day-picker": "9.8.0",
@@ -73,6 +75,7 @@
     "stripe": "^22.0.0",
     "tailwind-merge": "^2.5.5",
     "tailwindcss-animate": "^1.0.7",
+    "tesseract.js": "^6.0.1",
     "vaul": "^0.9.9",
     "zod": "3.25.67"
   },

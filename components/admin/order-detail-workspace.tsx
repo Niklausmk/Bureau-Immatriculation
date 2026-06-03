@@ -4,7 +4,7 @@ import type { ReactNode } from "react"
 import { useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Copy, Download, ExternalLink, FileText, History, Loader2, Save, Send, Wallet } from "lucide-react"
+import { CheckCircle, Copy, Download, ExternalLink, FileText, History, Loader2, Save, Send, Wallet } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -15,12 +15,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { useToast } from "@/hooks/use-toast"
+import { parseDocumentAnalysisStreamText } from "@/lib/document-analysis-stream"
+import type { DocumentAnalysisResult } from "@/lib/document-ai-extraction"
 import {
   ORDER_PRIORITIES,
   ORDER_PRIORITY_LABELS,
   ORDER_STATUS_LABELS,
   formatAdminDate,
   formatCurrencyAmount,
+  getDocumentAnalysisUiState,
   getOrderStatusesForService,
   getPriorityBadgeClass,
   getOrderPriorityLabel,
@@ -54,6 +57,13 @@ type OrderWorkspaceOrder = {
   coc_status: string | null
   coc_metadata: Record<string, unknown> | null
   coc_internal_notes: string | null
+  document_analysis_status: string | null
+  document_analysis_attempts: number | null
+  document_analysis_last_error: string | null
+  document_analysis_next_attempt_at: string | null
+  document_analysis_started_at: string | null
+  document_analysis_completed_at: string | null
+  document_analysis_email_sent_at: string | null
 }
 
 type OrderWorkspaceDocument = {
@@ -71,6 +81,16 @@ type OrderWorkspaceGroupedPdf = {
   sent_at: string | null
   sent_to: string | null
   warnings: string[] | null
+} | null
+
+type OrderWorkspaceDocumentAnalysis = {
+  id: string
+  result: DocumentAnalysisResult
+  warnings: string[] | null
+  model: string | null
+  usage: Record<string, unknown> | null
+  created_at: string
+  created_by: string | null
 } | null
 
 type PartnerTarget = {
@@ -103,7 +123,13 @@ const activityTypeLabels: Record<string, string> = {
   note_added: "Note interne",
   payment_link_generated: "Paiement",
   pending_payment_email_sent: "Relance paiement",
+  partner_dossier_send_requested: "Envoi lancé",
   partner_dossier_sent: "Envoi dossier",
+  partner_dossier_send_failed: "Envoi échoué",
+  tax_payment_email_sent: "Paiement taxes",
+  document_analysis_created: "Analyse IA",
+  document_analysis_queued: "Analyse IA",
+  document_analysis_customer_email_sent: "Email IA client",
 }
 
 const cocStatusLabels: Record<string, string> = {
@@ -120,6 +146,7 @@ export function AdminOrderDetailWorkspace({
   documents,
   activity,
   groupedPdf,
+  latestDocumentAnalysis,
   partnerTarget,
   partnerRecipients,
 }: {
@@ -127,6 +154,7 @@ export function AdminOrderDetailWorkspace({
   documents: OrderWorkspaceDocument[]
   activity: OrderWorkspaceActivity[]
   groupedPdf: OrderWorkspaceGroupedPdf
+  latestDocumentAnalysis: OrderWorkspaceDocumentAnalysis
   partnerTarget: PartnerTarget
   partnerRecipients: PartnerRecipient[]
 }) {
@@ -149,17 +177,38 @@ export function AdminOrderDetailWorkspace({
   })
   const [internalNote, setInternalNote] = useState("")
   const [generatedPaymentLink, setGeneratedPaymentLink] = useState("")
+  const [taxPaymentAmount, setTaxPaymentAmount] = useState("")
+  const [taxPaymentEmailSent, setTaxPaymentEmailSent] = useState(
+    activity.some((entry) => entry.type === "tax_payment_email_sent")
+  )
   const [saving, setSaving] = useState(false)
   const [savingNote, setSavingNote] = useState(false)
   const [creatingLink, setCreatingLink] = useState(false)
   const [sendingPartnerDossier, setSendingPartnerDossier] = useState(false)
+  const [sendingTaxPaymentEmail, setSendingTaxPaymentEmail] = useState(false)
+  const [analyzingDocuments, setAnalyzingDocuments] = useState(false)
   const [selectedPartnerRecipientKey, setSelectedPartnerRecipientKey] = useState(partnerTarget.key)
   const selectedPartnerRecipient =
     partnerRecipients.find((recipient) => recipient.key === selectedPartnerRecipientKey) || partnerRecipients[0] || partnerTarget
+  const currentOrderStatus = normalizeOrderStatus(order.order_status)
+  const canSendTaxPaymentEmail = currentOrderStatus === "sent_to_provider" || currentOrderStatus === "waiting_tax_payment"
+  const taxPaymentBoxClass = taxPaymentEmailSent
+    ? "space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4"
+    : "space-y-3 rounded-2xl border border-orange-200 bg-orange-50 p-4"
   const statusesForService = getOrderStatusesForService(formState.service_type || order.service_type)
   const selectableOrderStatuses = statusesForService.includes(formState.order_status)
     ? statusesForService
     : [formState.order_status, ...statusesForService]
+  const documentAnalysisUi = getDocumentAnalysisUiState({
+    paymentStatus: order.payment_status,
+    documentCount: documents.length,
+    analysisStatus:
+      order.document_analysis_status === "not_started" && latestDocumentAnalysis
+        ? "succeeded"
+        : order.document_analysis_status,
+    checklistStatus: latestDocumentAnalysis?.result?.checklist?.status || null,
+    lastError: order.document_analysis_last_error,
+  })
 
   async function refreshView() {
     startRefreshing(() => {
@@ -290,24 +339,24 @@ export function AdminOrderDetailWorkspace({
     }
   }
 
-  async function handleSendPartnerDossier() {
-    setSendingPartnerDossier(true)
+  async function handleSendTaxPaymentEmail() {
+    setSendingTaxPaymentEmail(true)
 
     try {
-      const response = await fetch(`/api/admin/orders/${order.id}/partner-dossier`, {
+      const response = await fetch(`/api/admin/orders/${order.id}/tax-payment-email`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
         body: JSON.stringify({
-          recipientKey: selectedPartnerRecipientKey,
+          amount: taxPaymentAmount,
         }),
       })
       const json = await response.json().catch(() => ({}))
 
       if (!response.ok) {
-        throw new Error(json?.error || "Impossible d'envoyer le dossier.")
+        throw new Error(json?.error || "Impossible d'envoyer l'email RIB au client.")
       }
 
       const copyDetails = json?.savedToSent
@@ -315,11 +364,10 @@ export function AdminOrderDetailWorkspace({
         : " Copie dans Envoyés Hostinger non confirmée."
 
       toast({
-        title: "Dossier envoyé",
-        description: `Le dossier ${json?.category || partnerTarget.category} a été envoyé à ${
-          json?.to || selectedPartnerRecipient.to
-        }.${copyDetails}`,
+        title: "Email RIB envoyé",
+        description: `Le client a reçu le montant ${json?.amount || taxPaymentAmount} avec le RIB en pièce jointe.${copyDetails}`,
       })
+      setTaxPaymentEmailSent(true)
       await refreshView()
     } catch (error) {
       toast({
@@ -328,7 +376,45 @@ export function AdminOrderDetailWorkspace({
         variant: "destructive",
       })
     } finally {
-      setSendingPartnerDossier(false)
+      setSendingTaxPaymentEmail(false)
+    }
+  }
+
+  async function handleAnalyzeDocuments() {
+    setAnalyzingDocuments(true)
+
+    try {
+      const response = await fetch(`/api/admin/orders/${order.id}/document-analysis?stream=1`, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+        },
+      })
+      const bodyText = await response.text()
+
+      if (!response.ok) {
+        const json = tryParseJson(bodyText)
+        throw new Error(json?.error || "Impossible d'analyser les documents.")
+      }
+
+      const streamed = parseDocumentAnalysisStreamText(bodyText)
+      if (streamed.type === "error") {
+        throw new Error(streamed.error)
+      }
+
+      toast({
+        title: "Analyse IA terminee",
+        description: "Les informations extraites sont visibles dans l'onglet Documents. Verification manuelle requise.",
+      })
+      await refreshView()
+    } catch (error) {
+      toast({
+        title: "Analyse impossible",
+        description: error instanceof Error ? error.message : "Veuillez reessayer.",
+        variant: "destructive",
+      })
+    } finally {
+      setAnalyzingDocuments(false)
     }
   }
 
@@ -472,6 +558,7 @@ export function AdminOrderDetailWorkspace({
                   <Badge className={getOrderStatusBadgeClass(order.order_status)}>{getOrderStatusLabel(order.order_status)}</Badge>
                   <Badge className={getPaymentStatusBadgeClass(order.payment_status)}>{getPaymentStatusLabel(order.payment_status)}</Badge>
                   <Badge className={getPriorityBadgeClass(order.priority)}>{getOrderPriorityLabel(order.priority)}</Badge>
+                  <DocumentAnalysisStatusBadge state={documentAnalysisUi} />
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -479,6 +566,7 @@ export function AdminOrderDetailWorkspace({
                   <MetaBlock label="Paiement confirmé" value={formatAdminDate(order.paid_at)} />
                   <MetaBlock label="Créée le" value={formatAdminDate(order.created_at)} />
                   <MetaBlock label="Documents" value={`${documents.length}`} />
+                  <MetaBlock label="Analyse IA" value={documentAnalysisUi.visible ? documentAnalysisUi.label : "-"} />
                 </div>
 
                 <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
@@ -520,6 +608,43 @@ export function AdminOrderDetailWorkspace({
                   <MetaBlock label="Session Checkout" value={order.stripe_checkout_session_id || "-"} compact />
                   <MetaBlock label="Payment Intent" value={order.stripe_payment_intent_id || "-"} compact />
                 </div>
+
+                {canSendTaxPaymentEmail ? (
+                  <div className={taxPaymentBoxClass}>
+                    <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                      {taxPaymentEmailSent ? (
+                        <CheckCircle className="h-4 w-4 text-emerald-700" />
+                      ) : (
+                        <Send className="h-4 w-4 text-[#c97900]" />
+                      )}
+                      {taxPaymentEmailSent ? "Email RIB déjà envoyé" : "Paiement taxes par RIB"}
+                    </div>
+                    <p className={taxPaymentEmailSent ? "text-sm text-emerald-800" : "text-sm text-slate-600"}>
+                      {taxPaymentEmailSent
+                        ? "Email RIB envoyé au client. Le dossier est en attente du paiement des taxes."
+                        : "Envoyez au client le montant exact des taxes à régulariser avec le RIB en pièce jointe."}
+                    </p>
+                    <Field label="Montant des taxes à régulariser">
+                      <Input
+                        value={taxPaymentAmount}
+                        onChange={(event) => setTaxPaymentAmount(event.target.value)}
+                        placeholder="Ex. 245,76 €"
+                      />
+                    </Field>
+                    <Button
+                      type="button"
+                      onClick={handleSendTaxPaymentEmail}
+                      disabled={sendingTaxPaymentEmail || isRefreshing || !taxPaymentAmount.trim() || !order.email}
+                      className="w-full bg-[#c97900] text-white hover:bg-[#a76400]"
+                    >
+                      {sendingTaxPaymentEmail ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                      Envoyer le RIB au client
+                    </Button>
+                    {!order.email ? (
+                      <p className="text-xs text-orange-800">Ajoutez une adresse email client avant l'envoi.</p>
+                    ) : null}
+                  </div>
+                ) : null}
               </CardContent>
             </Card>
 
@@ -603,6 +728,15 @@ export function AdminOrderDetailWorkspace({
               </div>
               {documents.length > 0 ? (
                 <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    onClick={handleAnalyzeDocuments}
+                    disabled={analyzingDocuments || isRefreshing}
+                    className="shrink-0 bg-[#11438e] text-white hover:bg-[#0d3571]"
+                  >
+                    {analyzingDocuments ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
+                    Analyser les documents
+                  </Button>
                   <Button asChild variant="outline" className="shrink-0">
                     <a href={`/api/admin/orders/${order.id}/documents`}>
                       <Download className="h-4 w-4" />
@@ -611,35 +745,42 @@ export function AdminOrderDetailWorkspace({
                   </Button>
                   {groupedPdf ? (
                     <>
-                      <div className="min-w-[230px]">
-                        <Select value={selectedPartnerRecipientKey} onValueChange={setSelectedPartnerRecipientKey}>
-                          <SelectTrigger className="h-10 bg-white">
-                            <SelectValue placeholder="Destinataire" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {partnerRecipients.map((recipient) => (
-                              <SelectItem key={recipient.key} value={recipient.key}>
-                                {recipient.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
                       <Button asChild variant="outline" className="shrink-0">
                         <a href={`/api/admin/orders/${order.id}/grouped-pdf`}>
                           <FileText className="h-4 w-4" />
                           PDF regroupé
                         </a>
                       </Button>
-                      <Button
-                        type="button"
-                        onClick={handleSendPartnerDossier}
-                        disabled={sendingPartnerDossier || isRefreshing}
-                        className="shrink-0 bg-[#11438e] text-white hover:bg-[#0d3571]"
+                      <form
+                        method="post"
+                        action={`/api/admin/orders/${order.id}/provider-send`}
+                        onSubmit={() => setSendingPartnerDossier(true)}
+                        className="flex flex-wrap gap-2"
                       >
-                        {sendingPartnerDossier ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                        Envoyer le dossier
-                      </Button>
+                        <input type="hidden" name="recipientKey" value={selectedPartnerRecipientKey} />
+                        <div className="min-w-[230px]">
+                          <Select value={selectedPartnerRecipientKey} onValueChange={setSelectedPartnerRecipientKey}>
+                            <SelectTrigger className="h-10 bg-white">
+                              <SelectValue placeholder="Destinataire" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {partnerRecipients.map((recipient) => (
+                                <SelectItem key={recipient.key} value={recipient.key}>
+                                  {recipient.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <Button
+                          type="submit"
+                          disabled={sendingPartnerDossier || isRefreshing}
+                          className="shrink-0 bg-[#11438e] text-white hover:bg-[#0d3571]"
+                        >
+                          {sendingPartnerDossier ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                          Envoyer le dossier
+                        </Button>
+                      </form>
                     </>
                   ) : null}
                 </div>
@@ -647,6 +788,9 @@ export function AdminOrderDetailWorkspace({
             </div>
           </CardHeader>
           <CardContent className="pt-6">
+            {latestDocumentAnalysis ? (
+              <DocumentAnalysisPanel analysis={latestDocumentAnalysis} orderId={order.id} customerEmail={order.email} />
+            ) : null}
             {groupedPdf ? (
               <div className="mb-4 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-950">
                 PDF regroupé prêt: {groupedPdf.page_count} page{groupedPdf.page_count > 1 ? "s" : ""}, {formatFileSize(groupedPdf.size_bytes)}.
@@ -722,6 +866,248 @@ export function AdminOrderDetailWorkspace({
   )
 }
 
+function DocumentAnalysisPanel({
+  analysis,
+  orderId,
+  customerEmail,
+}: {
+  analysis: NonNullable<OrderWorkspaceDocumentAnalysis>
+  orderId: string
+  customerEmail: string | null
+}) {
+  const { toast } = useToast()
+  const result = analysis.result
+  const warnings = [...(analysis.warnings || []), ...(result.warnings || [])]
+  const checklist = result.checklist
+  const customerEmailDraft = result.customerEmailDraft
+  const [draftSubject, setDraftSubject] = useState(customerEmailDraft?.subject || "")
+  const [draftBody, setDraftBody] = useState(customerEmailDraft?.body || "")
+  const [sendingDraft, setSendingDraft] = useState(false)
+  const evidence = [
+    result.buyer?.name,
+    result.buyer?.fullAddress,
+    result.vehicle?.vin,
+    result.vehicle?.registration,
+    result.controleTechnique?.controlDate,
+    result.controleTechnique?.hasDefaillanceMajeure,
+  ].filter((field) => field.evidence)
+
+  async function handleSendDocumentAnalysisEmail() {
+    setSendingDraft(true)
+
+    try {
+      const response = await fetch(`/api/admin/orders/${orderId}/document-analysis-email`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          subject: draftSubject,
+          body: draftBody,
+        }),
+      })
+      const json = await response.json().catch(() => ({}))
+
+      if (!response.ok) {
+        throw new Error(json?.error || "Impossible d'envoyer l'email client.")
+      }
+
+      toast({
+        title: "Email client envoye",
+        description: json?.savedToSent
+          ? `Copie ajoutee dans ${json?.sentMailbox || "Envoyes"}.`
+          : "Email envoye. Copie Envoyes non confirmee.",
+      })
+    } catch (error) {
+      toast({
+        title: "Envoi impossible",
+        description: error instanceof Error ? error.message : "Veuillez reessayer.",
+        variant: "destructive",
+      })
+    } finally {
+      setSendingDraft(false)
+    }
+  }
+
+  return (
+    <div className="mb-5 space-y-4 rounded-2xl border border-blue-100 bg-blue-50 p-4 text-sm text-slate-800">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <p className="font-semibold text-slate-950">Analyse IA des documents</p>
+          <p className="mt-1 text-slate-600">
+            Generee le {formatAdminDate(analysis.created_at)}
+            {analysis.created_by ? ` par ${analysis.created_by}` : ""}. A verifier manuellement avant toute action.
+          </p>
+        </div>
+        {analysis.model ? (
+          <Badge className="w-fit border-blue-200 bg-white text-blue-800">{analysis.model}</Badge>
+        ) : null}
+      </div>
+
+      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <AnalysisValue label="Acheteur" value={result.buyer?.name?.value || null} />
+        <AnalysisValue label="Adresse acheteur" value={result.buyer?.fullAddress?.value || null} />
+        <AnalysisValue label="VIN" value={result.vehicle?.vin?.value || null} />
+        <AnalysisValue label="Immatriculation" value={result.vehicle?.registration?.value || null} />
+        <AnalysisValue label="Date controle technique" value={result.controleTechnique?.controlDate?.value || null} />
+        <AnalysisValue label="CT moins de 6 mois" value={formatBoolean(result.controleTechnique?.isLessThanSixMonthsOld?.value ?? null)} />
+        <AnalysisValue label="Defaillance majeure" value={formatBoolean(result.controleTechnique?.hasDefaillanceMajeure?.value ?? null)} />
+      </div>
+
+      {checklist?.items?.length ? (
+        <div className="space-y-2 rounded-xl border border-blue-100 bg-white p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Checklist IA</p>
+            <Badge className={getChecklistBadgeClass(checklist.status)}>{getChecklistLabel(checklist.status)}</Badge>
+          </div>
+          <div className="grid gap-2 md:grid-cols-2">
+            {checklist.items.map((item) => (
+              <div key={item.key} className="rounded-lg border border-slate-100 bg-slate-50 p-2">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-xs font-semibold text-slate-900">{item.label}</p>
+                  <Badge className={getChecklistItemBadgeClass(item.status)}>{getChecklistItemLabel(item.status)}</Badge>
+                </div>
+                <p className="mt-1 text-xs leading-5 text-slate-600">{item.message}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {evidence.length ? (
+        <div className="space-y-2 rounded-xl border border-blue-100 bg-white p-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Preuves courtes</p>
+          <div className="space-y-2">
+            {evidence.map((field, index) => (
+              <p key={`${field.sourceDocumentId || "doc"}-${index}`} className="text-xs leading-5 text-slate-600">
+                <span className="font-semibold text-slate-800">{field.sourceDocumentId || "Document"}:</span> {field.evidence}
+              </p>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {warnings.length ? (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">
+          <p className="font-semibold">Alertes d'analyse</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            {Array.from(new Set(warnings)).map((warning) => (
+              <li key={warning}>{warning}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {customerEmailDraft?.recommended ? (
+        <div className="space-y-3 rounded-xl border border-orange-200 bg-orange-50 p-3">
+          <div className="flex items-center gap-2 text-sm font-semibold text-orange-950">
+            <Send className="h-4 w-4 text-orange-700" />
+            Brouillon email client
+          </div>
+          <Field label="Sujet">
+            <Input value={draftSubject} onChange={(event) => setDraftSubject(event.target.value)} />
+          </Field>
+          <Field label="Message">
+            <Textarea
+              value={draftBody}
+              onChange={(event) => setDraftBody(event.target.value)}
+              className="min-h-48 bg-white"
+            />
+          </Field>
+          <Button
+            type="button"
+            onClick={handleSendDocumentAnalysisEmail}
+            disabled={sendingDraft || !customerEmail || !draftSubject.trim() || !draftBody.trim()}
+            className="bg-[#c97900] text-white hover:bg-[#a76400]"
+          >
+            {sendingDraft ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+            Envoyer apres verification
+          </Button>
+          {!customerEmail ? (
+            <p className="text-xs text-orange-800">Ajoutez une adresse email client avant l'envoi.</p>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+function getChecklistLabel(status: string | null | undefined) {
+  switch (status) {
+    case "ok":
+      return "OK"
+    case "missing_documents":
+      return "Documents manquants"
+    case "incoherent":
+      return "Incoherence"
+    default:
+      return "A verifier"
+  }
+}
+
+function getChecklistBadgeClass(status: string | null | undefined) {
+  switch (status) {
+    case "ok":
+      return "border-emerald-200 bg-emerald-50 text-emerald-700"
+    case "missing_documents":
+      return "border-amber-200 bg-amber-50 text-amber-800"
+    case "incoherent":
+      return "border-rose-200 bg-rose-50 text-rose-700"
+    default:
+      return "border-orange-200 bg-orange-50 text-orange-700"
+  }
+}
+
+function getChecklistItemLabel(status: string | null | undefined) {
+  switch (status) {
+    case "ok":
+      return "OK"
+    case "missing":
+      return "Manquant"
+    case "incoherent":
+      return "Incoherent"
+    default:
+      return "A verifier"
+  }
+}
+
+function getChecklistItemBadgeClass(status: string | null | undefined) {
+  switch (status) {
+    case "ok":
+      return "border-emerald-200 bg-emerald-50 text-emerald-700"
+    case "missing":
+      return "border-amber-200 bg-amber-50 text-amber-800"
+    case "incoherent":
+      return "border-rose-200 bg-rose-50 text-rose-700"
+    default:
+      return "border-orange-200 bg-orange-50 text-orange-700"
+  }
+}
+
+function AnalysisValue({ label, value }: { label: string; value: string | null }) {
+  return (
+    <div className="rounded-xl border border-blue-100 bg-white p-3">
+      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{label}</p>
+      <p className="mt-1 break-words font-semibold text-slate-950">{value || "Non trouvee"}</p>
+    </div>
+  )
+}
+
+function formatBoolean(value: boolean | null) {
+  if (value === true) return "Oui"
+  if (value === false) return "Non"
+  return null
+}
+
+function tryParseJson(value: string) {
+  try {
+    return JSON.parse(value)
+  } catch {
+    return null
+  }
+}
+
 function Field({
   label,
   className,
@@ -753,6 +1139,20 @@ function MetaBlock({
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{label}</p>
       <p className="break-all text-sm font-medium text-slate-900">{value}</p>
     </div>
+  )
+}
+
+function DocumentAnalysisStatusBadge({
+  state,
+}: {
+  state: ReturnType<typeof getDocumentAnalysisUiState>
+}) {
+  if (!state.visible) return null
+
+  return (
+    <Badge className={state.className} title={state.title}>
+      {state.label}
+    </Badge>
   )
 }
 
