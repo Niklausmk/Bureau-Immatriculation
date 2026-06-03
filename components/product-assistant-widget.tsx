@@ -66,11 +66,11 @@ export function ProductAssistantWidget() {
     if (isAdminRoute || hasAutoOpenedRef.current) return
 
     const desktopQuery = window.matchMedia("(min-width: 768px)")
-    if (desktopQuery.matches) {
-      hasAutoOpenedRef.current = true
-      setIsOpen(true)
-      trackEvent("product_assistant_open", { trigger: "auto_desktop" })
-    }
+    hasAutoOpenedRef.current = true
+    setIsOpen(true)
+    trackEvent("product_assistant_open", {
+      trigger: desktopQuery.matches ? "auto_desktop" : "auto_mobile",
+    })
   }, [isAdminRoute])
 
   useEffect(() => {

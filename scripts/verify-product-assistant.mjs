@@ -754,3 +754,12 @@ test("widget preserves CTA coexistence labels, mobile offset, and admin hiding",
   assert.match(widget, /product_assistant_whatsapp_click/)
   assert.equal(containsMojibake(widget), false)
 })
+
+test("widget auto-opens on mobile and desktop", () => {
+  const widget = fs.readFileSync(path.join(repoRoot, "components/product-assistant-widget.tsx"), "utf8")
+
+  assert.match(widget, /setIsOpen\(true\)/)
+  assert.match(widget, /auto_desktop/)
+  assert.match(widget, /auto_mobile/)
+  assert.doesNotMatch(widget, /if\s*\(\s*desktopQuery\.matches\s*\)\s*\{/)
+})
