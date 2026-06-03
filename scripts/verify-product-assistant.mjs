@@ -236,6 +236,25 @@ test("falls back from invalid products even when the CTA URL is internal", () =>
   assert.equal(result.cta.url, "/contact")
 })
 
+test("downgrades low confidence model product recommendations to contact", () => {
+  const result = sanitizeProductAssistantResult({
+    recommendedProduct: "cpi-ww",
+    confidence: "low",
+    message: "Le CPI WW est peut-être adapté.",
+    reason: "Modèle incertain.",
+    questions: ["Question modèle à ne pas afficher ?"],
+    warnings: ["Avertissement modèle à ne pas afficher."],
+    cta: { label: "Démarrer mon CPI WW", url: "/cpi-ww" },
+  })
+
+  assert.equal(result.recommendedProduct, "autre")
+  assert.equal(result.confidence, "low")
+  assert.equal(result.cta.url, "/contact")
+  assert.match(result.message, /préciser|conseiller|orienter/i)
+  assert.ok(result.questions.length >= 1)
+  assert.match(result.questions.join(" "), /démarche|souhaitez/i)
+})
+
 test("rejects dangerous javascript CTA URLs", () => {
   const product = getProductByKey("duplicata-carte-grise")
   const result = sanitizeProductAssistantResult({
@@ -426,6 +445,19 @@ test("builds a privacy-safe DeepSeek prompt from anonymized product knowledge", 
   }
   assert.doesNotMatch(rendered, /@[a-z0-9.-]+\.[a-z]{2,}/i)
   assert.doesNotMatch(rendered, /\b[A-HJ-NPR-Z0-9]{17}\b/i)
+})
+
+test("asks DeepSeek only for routing metadata", () => {
+  const prompt = buildProductAssistantPrompt([{ role: "user", content: "Je veux un CPI WW" }])
+
+  assert.match(prompt.user, /recommendedProduct/)
+  assert.match(prompt.user, /confidence/)
+  assert.doesNotMatch(prompt.user, /"message"\s*:/)
+  assert.doesNotMatch(prompt.user, /"reason"\s*:/)
+  assert.doesNotMatch(prompt.user, /"questions"\s*:/)
+  assert.doesNotMatch(prompt.user, /"warnings"\s*:/)
+  assert.doesNotMatch(prompt.user, /"cta"\s*:/)
+  assert.doesNotMatch(prompt.system, /message visible|URL CTA|libellé CTA/i)
 })
 
 test("builds prompt from generalized intent instead of raw personal text", () => {
