@@ -149,18 +149,33 @@ Use the UI UX Pro Max `Trust & Authority` direction:
 - Touch targets at least 44px.
 - Animation duration 150-300ms and reduced-motion support.
 
+CTA coexistence:
+
+- The assistant is the primary guidance surface.
+- WhatsApp remains available as a fast human escalation path, but it should not compete visually with the assistant.
+- There must never be two large floating widgets competing in the lower-right corner.
+- On desktop, the existing floating WhatsApp button should be hidden or replaced while the assistant is active. WhatsApp should appear inside the assistant as a secondary action in the header/footer and inside product recommendation cards.
+- On mobile, the existing sticky CTA bar remains the primary fixed contact/navigation layer: `Etre rappele`, `Simuler`, `WhatsApp`.
+- The assistant must always reserve space for the mobile sticky CTA bar and the device safe area.
+
 Desktop behavior:
 
-- Widget opens automatically at bottom right.
+- On `md` and larger screens, the full assistant panel opens automatically at the bottom right.
+- Recommended size: 400-420px wide, max height `min(680px, calc(100dvh - 48px))`, with 24px viewport offset.
 - The user can minimize or close it.
-- It must not cover essential CTA content.
-- Existing floating WhatsApp should be replaced, moved, or made secondary to avoid two competing bottom-right widgets.
+- When minimized, show one compact assistant launcher in the lower-right corner, not an expanded WhatsApp button beside it.
+- The assistant panel footer should expose secondary human actions: `WhatsApp` and `Etre rappele`.
+- Product recommendation cards should use one primary CTA, for example `Demarrer ma demande`, with WhatsApp as a secondary action.
 
 Mobile behavior:
 
-- Widget appears above the existing mobile sticky CTA.
-- It must fit within the viewport width and avoid horizontal scrolling.
-- The chat body should have a bounded height and internal scroll.
+- The existing mobile sticky CTA with `Etre rappele`, `Simuler`, and `WhatsApp` remains visible and unchanged.
+- The assistant appears above that bar, never on top of it.
+- Recommended default on mobile: an auto-open compact teaser above the sticky CTA that shows the assistant identity and the start of the greeting. Tapping opens the full chat sheet.
+- Full mobile chat opens as a bottom sheet above the sticky CTA, with `bottom: calc(72px + env(safe-area-inset-bottom))`, left/right 12px, and max height around `68dvh`.
+- The exact required greeting appears as the first assistant message when the full chat opens.
+- The chat body has internal scroll and the page underneath should not jump.
+- In landscape or very short screens, fall back to a compact sheet with bounded height and keep the CTA bar accessible.
 
 ## Architecture
 
