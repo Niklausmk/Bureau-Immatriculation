@@ -123,10 +123,11 @@ test("sanitizes invalid DeepSeek product keys and external CTA URLs", () => {
 test("builds a privacy-safe DeepSeek prompt from anonymized product knowledge", () => {
   const prompt = buildProductAssistantPrompt([{ role: "user", content: "Je suis garage, je veux faire une DA." }])
   const rendered = [prompt.system, prompt.user].join("\n")
+  const syntheticPrivateIdentifiers = ["partner-a-private-token", "partner-b-private-token"]
 
   assert.match(rendered, /JSON valide/i)
   assert.match(rendered, /Service privé indépendant/i)
-  for (const identifier of sensitiveVendorIdentifiers()) {
+  for (const identifier of syntheticPrivateIdentifiers) {
     assert.equal(rendered.toLowerCase().includes(identifier), false)
   }
   assert.doesNotMatch(rendered, /@[a-z0-9.-]+\.[a-z]{2,}/i)

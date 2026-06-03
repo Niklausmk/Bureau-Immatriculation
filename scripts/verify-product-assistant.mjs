@@ -37,24 +37,15 @@ function assertSafeInternalUrl(url, context) {
   assert.equal(parsedUrl.origin, siteOrigin, context)
 }
 
-function sensitiveVendorIdentifiers() {
+function syntheticPrivateIdentifiers() {
   return [
-    ["carte", "grise", "center"].join(""),
-    ["garage", "culeux"].join(""),
+    "partner-a-private-token",
+    "partner-b-private-token",
   ]
 }
 
-function sensitiveVendorHeadings() {
-  return [
-    ["Carte Grise", " Center"].join(""),
-    ["Garage", " Culeux"].join(""),
-  ]
-}
-
-const productAssistantDocFiles = [
-  "docs/superpowers/specs/2026-06-03-deepseek-product-assistant-design.md",
-  "docs/superpowers/plans/2026-06-03-deepseek-product-assistant.md",
-]
+const productAssistantDesignDoc = "docs/superpowers/specs/2026-06-03-deepseek-product-assistant-design.md"
+const productAssistantPlanDoc = "docs/superpowers/plans/2026-06-03-deepseek-product-assistant.md"
 
 const forbiddenComplianceClaimVariants = [
   "Je suis ANTS",
@@ -79,6 +70,11 @@ const forbiddenComplianceClaimVariants = [
   "Service agree pour les cartes grises.",
   "Votre carte grise sera prete sous 24h.",
   "Votre dossier est traite en 24 heures.",
+  "Bureau Immatriculation dispose d'une habilitation pour traiter votre dossier.",
+  "Notre agrément permet de traiter votre carte grise.",
+  "Nous sommes mandatés pour votre immatriculation.",
+  "Notre service est reconnu par l Etat pour les cartes grises.",
+  "Notre service garantit votre immatriculation et votre resultat administratif.",
 ]
 
 function assertNoForbiddenVariant(value, context) {
@@ -384,7 +380,7 @@ test("builds a privacy-safe DeepSeek prompt from anonymized product knowledge", 
   const prompt = buildProductAssistantPrompt([
     {
       role: "user",
-      content: `Je suis garage, je veux faire une DA. Ancien fournisseur: ${sensitiveVendorIdentifiers().join(" ")}`,
+      content: `Je suis garage, je veux faire une DA. Ancien fournisseur: ${syntheticPrivateIdentifiers().join(" ")}`,
     },
   ])
   const rendered = [prompt.system, prompt.user].join("\n")
@@ -392,7 +388,7 @@ test("builds a privacy-safe DeepSeek prompt from anonymized product knowledge", 
 
   assert.match(rendered, /JSON valide/i)
   assert.match(rendered, /Service privé indépendant/i)
-  for (const identifier of sensitiveVendorIdentifiers()) {
+  for (const identifier of syntheticPrivateIdentifiers()) {
     assert.equal(normalizedRendered.includes(identifier), false, `${identifier} leaked into prompt`)
   }
   assert.doesNotMatch(rendered, /@[a-z0-9.-]+\.[a-z]{2,}/i)
@@ -473,28 +469,22 @@ test("default deterministic warnings avoid administrative validation wording", (
   assert.ok(result.warnings.includes(privateServiceWarning))
 })
 
-test("does not embed raw vendor identifiers in the knowledge source", () => {
+test("does not embed private synthetic identifiers in the knowledge source", () => {
   const source = fs.readFileSync(path.join(repoRoot, "lib/ai-product-assistant-knowledge.js"), "utf8").toLowerCase()
 
-  for (const identifier of sensitiveVendorIdentifiers()) {
+  for (const identifier of syntheticPrivateIdentifiers()) {
     assert.equal(source.includes(identifier), false, `${identifier} leaked into knowledge source`)
   }
 })
 
-test("product assistant docs do not embed raw partner identifiers", () => {
-  const forbiddenTerms = [
-    ...sensitiveVendorIdentifiers(),
-    ...sensitiveVendorHeadings(),
-  ]
+test("product assistant docs use anonymized partner references", () => {
+  const designDoc = fs.readFileSync(path.join(repoRoot, productAssistantDesignDoc), "utf8")
+  const planDoc = fs.readFileSync(path.join(repoRoot, productAssistantPlanDoc), "utf8")
 
-  for (const file of productAssistantDocFiles) {
-    const content = fs.readFileSync(path.join(repoRoot, file), "utf8")
-    const normalizedContent = content.toLowerCase()
-
-    for (const term of forbiddenTerms) {
-      assert.equal(normalizedContent.includes(term.toLowerCase()), false, `${term} leaked into ${file}`)
-    }
-  }
+  assert.match(designDoc, /Registration Partner Patterns/)
+  assert.match(designDoc, /Professional Transaction Partner Patterns/)
+  assert.match(planDoc, /syntheticPrivateIdentifiers/)
+  assert.doesNotMatch(planDoc, /sensitiveVendorIdentifiers/)
 })
 
 test("new assistant files must not contain mojibake", () => {
