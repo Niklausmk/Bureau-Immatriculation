@@ -716,3 +716,27 @@ test("DeepSeek client downgrades low-confidence product output to contact", asyn
   assert.equal(result.result.confidence, "low")
   assert.equal(result.result.cta.url, "/contact")
 })
+
+test("layout mounts assistant and keeps mobile sticky CTA", () => {
+  const layout = fs.readFileSync(path.join(repoRoot, "app/layout.tsx"), "utf8")
+
+  assert.match(layout, /ProductAssistantWidget/)
+  assert.match(layout, /MobileStickyCta/)
+  assert.doesNotMatch(layout, /<WhatsAppButton\s*\/>/)
+})
+
+test("widget preserves CTA coexistence labels and mobile offset", () => {
+  const widget = fs.readFileSync(path.join(repoRoot, "components/product-assistant-widget.tsx"), "utf8")
+
+  assert.match(widget, /Assistant IA/)
+  assert.match(widget, /Être rappelé/)
+  assert.match(widget, /WhatsApp/)
+  assert.match(widget, /Expliquez votre besoin/)
+  assert.match(widget, /bottom-\[calc\(5rem\+env\(safe-area-inset-bottom\)\)\]/)
+  assert.match(widget, /product_assistant_open/)
+  assert.match(widget, /product_assistant_minimize/)
+  assert.match(widget, /product_assistant_message_sent/)
+  assert.match(widget, /product_assistant_recommendation_click/)
+  assert.match(widget, /product_assistant_whatsapp_click/)
+  assert.equal(containsMojibake(widget), false)
+})

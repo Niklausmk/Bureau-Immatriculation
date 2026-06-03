@@ -10,7 +10,7 @@ import { OrderFormProvider } from "@/components/order-form-provider"
 import { Toaster } from "@/components/ui/toaster"
 import { CallbackProvider } from "@/components/callback-provider"
 import { MobileStickyCta } from "@/components/mobile-sticky-cta"
-import { WhatsAppButton } from "@/components/whatsapp-button"
+import { ProductAssistantWidget } from "@/components/product-assistant-widget"
 import { companyConfig } from "@/lib/config/company"
 import { ClientErrorReporter } from "@/components/client-error-reporter"
 
@@ -134,7 +134,7 @@ export default function RootLayout({
             </Suspense>
             <Analytics />
             <MobileStickyCta />
-            <WhatsAppButton />
+            <ProductAssistantWidget />
             <ClientErrorReporter />
             <Toaster />
           </CallbackProvider>
