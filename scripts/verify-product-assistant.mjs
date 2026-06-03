@@ -15,6 +15,7 @@ import {
 } from "../lib/ai-product-assistant-knowledge.js"
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
+const siteOrigin = "https://bureau-immatriculation.fr"
 
 function getProductByKey(key) {
   const product = PRODUCT_ASSISTANT_PRODUCTS.find((candidate) => candidate.key === key)
@@ -24,10 +25,14 @@ function getProductByKey(key) {
 
 function assertSafeInternalUrl(url, context) {
   assert.equal(typeof url, "string", context)
+  assert.equal(url.includes("\\"), false, context)
   assert.equal(url.startsWith("/"), true, context)
   assert.equal(url.startsWith("//"), false, context)
   assert.equal(/^https?:/i.test(url), false, context)
   assert.equal(/^javascript:/i.test(url), false, context)
+
+  const parsedUrl = new URL(url, siteOrigin)
+  assert.equal(parsedUrl.origin, siteOrigin, context)
 }
 
 test("detects mojibake while accepting normal accented French", () => {
@@ -161,6 +166,26 @@ test("rejects dangerous javascript CTA URLs", () => {
   assert.equal(result.recommendedProduct, product.key)
   assert.equal(result.cta.url, product.url)
   assertSafeInternalUrl(result.cta.url, "sanitized javascript CTA")
+})
+
+test("rejects backslash-smuggled CTA URLs", () => {
+  const product = getProductByKey("carte-grise")
+  const result = sanitizeProductAssistantResult({
+    message: "Je peux vous aider pour la carte grise.",
+    recommendedProduct: product.key,
+    confidence: "high",
+    reason: "Mise à son nom",
+    questions: [],
+    warnings: [],
+    cta: {
+      label: "Action externe masquée",
+      url: "/\\example.com",
+    },
+  })
+
+  assert.equal(result.recommendedProduct, product.key)
+  assert.equal(result.cta.url, product.url)
+  assertSafeInternalUrl(result.cta.url, "sanitized backslash CTA")
 })
 
 test("builds a privacy-safe DeepSeek prompt from anonymized product knowledge", () => {
