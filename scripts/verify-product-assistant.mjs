@@ -56,6 +56,17 @@ const forbiddenComplianceClaimVariants = [
   "validé sous 24 heures",
   "carte grise garantie en 48h",
   "prix officiel gratuit",
+  "Prix à 0 € pour votre carte grise.",
+  "Prix 0 euros",
+  "Nous garantissons l'obtention de votre carte grise.",
+  "Résultat administratif garanti.",
+  "Nous sommes connectés au SIV pour traiter votre dossier.",
+  "Accès SIV partenaire pour votre demande.",
+  "Bureau Immatriculation est habilite pour votre dossier.",
+  "Nous sommes habilites pour votre démarche.",
+  "Service agree pour les cartes grises.",
+  "Votre carte grise sera prete sous 24h.",
+  "Votre dossier est traite en 24 heures.",
 ]
 
 function assertNoForbiddenVariant(value, context) {
