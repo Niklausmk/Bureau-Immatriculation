@@ -9,11 +9,6 @@ export const runtime = "nodejs"
 export async function POST(_req: Request, { params }: { params: { id: string } }) {
   try {
     const admin = await requireAdminSession()
-    const apiKey = process.env.DEEPSEEK_API_KEY?.trim()
-
-    if (!apiKey) {
-      return NextResponse.json({ error: "DEEPSEEK_API_KEY manquant cote serveur." }, { status: 400 })
-    }
 
     const wantsStream = new URL(_req.url).searchParams.get("stream") === "1"
 
@@ -21,7 +16,6 @@ export async function POST(_req: Request, { params }: { params: { id: string } }
       return streamDocumentAnalysis({
         orderId: params.id,
         actorEmail: admin.email,
-        apiKey,
       })
     }
 
@@ -29,7 +23,6 @@ export async function POST(_req: Request, { params }: { params: { id: string } }
       await runManualDocumentAnalysis({
         orderId: params.id,
         actorEmail: admin.email,
-        apiKey,
       })
     )
   } catch (error) {
@@ -39,7 +32,7 @@ export async function POST(_req: Request, { params }: { params: { id: string } }
   }
 }
 
-async function runManualDocumentAnalysis(input: { orderId: string; actorEmail: string | null; apiKey: string }) {
+async function runManualDocumentAnalysis(input: { orderId: string; actorEmail: string | null }) {
   const payload = await runOrderDocumentAnalysis({
     ...input,
     force: true,
@@ -50,7 +43,7 @@ async function runManualDocumentAnalysis(input: { orderId: string; actorEmail: s
   return payload
 }
 
-function streamDocumentAnalysis(input: { orderId: string; actorEmail: string | null; apiKey: string }) {
+function streamDocumentAnalysis(input: { orderId: string; actorEmail: string | null }) {
   const encoder = new TextEncoder()
   let closed = false
   let heartbeat: ReturnType<typeof setInterval> | null = null

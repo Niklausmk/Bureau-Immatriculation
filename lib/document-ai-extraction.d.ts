@@ -26,10 +26,44 @@ export type DocumentAnalysisResult = {
   buyer: {
     name: ExtractionField<string>
     fullAddress: ExtractionField<string>
+    /** New-owner personal details from the piece d'identite (Mistral path only). */
+    dateOfBirth?: ExtractionField<string>
+    birthPlace?: ExtractionField<string>
+    sexe?: ExtractionField<string>
+  }
+  /**
+   * Current titulaire / seller (cedant). Sourced from the carte grise or the
+   * seller side of a cession. Optional: only populated by the Mistral extractor.
+   * Distinct from `buyer`, which is the NEW owner (from ID + justificatif domicile).
+   */
+  seller?: {
+    name: ExtractionField<string>
+    fullAddress: ExtractionField<string>
   }
   vehicle: {
     vin: ExtractionField<string>
     registration: ExtractionField<string>
+  }
+  /**
+   * Richer vehicle identity block, keyed to the carte grise field codes, used to
+   * pre-fill the CERFA forms (13750 / 13757). Optional: only populated by the
+   * Mistral extractor; absent on the legacy DeepSeek path.
+   */
+  vehicleDetails?: {
+    marque: ExtractionField<string>                 // D.1
+    denominationCommerciale: ExtractionField<string> // D.3
+    typeVarianteVersion: ExtractionField<string>     // D.2
+    genreNational: ExtractionField<string>           // J.1
+    couleur: ExtractionField<string>
+    firstRegistrationDate: ExtractionField<string>   // B
+    dateCertificatActuel?: ExtractionField<string>   // I (date du certificat actuel)
+    numeroFormule?: ExtractionField<string>          // N° de formule du certificat
+    energie: ExtractionField<string>                 // P.3
+    puissanceFiscale: ExtractionField<string>        // P.6
+  }
+  /** Transaction info (purchase). Optional: Mistral path only. */
+  transaction?: {
+    dateAchat: ExtractionField<string>
   }
   controleTechnique: {
     controlDate: ExtractionField<string>

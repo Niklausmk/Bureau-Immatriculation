@@ -1,6 +1,7 @@
 import crypto from "node:crypto"
 
 import { requestDeepSeekDocumentAnalysis } from "@/lib/deepseek-document-analysis"
+import { requestMistralDocumentAnalysis } from "@/lib/mistral-document-extraction"
 import { ensureSchema, getPool } from "@/lib/db"
 import {
   applyDocumentAnalysisHints,
@@ -10,6 +11,39 @@ import {
 } from "@/lib/document-ai-extraction"
 import { extractTextFromStoredDocuments } from "@/lib/document-text-extraction"
 import { readStoredFile } from "@/lib/storage"
+
+export type ExtractionProvider = "mistral" | "deepseek"
+
+/**
+ * Resolve which document-extraction provider to use. Controlled by
+ * DOCUMENT_EXTRACTION_PROVIDER ("mistral" | "deepseek"); otherwise defaults to
+ * Mistral when MISTRAL_API_KEY is set, else the legacy DeepSeek/Tesseract path.
+ * This is the cost/quality escape hatch: flip the env var to revert instantly.
+ */
+export function getConfiguredExtractionProvider(): ExtractionProvider {
+  const explicit = process.env.DOCUMENT_EXTRACTION_PROVIDER?.trim().toLowerCase()
+  if (explicit === "mistral" || explicit === "deepseek") return explicit
+  if (process.env.MISTRAL_API_KEY?.trim()) return "mistral"
+  return "deepseek"
+}
+
+function getExtractionApiKey(provider: ExtractionProvider): string | undefined {
+  return provider === "mistral"
+    ? process.env.MISTRAL_API_KEY?.trim()
+    : process.env.DEEPSEEK_API_KEY?.trim()
+}
+
+function extractionApiKeyEnvName(provider: ExtractionProvider): string {
+  return provider === "mistral" ? "MISTRAL_API_KEY" : "DEEPSEEK_API_KEY"
+}
+
+/** Shared shape of an extracted text document (DeepSeek/Tesseract and Mistral paths). */
+type ExtractedAnalysisText = {
+  documentId: string
+  label: string
+  originalName: string | null
+  text: string
+}
 
 type OrderRow = {
   id: string
@@ -187,7 +221,7 @@ export async function processDueOrderDocumentAnalysisJobs(
 export async function runOrderDocumentAnalysis({
   orderId,
   actorEmail,
-  apiKey = process.env.DEEPSEEK_API_KEY?.trim(),
+  apiKey,
   force = true,
   requirePaid = false,
   referenceDateIso = new Date().toISOString().slice(0, 10),
@@ -236,35 +270,83 @@ export async function runOrderDocumentAnalysis({
     }
   }
 
+  const provider = getConfiguredExtractionProvider()
+  const resolvedApiKey = apiKey?.trim() || getExtractionApiKey(provider)
+
   await markDocumentAnalysisStarted(pool, orderId)
 
   try {
-    if (!apiKey) {
-      throw withStatus(new Error("DEEPSEEK_API_KEY manquant cote serveur."), 400)
+    // Inside the try (after markStarted) so a missing key is recorded by
+    // markDocumentAnalysisFailed with attempt/backoff bookkeeping, keeping the
+    // cron retry self-limiting instead of hot-looping on a server misconfig.
+    if (!resolvedApiKey) {
+      throw withStatus(new Error(`${extractionApiKeyEnvName(provider)} manquant cote serveur.`), 400)
     }
 
     if (!documents.length) {
       throw withStatus(new Error("Aucun document a analyser pour cette commande."), 404)
     }
 
-    const candidateDocuments = selectDocumentAnalysisCandidates(documents)
-    const readableDocuments = await Promise.all(candidateDocuments.map(readDocumentForAnalysis))
-    const extraction = await extractTextFromStoredDocuments(readableDocuments, { maxPdfOcrPages: 2 })
+    let extractionDocuments: ExtractedAnalysisText[]
+    let analysisResult: DocumentAnalysisResult
+    let analysisModel: string
+    let analysisUsage: unknown
+    let promptDocuments: unknown
+    let baseWarnings: string[]
 
-    if (!extraction.documents.length) {
-      throw withStatus(new Error("Aucun texte exploitable n'a ete extrait des documents."), 422)
+    if (provider === "mistral") {
+      // Analyze ALL documents: the carte grise carries the vehicle identity block
+      // (D.1/D.2/D.3/J.1) required for CERFA autofill, and it is excluded by the
+      // legacy candidate filter used only on the DeepSeek/Tesseract path below.
+      const readableDocuments = await Promise.all(documents.map(readDocumentForAnalysis))
+      const mistral = await requestMistralDocumentAnalysis({
+        orderId,
+        documents: readableDocuments,
+        apiKey: resolvedApiKey,
+        referenceDateIso,
+      })
+      extractionDocuments = mistral.textDocuments
+      if (!extractionDocuments.length) {
+        throw withStatus(new Error("Aucun texte exploitable n'a ete extrait des documents."), 422)
+      }
+      analysisResult = mistral.result
+      analysisModel = mistral.model
+      analysisUsage = mistral.usage
+      promptDocuments = mistral.promptDocuments
+      baseWarnings = mistral.warnings
+    } else {
+      const candidateDocuments = selectDocumentAnalysisCandidates(documents)
+      const readableDocuments = await Promise.all(candidateDocuments.map(readDocumentForAnalysis))
+      const extraction = await extractTextFromStoredDocuments(readableDocuments, { maxPdfOcrPages: 2 })
+      if (!extraction.documents.length) {
+        throw withStatus(new Error("Aucun texte exploitable n'a ete extrait des documents."), 422)
+      }
+      const analysis = await requestDeepSeekDocumentAnalysis({
+        orderId,
+        documents: extraction.documents,
+        apiKey: resolvedApiKey,
+        referenceDateIso,
+      })
+      extractionDocuments = extraction.documents
+      analysisResult = analysis.result
+      analysisModel = analysis.model
+      analysisUsage = analysis.usage
+      promptDocuments = analysis.promptDocuments
+      baseWarnings = extraction.warnings
     }
 
-    const analysis = await requestDeepSeekDocumentAnalysis({
-      orderId,
-      documents: extraction.documents,
-      apiKey,
-      referenceDateIso,
-    })
-    const hintedResult = applyDocumentAnalysisHints(analysis.result, extraction.documents, { referenceDateIso })
+    // applyDocumentAnalysisHints rebuilds a FIXED-shape result (CT-date OCR hint,
+    // isLessThanSixMonthsOld, checklist, customer email) and drops the richer
+    // branches. Start from the full extraction result so vehicleDetails, seller,
+    // transaction and the buyer extras survive, then overlay the recomputed parts.
+    const hintedResult = applyDocumentAnalysisHints(analysisResult, extractionDocuments, { referenceDateIso })
     const result: DocumentAnalysisResult = {
-      ...hintedResult,
-      warnings: [...extraction.warnings, ...hintedResult.warnings],
+      ...analysisResult,
+      controleTechnique: hintedResult.controleTechnique,
+      documentPresence: hintedResult.documentPresence,
+      checklist: hintedResult.checklist,
+      customerEmailDraft: hintedResult.customerEmailDraft,
+      warnings: Array.from(new Set([...baseWarnings, ...hintedResult.warnings])),
     }
     const combinedWarnings = result.warnings
     const extractionId = crypto.randomUUID()
@@ -277,10 +359,10 @@ export async function runOrderDocumentAnalysis({
         extractionId,
         orderId,
         JSON.stringify(result),
-        JSON.stringify(analysis.promptDocuments),
+        JSON.stringify(promptDocuments),
         JSON.stringify(combinedWarnings),
-        analysis.model,
-        analysis.usage ? JSON.stringify(analysis.usage) : null,
+        analysisModel,
+        analysisUsage ? JSON.stringify(analysisUsage) : null,
         actorEmail,
       ],
     )
@@ -297,7 +379,8 @@ export async function runOrderDocumentAnalysis({
         formatDocumentAnalysisActivityMessage(result),
         JSON.stringify({
           extractionId,
-          model: analysis.model,
+          provider,
+          model: analysisModel,
           warnings: combinedWarnings,
           checklistStatus: result.checklist?.status || null,
         }),
