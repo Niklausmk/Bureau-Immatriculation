@@ -1,14 +1,11 @@
 /**
- * Demo: fill both CERFAs from a sample order + the real VW Golf extraction,
- * then stamp a signature. Outputs to ~/Downloads for visual verification.
+ * Demo: fill both CERFAs from a sample order + the real VW Golf extraction, then
+ * stamp a signature using the production helpers. Outputs to the OS temp dir.
  */
-import sharp from "sharp"
 import os from "node:os"
 import path from "node:path"
 import { readFileSync, writeFileSync, existsSync } from "node:fs"
 import { PDFDocument } from "pdf-lib"
-
-const OUT_DIR = os.tmpdir()
 
 import {
   buildCerfaContext,
@@ -17,8 +14,10 @@ import {
   CERFA_TEMPLATES,
 } from "../lib/cerfa/field-maps.js"
 import { fillPdfForm } from "../lib/cerfa/fill.js"
+import { makeTransparentSignature, stampSignatureOnPdf, SIGNATURE_PLACEMENTS } from "../lib/cerfa/signature.js"
 
 const templatesDir = new URL("../lib/cerfa/templates/", import.meta.url)
+const OUT_DIR = os.tmpdir()
 
 // Customer-entered order data (reliable person info) — the new titulaire.
 const order = {
@@ -32,9 +31,8 @@ const order = {
   service_type: "CPI WW / véhicule importé",
 }
 
-// Extraction as produced by Mistral from the real docs. Vehicle + transaction +
-// dates are exactly what the live run returned; buyer DOB/birthplace/sexe are the
-// CNI values (the CNI is the real signature/identity source in production).
+// Extraction as produced by Mistral from the real docs (vehicle + dates exactly as
+// the live run returned; buyer DOB/birthplace/sexe are the CNI values).
 const extraction = {
   buyer: {
     name: { value: "Jean Paul DUPONT" },
@@ -60,40 +58,24 @@ const extraction = {
 const company = { legalName: "Bureau Immatriculation", siret: "", legalAddress: { city: "Reims" } }
 const ctx = buildCerfaContext({ order, extraction, company, today: new Date("2026-06-25T12:00:00Z") })
 
-// --- Prepare a transparent signature (from the OCR-extracted region) ---------
-async function transparentSignature() {
-  const src = "/tmp/idimg-3-p0-0.png"
-  if (!existsSync(src)) return null
-  const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
-  for (let i = 0; i < info.width * info.height; i++) {
-    const o = i * 4
-    if (data[o] > 175 && data[o + 1] > 175 && data[o + 2] > 175) data[o + 3] = 0
-  }
-  return sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).trim().png().toBuffer()
-}
-const sigPng = await transparentSignature()
+// A signature region previously extracted from an ID via Mistral OCR (if present).
+const SIG_SRC = "/tmp/idimg-3-p0-0.png"
+const sigPng = existsSync(SIG_SRC) ? await makeTransparentSignature(readFileSync(SIG_SRC)) : null
 
 const jobs = [
-  { key: "mandat", template: CERFA_TEMPLATES.mandat, fields: buildMandatFields(ctx), out: "MANDAT-DUPONT-rempli.pdf", sig: { x: 430, y: 105, w: 115 } },
-  { key: "demande", template: CERFA_TEMPLATES.demandeImmatriculation, fields: buildDemandeImmatFields(ctx), out: "DEMANDE-IMMAT-DUPONT-rempli.pdf", sig: { x: 56, y: 58, w: 85 } },
+  { kind: "cerfa_mandat", template: CERFA_TEMPLATES.mandat, fields: buildMandatFields(ctx), out: "MANDAT-DUPONT-rempli.pdf" },
+  { kind: "cerfa_demande_immat", template: CERFA_TEMPLATES.demandeImmatriculation, fields: buildDemandeImmatFields(ctx), out: "DEMANDE-IMMAT-DUPONT-rempli.pdf" },
 ]
 
 for (const job of jobs) {
   const templateBytes = readFileSync(new URL(job.template, templatesDir))
   const { bytes, warnings, filled } = await fillPdfForm(templateBytes, job.fields)
 
-  // Stamp the signature image into the signature box.
   let outBytes = bytes
-  if (sigPng) {
-    const pdf = await PDFDocument.load(bytes, { ignoreEncryption: true })
-    const png = await pdf.embedPng(sigPng)
-    const h = job.sig.w * (png.height / png.width)
-    pdf.getPages()[0].drawImage(png, { x: job.sig.x, y: job.sig.y, width: job.sig.w, height: h })
-    outBytes = await pdf.save()
-  }
+  if (sigPng) outBytes = await stampSignatureOnPdf(bytes, sigPng, SIGNATURE_PLACEMENTS[job.kind])
 
   writeFileSync(path.join(OUT_DIR, job.out), outBytes)
-  console.log(`[${job.key}] filled ${filled}/${job.fields.length} -> ${path.join(OUT_DIR, job.out)}`)
+  console.log(`[${job.kind}] filled ${filled}/${job.fields.length} -> ${path.join(OUT_DIR, job.out)}`)
   for (const w of warnings) console.log(`   ! ${w}`)
 }
 

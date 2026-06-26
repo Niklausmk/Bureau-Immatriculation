@@ -7,6 +7,7 @@ import { PDFDocument } from "pdf-lib"
 import { insertOrderActivity } from "@/lib/admin-server"
 import { buildCerfaContext, buildDemandeImmatFields, buildMandatFields, CERFA_TEMPLATES } from "@/lib/cerfa/field-maps"
 import { fillPdfForm } from "@/lib/cerfa/fill"
+import { extractSignatureFromDocuments, SIGNATURE_PLACEMENTS, stampSignatureOnPdf } from "@/lib/cerfa/signature"
 import { companyConfig } from "@/lib/config/company"
 import { getPool } from "@/lib/db"
 import type { DocumentAnalysisResult } from "@/lib/document-ai-extraction"
@@ -111,6 +112,63 @@ async function getLatestExtraction(orderId: string): Promise<DocumentAnalysisRes
   return rows[0]?.result || null
 }
 
+const signatureRelativePath = (orderId: string) => path.join(orderId, "generated", "client-signature.png")
+
+type SignatureDocRow = {
+  id: string
+  doc_label: string | null
+  original_name: string | null
+  mime_type: string | null
+  file_path: string | null
+  file_bytes: Buffer | null
+}
+
+async function loadReadableDocuments(orderId: string) {
+  const pool = getPool()
+  const { rows } = await pool.query<SignatureDocRow>(
+    `SELECT id, doc_label, original_name, mime_type, file_path, file_bytes
+     FROM order_documents
+     WHERE order_id = $1 AND (original_name IS NOT NULL OR file_bytes IS NOT NULL OR file_path IS NOT NULL)
+     ORDER BY uploaded_at ASC`,
+    [orderId]
+  )
+  return Promise.all(
+    rows.map(async (row) => {
+      let data: Buffer | null = null
+      if (row.file_path) {
+        try {
+          data = await readStoredFile(row.file_path)
+        } catch {
+          data = null
+        }
+      }
+      if (!data && row.file_bytes) data = Buffer.from(row.file_bytes)
+      return { id: row.id, doc_label: row.doc_label, original_name: row.original_name, mime_type: row.mime_type, data }
+    })
+  )
+}
+
+/**
+ * The titulaire's signature, sourced from the pièce d'identité and cached as a
+ * transparent PNG so regenerations reuse it without re-OCR-ing.
+ */
+async function prepareClientSignature(orderId: string): Promise<{ png: Buffer | null; warnings: string[] }> {
+  try {
+    const cached = await readStoredFile(signatureRelativePath(orderId))
+    if (cached?.length) return { png: cached, warnings: [] }
+  } catch {
+    // not cached yet
+  }
+
+  const apiKey = process.env.MISTRAL_API_KEY?.trim()
+  const documents = await loadReadableDocuments(orderId)
+  const result = await extractSignatureFromDocuments({ documents, apiKey })
+  if (result.png) {
+    await writeStoredFile(signatureRelativePath(orderId), result.png)
+  }
+  return { png: result.png, warnings: result.warnings }
+}
+
 /**
  * Generate (or reuse) the pre-filled CERFA 13750 + 13757 for a paid order from the
  * order row (person) + the latest AI extraction (vehicle). Stored in
@@ -139,16 +197,28 @@ export async function prepareOrderCerfaForms(
   }
 
   const ctx = buildCerfaContext({ order, extraction, company: companyConfig as unknown as Record<string, unknown> })
-  const warnings: string[] = []
+  const signature = await prepareClientSignature(orderId)
+  const warnings: string[] = [...signature.warnings]
   const forms: CerfaFormRow[] = []
 
   for (const form of CERFA_FORMS) {
     const templateBytes = await readFile(path.join(templatesDir(), form.template))
     const filled = await fillPdfForm(templateBytes, form.build(ctx))
-    const pageCount = (await PDFDocument.load(filled.bytes, { ignoreEncryption: true })).getPageCount()
+
+    let bytes: Buffer = filled.bytes
+    const placement = SIGNATURE_PLACEMENTS[form.kind]
+    if (signature.png && placement) {
+      try {
+        bytes = await stampSignatureOnPdf(bytes, signature.png, placement)
+      } catch (error) {
+        warnings.push(`Signature non apposee sur ${form.kind} (${error instanceof Error ? error.message : "erreur"}).`)
+      }
+    }
+
+    const pageCount = (await PDFDocument.load(bytes, { ignoreEncryption: true })).getPageCount()
     const filename = buildCerfaFilename(order, form.filenameLabel)
     const relativePath = path.join(orderId, "generated", filename)
-    await writeStoredFile(relativePath, filled.bytes)
+    await writeStoredFile(relativePath, bytes)
 
     const { rows } = await pool.query<CerfaFormRow>(
       `INSERT INTO order_generated_documents
@@ -164,7 +234,7 @@ export async function prepareOrderCerfaForms(
          warnings = EXCLUDED.warnings,
          generated_at = NOW()
        RETURNING id, order_id, kind, filename, file_path, mime_type, page_count, size_bytes, warnings, generated_at`,
-      [crypto.randomUUID(), orderId, form.kind, filename, relativePath, pageCount, filled.bytes.length, JSON.stringify(filled.warnings)]
+      [crypto.randomUUID(), orderId, form.kind, filename, relativePath, pageCount, bytes.length, JSON.stringify(filled.warnings)]
     )
     forms.push(rows[0])
     warnings.push(...filled.warnings)
