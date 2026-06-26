@@ -19,6 +19,7 @@ import {
 import { requireAdminSession } from "@/lib/admin-server"
 import { ensureSchema, getPool } from "@/lib/db"
 import type { DocumentAnalysisResult } from "@/lib/document-ai-extraction"
+import { getPreparedOrderCerfaForms } from "@/lib/cerfa/generate"
 import { getPreparedGroupedPdf, type GroupedPdfRow } from "@/lib/order-grouped-pdf"
 import { getPartnerDossierEmailTarget, getPartnerDossierRecipients } from "@/lib/partner-dossier"
 
@@ -141,6 +142,16 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
         created_by: documentAnalyses[0].created_by,
       }
     : null
+  const cerfaForms =
+    order.payment_status === "paid" && documentAnalyses[0] ? await getPreparedOrderCerfaForms(params.id) : []
+  const cerfaFormsForClient = cerfaForms.map((form) => ({
+    kind: form.kind,
+    filename: form.filename,
+    page_count: form.page_count,
+    size_bytes: form.size_bytes,
+    generated_at: form.generated_at.toISOString(),
+    warnings: form.warnings || [],
+  }))
   const documentAnalysisUi = getDocumentAnalysisUiState({
     paymentStatus: order.payment_status,
     documentCount: docs.length,
@@ -196,6 +207,7 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
           documents={docs}
           activity={activity}
           groupedPdf={groupedPdfForClient}
+          cerfaForms={cerfaFormsForClient}
           latestDocumentAnalysis={latestDocumentAnalysis}
           partnerTarget={partnerTarget}
           partnerRecipients={partnerRecipients}

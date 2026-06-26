@@ -146,6 +146,7 @@ export function AdminOrderDetailWorkspace({
   documents,
   activity,
   groupedPdf,
+  cerfaForms,
   latestDocumentAnalysis,
   partnerTarget,
   partnerRecipients,
@@ -154,6 +155,14 @@ export function AdminOrderDetailWorkspace({
   documents: OrderWorkspaceDocument[]
   activity: OrderWorkspaceActivity[]
   groupedPdf: OrderWorkspaceGroupedPdf
+  cerfaForms: Array<{
+    kind: string
+    filename: string
+    page_count: number
+    size_bytes: number
+    generated_at: string
+    warnings: string[]
+  }>
   latestDocumentAnalysis: OrderWorkspaceDocumentAnalysis
   partnerTarget: PartnerTarget
   partnerRecipients: PartnerRecipient[]
@@ -187,6 +196,7 @@ export function AdminOrderDetailWorkspace({
   const [sendingPartnerDossier, setSendingPartnerDossier] = useState(false)
   const [sendingTaxPaymentEmail, setSendingTaxPaymentEmail] = useState(false)
   const [analyzingDocuments, setAnalyzingDocuments] = useState(false)
+  const [generatingCerfa, setGeneratingCerfa] = useState(false)
   const [selectedPartnerRecipientKey, setSelectedPartnerRecipientKey] = useState(partnerTarget.key)
   const selectedPartnerRecipient =
     partnerRecipients.find((recipient) => recipient.key === selectedPartnerRecipientKey) || partnerRecipients[0] || partnerTarget
@@ -415,6 +425,39 @@ export function AdminOrderDetailWorkspace({
       })
     } finally {
       setAnalyzingDocuments(false)
+    }
+  }
+
+  async function handleGenerateCerfa() {
+    setGeneratingCerfa(true)
+
+    try {
+      const response = await fetch(`/api/admin/orders/${order.id}/cerfa`, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+      })
+      const json = await response.json().catch(() => ({}))
+
+      if (!response.ok) {
+        throw new Error(json?.error || "Generation des CERFA impossible.")
+      }
+
+      const warningCount = Array.isArray(json?.warnings) ? json.warnings.length : 0
+      toast({
+        title: "CERFA pre-remplis generes",
+        description: warningCount
+          ? `${warningCount} champ(s) a verifier. Relisez les formulaires avant envoi.`
+          : "Relisez les formulaires avant envoi au partenaire.",
+      })
+      await refreshView()
+    } catch (error) {
+      toast({
+        title: "Generation impossible",
+        description: error instanceof Error ? error.message : "Veuillez reessayer.",
+        variant: "destructive",
+      })
+    } finally {
+      setGeneratingCerfa(false)
     }
   }
 
@@ -800,6 +843,50 @@ export function AdminOrderDetailWorkspace({
             ) : order.payment_status === "paid" && documents.length > 0 ? (
               <div className="mb-4 rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3 text-sm text-amber-950">
                 PDF regroupé non disponible pour le moment. Le ZIP reste disponible.
+              </div>
+            ) : null}
+            {order.payment_status === "paid" ? (
+              <div className="mb-4 rounded-2xl border border-slate-200 bg-white px-4 py-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">CERFA pré-remplis (à vérifier)</p>
+                    <p className="text-xs text-slate-500">
+                      Demande d'immatriculation (13750) et mandat (13757), remplis depuis la commande et l'analyse IA. Formulaires éditables.
+                    </p>
+                  </div>
+                  <Button
+                    onClick={handleGenerateCerfa}
+                    disabled={generatingCerfa || isRefreshing || !latestDocumentAnalysis}
+                    variant="outline"
+                    className="shrink-0"
+                  >
+                    {generatingCerfa ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
+                    {cerfaForms.length ? "Régénérer les CERFA" : "Générer les CERFA"}
+                  </Button>
+                </div>
+                {!latestDocumentAnalysis ? (
+                  <p className="mt-3 text-xs text-amber-700">
+                    Lancez d'abord l'analyse IA des documents pour pré-remplir les CERFA.
+                  </p>
+                ) : null}
+                {cerfaForms.length ? (
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {cerfaForms.map((form) => (
+                      <Button key={form.kind} asChild variant="outline" size="sm" className="shrink-0">
+                        <a href={`/api/admin/orders/${order.id}/cerfa?kind=${form.kind === "cerfa_mandat" ? "mandat" : "demande"}`}>
+                          <Download className="h-4 w-4" />
+                          {form.kind === "cerfa_mandat" ? "Mandat 13757" : "Demande 13750"}
+                        </a>
+                      </Button>
+                    ))}
+                    <span className="text-xs text-slate-400">Généré le {formatAdminDate(cerfaForms[0].generated_at)}</span>
+                  </div>
+                ) : null}
+                {cerfaForms.some((form) => (form.warnings || []).length) ? (
+                  <p className="mt-2 text-xs text-amber-700">
+                    Certains champs n'ont pas pu être remplis automatiquement — vérifiez les formulaires avant envoi.
+                  </p>
+                ) : null}
               </div>
             ) : null}
             {documents.length === 0 ? (
