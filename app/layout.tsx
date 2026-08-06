@@ -74,13 +74,6 @@ export const metadata: Metadata = {
     },
   },
   manifest: "/manifest.json",
-  alternates: {
-    canonical: "https://bureau-immatriculation.fr",
-    languages: {
-      'fr-FR': 'https://bureau-immatriculation.fr',
-        'fr': 'https://bureau-immatriculation.fr',
-    },
-  },
 }
 
 export default function RootLayout({
@@ -91,9 +84,6 @@ export default function RootLayout({
   return (
     <html lang="fr">
       <head>
-        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-        <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-  
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

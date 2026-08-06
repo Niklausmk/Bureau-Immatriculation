@@ -11,7 +11,7 @@ import { companyConfig } from "@/lib/config/company"
 export const revalidate = 86400
 
 export const metadata: Metadata = {
-  title: "Prix carte grise par département | Bureau Immatriculation",
+  title: "Prix carte grise par département",
   description:
     "Consultez le prix du cheval fiscal par département pour estimer le coût régional de votre carte grise. Tableau clair et guide de calcul.",
   openGraph: {

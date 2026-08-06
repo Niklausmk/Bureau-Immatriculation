@@ -1,9 +1,15 @@
 import Link from "next/link"
+import type { Metadata } from "next"
 
 import { RetryPaymentButton } from "@/components/retry-payment-button"
 import { Button } from "@/components/ui/button"
 
 export const dynamic = "force-dynamic"
+
+export const metadata: Metadata = {
+  title: "Paiement annulé",
+  robots: { index: false, follow: false },
+}
 
 export default function PaymentCancelledPage({
   searchParams,

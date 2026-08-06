@@ -15,7 +15,7 @@ export function GET() {
       return [
         "  <url>",
         `    <loc>${escapeXml(entry.url)}</loc>`,
-        `    <lastmod>${entry.lastModified.toISOString()}</lastmod>`,
+        ...(entry.lastModified ? [`    <lastmod>${entry.lastModified.toISOString().slice(0, 10)}</lastmod>`] : []),
         `    <changefreq>${entry.changeFrequency}</changefreq>`,
         `    <priority>${entry.priority.toFixed(2)}</priority>`,
         "  </url>",

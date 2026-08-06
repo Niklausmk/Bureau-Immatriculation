@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { companyConfig, siteUrl } from "@/lib/config/company"
 
 export const metadata: Metadata = {
-  title: "Démarche qualité | Bureau Immatriculation",
+  title: "Démarche qualité",
   description:
     "Bureau Immatriculation présente sa démarche qualité : vérification des pièces, information tarifaire lisible et accompagnement à distance.",
   openGraph: {

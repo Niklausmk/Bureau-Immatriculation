@@ -3,10 +3,10 @@ export type RobotsConfig = {
     userAgent: string
     allow: string
     disallow: string[]
-    crawlDelay: number
+    crawlDelay?: number
   }>
   sitemap: string
-  host: string
+  host?: string
 }
 
 export function getRobotsConfig(): RobotsConfig {
@@ -15,23 +15,9 @@ export function getRobotsConfig(): RobotsConfig {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/admin/", "/private/"],
-        crawlDelay: 1,
+        disallow: ["/api/", "/admin/"],
       },
-      {
-        userAgent: "Googlebot",
-        allow: "/",
-        disallow: ["/api/", "/admin/", "/private/"],
-        crawlDelay: 0.5,
-      },
-      {
-        userAgent: "Bingbot",
-        allow: "/",
-        disallow: ["/api/", "/admin/", "/private/"],
-        crawlDelay: 1,
-      }
     ],
     sitemap: "https://bureau-immatriculation.fr/sitemap.xml",
-    host: "https://bureau-immatriculation.fr",
   }
 }

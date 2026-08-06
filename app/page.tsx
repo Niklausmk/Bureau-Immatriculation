@@ -8,7 +8,7 @@ import { trustpilotReviews } from "@/lib/trustpilot-reviews"
 export const revalidate = 60 * 60
 
 export const metadata: Metadata = {
-  title: "Carte grise en ligne | Bureau Immatriculation",
+  title: { absolute: "Carte grise en ligne | Bureau Immatriculation" },
   description:
     "Faites votre carte grise en ligne avec Bureau Immatriculation : changement de titulaire, duplicata, adresse, véhicule importé et CPI WW. Devis clair avant paiement.",
   alternates: {

@@ -10,12 +10,16 @@ export function GET() {
     for (const path of rule.disallow) {
       lines.push(`Disallow: ${path}`)
     }
-    lines.push(`Crawl-delay: ${rule.crawlDelay}`)
+    if (rule.crawlDelay !== undefined) {
+      lines.push(`Crawl-delay: ${rule.crawlDelay}`)
+    }
     lines.push("")
   }
 
   lines.push(`Sitemap: ${robots.sitemap}`)
-  lines.push(`Host: ${robots.host}`)
+  if (robots.host) {
+    lines.push(`Host: ${robots.host}`)
+  }
 
   return new Response(lines.join("\n"), {
     headers: {

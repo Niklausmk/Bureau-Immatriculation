@@ -3,7 +3,7 @@ import ContactClientPage from "./contact-client"
 import { companyConfig, siteUrl } from "@/lib/config/company"
 
 export const metadata: Metadata = {
-  title: "Contact | Bureau Immatriculation",
+  title: "Contact",
   description: `Contactez ${companyConfig.name} pour vos démarches de carte grise en ligne : ${companyConfig.phoneDisplay}, ${companyConfig.email}. Service privé indépendant.`,
   openGraph: {
     title: "Contact | Bureau Immatriculation",
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
         url: "/european-car-registration-office-professional.jpg",
         width: 1200,
         height: 630,
-        alt: "Contact Bureau Carte Grise Reims - Service client professionnel",
+        alt: "Contact Bureau Immatriculation - Service client professionnel",
       },
     ],
   },
