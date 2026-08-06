@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ExternalLink, ShieldChec
 
 import BreadcrumbSchema from "../../../components/breadcrumb-schema"
 import { Button } from "@/components/ui/button"
+import { Footer } from "@/components/footer"
 import { companyConfig, siteUrl } from "@/lib/config/company"
 import { getNewsArticle, publishedNewsArticles } from "@/lib/news-articles"
 
@@ -64,6 +65,10 @@ export default function NewsArticlePage({ params }: ArticlePageProps) {
   }
 
   const articleUrl = `${siteUrl}/actualites/${article.slug}`
+  const relatedArticles = [
+    ...publishedNewsArticles.filter((other) => other.slug !== article.slug && other.category === article.category),
+    ...publishedNewsArticles.filter((other) => other.slug !== article.slug && other.category !== article.category),
+  ].slice(0, 3)
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -211,7 +216,32 @@ export default function NewsArticlePage({ params }: ArticlePageProps) {
             </aside>
           </div>
         </section>
+
+        <section className="px-4 pb-14 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-5xl">
+            <h2 className="text-2xl font-black text-slate-950">À lire aussi</h2>
+            <div className="mt-5 grid gap-4 md:grid-cols-3">
+              {relatedArticles.map((related) => (
+                <Link
+                  key={related.slug}
+                  href={`/actualites/${related.slug}`}
+                  className="flex h-full flex-col justify-between rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-200 hover:bg-blue-50"
+                >
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-blue-800">{related.category}</p>
+                    <p className="mt-2 text-base font-bold leading-6 text-slate-950">{related.title}</p>
+                  </div>
+                  <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-blue-800">
+                    Lire l'article
+                    <ArrowRight className="h-4 w-4" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
       </main>
+      <Footer />
     </>
   )
 }

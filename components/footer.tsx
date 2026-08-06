@@ -12,7 +12,7 @@ export function Footer({ contactPhone, address }: { contactPhone?: string; addre
   return (
     <footer className="bg-slate-950 py-20 text-slate-100">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
           <div className="space-y-6">
             <div className="flex items-center gap-3">
               <div className="rounded-2xl bg-amber-300 p-3 text-slate-950">
@@ -38,7 +38,7 @@ export function Footer({ contactPhone, address }: { contactPhone?: string; addre
             <ul className="mt-6 space-y-3 text-sm text-slate-300">
               {[
                 ["/carte-grise", "Carte grise en ligne"],
-                ["/carte-grise", "Changement de titulaire"],
+                ["/immatriculation-temporaire", "Immatriculation temporaire"],
                 ["/permis-de-conduire", "Permis de conduire"],
                 ["/duplicata-carte-grise", "Duplicata de carte grise"],
                 ["/fiche-identification-vehicule", "FIV fiche d'identification"],
@@ -47,6 +47,7 @@ export function Footer({ contactPhone, address }: { contactPhone?: string; addre
                 ["/cpi-ww", "Certificat provisoire CPI WW"],
                 ["/carte-grise-finale-voiture-importee", "Carte grise définitive"],
                 ["/vehicules-importes", "Véhicules importés"],
+                ["/plaques-ww", "Plaques WW"],
               ].map(([href, label]) => (
                 <li key={`${href}-${label}`}>
                   <Link href={href} className="transition-colors hover:text-white">
@@ -68,6 +69,41 @@ export function Footer({ contactPhone, address }: { contactPhone?: string; addre
                 ["/conditions-generales-vente", "Conditions générales de vente"],
                 ["/politique-confidentialite", "Politique de confidentialité"],
                 ["/rgpd", "Protection des données"],
+              ].map(([href, label]) => (
+                <li key={href}>
+                  <Link href={href} className="transition-colors hover:text-white">
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-lg font-bold text-white">Villes</h3>
+            <ul className="mt-6 space-y-3 text-sm text-slate-300">
+              {[
+                ["/carte-grise-paris", "Carte grise Paris"],
+                ["/carte-grise-lyon", "Carte grise Lyon"],
+                ["/carte-grise-marseille", "Carte grise Marseille"],
+                ["/carte-grise-toulouse", "Carte grise Toulouse"],
+                ["/carte-grise-bordeaux", "Carte grise Bordeaux"],
+                ["/carte-grise-lille", "Carte grise Lille"],
+                ["/carte-grise", "Toutes les villes"],
+              ].map(([href, label]) => (
+                <li key={href}>
+                  <Link href={href} className="transition-colors hover:text-white">
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <h3 className="mt-8 text-lg font-bold text-white">Agences</h3>
+            <ul className="mt-6 space-y-3 text-sm text-slate-300">
+              {[
+                ["/reims", "Agence de Reims"],
+                ["/epernay", "Agence d'Épernay"],
+                ["/chalons-en-champagne", "Agence de Châlons-en-Champagne"],
               ].map(([href, label]) => (
                 <li key={href}>
                   <Link href={href} className="transition-colors hover:text-white">

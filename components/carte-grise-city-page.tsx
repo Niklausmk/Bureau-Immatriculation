@@ -1,6 +1,8 @@
+import Link from "next/link"
 import {
   Calculator,
   CheckCircle2,
+  ChevronRight,
   FileText,
   MapPin,
   MessageCircle,
@@ -21,6 +23,7 @@ import { TrustpilotSummary } from "@/components/trustpilot-reviews-section"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
+  buildCityCanonicalPath,
   buildCityPageFaqs,
   buildCityPageIntro,
   buildCityPageSchemas,
@@ -28,6 +31,7 @@ import {
   type CarteGriseCityPageConfig,
   getCityDisplayConfig,
   getCityFooterAddress,
+  getRelatedCityConfigs,
 } from "@/lib/carte-grise-city-page-config"
 import { companyConfig, isSivApprovalVerified } from "@/lib/config/company"
 
@@ -66,6 +70,7 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
   const display = getCityDisplayConfig(config)
   const faqs = buildCityPageFaqs(config)
   const schemas = buildCityPageSchemas(config)
+  const relatedCities = getRelatedCityConfigs(config)
   const cityFooterAddress = getCityFooterAddress(config)
   const simulatorAnchorId = `city-simulator-${config.slug}`
   const cityParams = { city: config.slug }
@@ -85,6 +90,30 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
         />
       ))}
+
+      <nav aria-label="Fil d'Ariane" className="bg-slate-50 px-4 py-3 text-sm text-slate-600">
+        <ol className="mx-auto flex max-w-7xl flex-wrap items-center gap-1">
+          <li>
+            <Link href="/" className="hover:text-blue-800 hover:underline">
+              Accueil
+            </Link>
+          </li>
+          <li aria-hidden="true">
+            <ChevronRight className="h-3.5 w-3.5" />
+          </li>
+          <li>
+            <Link href="/carte-grise" className="hover:text-blue-800 hover:underline">
+              Carte grise
+            </Link>
+          </li>
+          <li aria-hidden="true">
+            <ChevronRight className="h-3.5 w-3.5" />
+          </li>
+          <li aria-current="page" className="font-semibold text-slate-900">
+            Carte grise {display.city}
+          </li>
+        </ol>
+      </nav>
 
       <ConversionHero
         eyebrow={`Carte grise en ligne ${display.cityNameWithPreposition}`}
@@ -260,6 +289,38 @@ export function CarteGriseCityPage({ config }: { config: CarteGriseCityPageConfi
               </article>
             ))}
           </div>
+        </div>
+      </AnimatedSection>
+
+      <AnimatedSection className="bg-white px-4 py-16">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-8 max-w-3xl">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-700">Autres villes</p>
+            <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950">
+              Carte grise dans d'autres villes
+            </h2>
+            <p className="mt-3 text-base leading-7 text-slate-700">
+              Le service fonctionne de la même façon partout en France. Retrouvez les informations propres à chaque ville.
+            </p>
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {relatedCities.map((relatedCity) => (
+              <li key={relatedCity.slug}>
+                <Link
+                  href={buildCityCanonicalPath(relatedCity)}
+                  className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-900 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-900"
+                >
+                  <span>Carte grise {relatedCity.city}</span>
+                  <ChevronRight className="h-4 w-4" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-sm text-slate-600">
+            <Link href="/carte-grise" className="font-semibold text-blue-800 hover:underline">
+              Voir toutes les villes couvertes
+            </Link>
+          </p>
         </div>
       </AnimatedSection>
 

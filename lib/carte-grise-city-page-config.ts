@@ -211,6 +211,29 @@ export function buildCityCanonicalPath(config: CarteGriseCityPageConfig) {
   return `/carte-grise-${config.slug}`
 }
 
+const majorCitySlugs = [
+  "paris",
+  "lyon",
+  "marseille",
+  "toulouse",
+  "nice",
+  "nantes",
+  "bordeaux",
+  "lille",
+  "strasbourg",
+  "montpellier",
+]
+
+export function getRelatedCityConfigs(config: CarteGriseCityPageConfig, limit = 6): CarteGriseCityPageConfig[] {
+  const sameRegion = carteGriseCityPageSlugs
+    .filter((slug) => slug !== config.slug && carteGriseCityPageConfigs[slug].region === config.region)
+    .sort((a, b) => carteGriseCityPageConfigs[a].city.localeCompare(carteGriseCityPageConfigs[b].city, "fr"))
+
+  const majors = majorCitySlugs.filter((slug) => slug !== config.slug && !sameRegion.includes(slug))
+
+  return [...sameRegion, ...majors].slice(0, limit).map((slug) => carteGriseCityPageConfigs[slug])
+}
+
 export function buildCityPageTitle(config: CarteGriseCityPageConfig) {
   const display = getCityDisplayConfig(config)
   return `Carte grise ${display.city} en ligne`

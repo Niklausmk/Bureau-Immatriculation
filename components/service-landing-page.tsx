@@ -1,6 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, CheckCircle2, FileText, Phone, ShieldCheck } from "lucide-react"
+import { ArrowRight, CheckCircle2, ChevronRight, FileText, Phone, ShieldCheck } from "lucide-react"
 
 import type { ServiceLandingPageConfig } from "@/lib/service-landing-pages"
 import { Badge } from "@/components/ui/badge"
@@ -36,9 +36,43 @@ export function ServiceLandingPage({ config }: { config: ServiceLandingPageConfi
     },
   }
 
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Accueil", item: "https://bureau-immatriculation.fr" },
+      { "@type": "ListItem", position: 2, name: "Services", item: "https://bureau-immatriculation.fr/services" },
+      { "@type": "ListItem", position: 3, name: config.title, item: `https://bureau-immatriculation.fr/${config.slug}` },
+    ],
+  }
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+      <nav aria-label="Fil d'Ariane" className="bg-slate-50 px-4 py-3 text-sm text-slate-600">
+        <ol className="mx-auto flex max-w-6xl flex-wrap items-center gap-1">
+          <li>
+            <Link href="/" className="hover:text-blue-800 hover:underline">
+              Accueil
+            </Link>
+          </li>
+          <li aria-hidden="true">
+            <ChevronRight className="h-3.5 w-3.5" />
+          </li>
+          <li>
+            <Link href="/services" className="hover:text-blue-800 hover:underline">
+              Services
+            </Link>
+          </li>
+          <li aria-hidden="true">
+            <ChevronRight className="h-3.5 w-3.5" />
+          </li>
+          <li aria-current="page" className="font-semibold text-slate-900">
+            {config.title}
+          </li>
+        </ol>
+      </nav>
       <main className="bg-slate-50">
         <section className="relative overflow-hidden bg-slate-950 px-4 pb-20 pt-28 text-white sm:pb-24 lg:pt-32">
           <Image src={config.image} alt="" fill priority sizes="100vw" className="object-cover opacity-35" />
